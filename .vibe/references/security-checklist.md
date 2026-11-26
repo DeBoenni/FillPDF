@@ -10,8 +10,8 @@ Use it alongside the `security-and-hardening` skill.
 Trust boundaries — where untrusted data enters:
 
 - [ ] **Input PDF files** — arbitrary bytes parsed by iText (`PdfReader`). A malicious PDF is the main attack surface: parser bugs, decompression bombs, huge embedded objects.
-- [ ] **CSV data files** — field values and column names come from data the user supplies; they are written into the output PDF and echoed to the console.
-- [ ] **CLI arguments / paths** — `-PdfPath`, `-CsvPath`, `-OutputDirectory`, `-LibPath` are paths and strings from the caller (or from a job payload on a shared machine).
+- [ ] **CSV data files** — field values and column names come from data the user supplies; they are written into the output PDF and, in the test harness, echoed to the console.
+- [ ] **CLI arguments / paths** — `-Template`, `-Data`, `-Mapping`, `-OutputDir` (entry point) and `-LibPath` (`Import-iText`) are paths and strings from the caller (or from a job payload on a shared machine).
 - [ ] **Vendored assemblies in `lib/`** — trusted only as far as their provenance is verified (sha512) and pinned.
 
 Assets worth protecting:
@@ -37,7 +37,7 @@ Resolve first, then decide — and treat the result as a candidate, not as autho
 ```powershell
 # Containment for an output path named by data: resolve symlinks BEFORE the check.
 $target = (Resolve-Path -LiteralPath $candidate).Path   # fails cleanly if missing
-$root   = (Resolve-Path -LiteralPath $OutputDirectory).Path
+$root   = (Resolve-Path -LiteralPath $OutputDir).Path
 $rel    = [System.IO.Path]::GetRelativePath($root, $target)
 if ($rel -eq '..' -or $rel.StartsWith("..$([System.IO.Path]::DirectorySeparatorChar)") -or [System.IO.Path]::IsPathRooted($rel)) {
     throw "refusing: output path outside '$root' ($target)"
@@ -52,7 +52,7 @@ if ($rel -eq '..' -or $rel.StartsWith("..$([System.IO.Path]::DirectorySeparatorC
 
 - [ ] No secrets in code, scripts, or git history (`git diff --cached -i -G'password|secret|api_key|token' --name-only` before committing; any output means review first).
 - [ ] `.gitignore` already covers `.env`-style files and NuGet artifacts — keep it that way; never add a `.env`.
-- [ ] **Do not log row data or field values in production paths** — `test/test_iText.ps1` currently `Write-Host`s the whole CSV; fine for a local harness, but real PII must never land in console logs or committed files.
+- [ ] **Do not log row data or field values in production paths** — the entry point prints only row counts and output paths; `test/test_FillPDF.ps1` prints the expected and actual values of its synthetic fixtures. Real PII must never land in console logs or committed files.
 - [ ] Test fixtures (`test/test.pdf`, `test/data.csv`) must stay synthetic — no real personal data.
 - [ ] Error messages go to stderr with a clean prefix (`[Console]::Error.WriteLine("Error: ...")`), exit code 1 — no stack traces or internal paths leaked to casual output.
 

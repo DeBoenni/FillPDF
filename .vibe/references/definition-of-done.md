@@ -25,8 +25,8 @@ Apply this to every change before declaring it done.
 - [ ] All acceptance criteria for the task are met
 - [ ] Code runs and behaves as intended under **pwsh 7**, verified at runtime — not just read
 - [ ] New behavior is covered by tests that fail without the change and pass with it
-      (Pester `*.Tests.ps1` in `test/`, or the `test/test_iText.ps1` harness where a full
-      Pester suite does not exist yet — see `.vibe/references/testing-patterns.md`)
+      (`*.Tests.ps1` in `test/`; the entry point end-to-end via the `test/test_FillPDF.ps1`
+      smoke harness — see `.vibe/references/testing-patterns.md`)
 - [ ] Existing tests still pass; no regressions (`Invoke-Pester -Path ./test`)
 - [ ] Edge cases and error paths are handled: missing files, PDF without AcroForm, unknown
       field names, malformed CSV, empty data rows — clean stderr message + exit 1

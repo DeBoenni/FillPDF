@@ -47,7 +47,7 @@ Create a rules file that persists across sessions. This is the highest-leverage 
 - PowerShell 7+ (`#Requires -Version 7.0`); iText 9.8.1.1 vendored in `lib/`
 
 ## Commands
-- Smoke test: `pwsh -File test/test_iText.ps1`
+- Smoke test: `pwsh -File test/test_FillPDF.ps1`
 - Unit tests: `Invoke-Pester -Path ./test`
 
 ## Code Conventions

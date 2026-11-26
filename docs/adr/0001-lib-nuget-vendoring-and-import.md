@@ -6,9 +6,9 @@ Accepted — 2026-11-26
 
 ## Context
 
-- FillPDF is a PowerShell 7 module (no `.csproj`, no `packages.config`): `FillPDF.ps1`
+- FillPDF is a PowerShell 7 script tool (no `.csproj`, no `packages.config`): `FillPdf.ps1`
   dot-sources `functions/*.ps1` and then runs the fill.
-- PDF work uses iText `9.8.1.1` (community core, AGPL). The module only ever runs under
+- PDF work uses iText `9.8.1.1` (community core, AGPL). The tool only ever runs under
   PowerShell 7 (pwsh 7.x on .NET), so the `netstandard2.0` assets are used; the
   .NET Framework 4.6.1 assets are not needed.
 - iText's own dependencies — above all `itext.commons`, which every `itext.*.dll`
@@ -34,7 +34,7 @@ Accepted — 2026-11-26
    `.nupkg.sha512`, unpack it to `lib/<PackageId>.<Version>/`, then apply the same
    minimization (keep only `netstandard*` / best `net4x` under the package's `lib/`,
    drop `ref/`, `runtimes/`, `build*/`, `analyzers/`, `*.png`).
-2. **Loading via `functions/Import-iText.ps1`**: `FillPDF.ps1` dot-sources all of
+2. **Loading via `functions/Import-iText.ps1`**: `FillPdf.ps1` dot-sources all of
    `functions/` and calls `Import-iText` once at startup. The function:
    - picks, per package, the best TFM folder the current runtime can load
      (highest `netX.Y` ≤ runtime version, else highest `netstandard`, else `net4x`);
@@ -46,7 +46,7 @@ Accepted — 2026-11-26
      that were set inside a function.
 
    Assemblies loaded this way live in the process-wide AppDomain, so once `Import-iText`
-   returns, iText types are directly usable in the main runspace of `FillPDF.ps1`.
+   returns, iText types are directly usable in the main runspace of `FillPdf.ps1`.
 3. **PowerShell 7 only**: net461-only transitive dependencies (`Newtonsoft.Json` 13.0.1,
    `System.Security.AccessControl` 6.0.1) are intentionally not vendored.
 
@@ -67,7 +67,7 @@ Accepted — 2026-11-26
 ## Alternatives considered
 
 - `PackageReference` + `dotnet restore` — rejected: the repo has no project file, it is a
-  pure PowerShell module.
+  pure PowerShell script.
 - `Add-Type -Path` for every DLL — rejected: does not resolve transitive dependencies.
 - `packages.config` / `nuget.exe install` — rejected: legacy workflow, needs nuget.exe,
   different folder layout.
