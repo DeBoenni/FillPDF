@@ -4,7 +4,7 @@ function Import-iText {
         Lädt iText und dessen NuGet-Abhängigkeiten aus lib\ in den aktuellen Runspace.
 
     .DESCRIPTION
-        Einmalig aus dem Haupt-Skript aufrufen (FillPDF.ps1 dot-sourced diese Datei und
+        Einmalig aus dem Haupt-Skript aufrufen (FillPdf.ps1 dot-sourced diese Datei und
         ruft danach Import-iText auf). Assemblies werden prozessweit mit
         [Reflection.Assembly]::LoadFrom geladen und bleiben dadurch auch nach Rückkehr
         der Funktion im Haupt-Runspace verfügbar.

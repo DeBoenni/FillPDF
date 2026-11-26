@@ -9,9 +9,9 @@ FillPDF is a **PowerShell 7 tool that fills PDF AcroForm fields** using iText 9.
 is vendored unpacked into `lib/` (53 NuGet packages, committed). There is no `.csproj`, no
 package manager, and no network access at runtime.
 
-- Run the main script: `pwsh -File FillPDF.ps1 -Template test/test.pdf -Data test/data.csv
+- Run the main script: `pwsh -File FillPdf.ps1 -Template test/test.pdf -Data test/data.csv
   -Mapping test/mapping.json -OutputDir out` — writes one filled PDF per data row.
-- Run the main script's smoke test: `pwsh -File test/test_FillPDF.ps1` — runs `FillPDF.ps1`
+- Run the main script's smoke test: `pwsh -File test/test_FillPdf.ps1` — runs `FillPdf.ps1`
   in a temp dir and asserts exit codes, written PDFs and the field values read back.
 - Run unit tests (Pester 5): `Invoke-Pester -Path ./test` — see
   `.vibe/references/testing-patterns.md`.
@@ -20,7 +20,7 @@ package manager, and no network access at runtime.
 ## Layout
 
 ```
-FillPDF.ps1                  # entry point: dot-sources functions/*.ps1, calls Import-iText,
+FillPdf.ps1                  # entry point: dot-sources functions/*.ps1, calls Import-iText,
                              # then writes one filled PDF per data row
 functions/
   Import-iText.ps1           # loads all itext*.dll from lib/ (best TFM per runtime), idempotent,
@@ -35,7 +35,7 @@ lib/
                              # each folder keeps the full original package. Transitive closure of
                              # itext 9.8.1.1. BouncyCastle deliberately absent — see docs/adr/0001
 test/
-  test_FillPDF.ps1           # smoke-test harness for FillPDF.ps1: asserts exit codes, outputs,
+  test_FillPdf.ps1           # smoke-test harness for FillPdf.ps1: asserts exit codes, outputs,
                              # and field values read back from the filled PDFs
   test.pdf                   # AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)
   data.csv                   # semicolon-delimited test data — synthetic, never real PII
@@ -98,7 +98,7 @@ error messages without stack traces or row data; inputs are not size-capped — 
 
 ## Testing
 
-- Smoke harness: `pwsh -File test/test_FillPDF.ps1` (runs the entry point in a temp dir;
+- Smoke harness: `pwsh -File test/test_FillPdf.ps1` (runs the entry point in a temp dir;
   asserts exit codes, written PDFs and the field values read back).
 - Unit tests: Pester 5, files `test/*.Tests.ps1`, run with `Invoke-Pester -Path ./test`.
   Patterns and examples: `.vibe/references/testing-patterns.md`. Tests use the real iText

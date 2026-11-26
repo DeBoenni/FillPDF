@@ -7,7 +7,7 @@ der einzelnen Formularfelder erhalten bleiben (Schriftart, Größe, Farbe,
 Ausrichtung usw.).
 
 > **Status:** Erster Entwurf — das Modul befindet sich in der initialen Entwicklung.
-> `FillPDF.ps1` lädt die Funktionen aus `functions/` per Dot-Sourcing, lädt iText
+> `FillPdf.ps1` lädt die Funktionen aus `functions/` per Dot-Sourcing, lädt iText
 > über `Import-iText` aus `lib/` und schreibt ein ausgefülltes PDF pro Datensatz;
 > Excel-Eingabe ist noch geplant.
 
@@ -59,8 +59,8 @@ werden ignoriert.
 
 | Pfad            | Zweck                                                            |
 |-----------------|------------------------------------------------------------------|
-| `FillPDF.ps1`   | Haupt-Einstiegsskript; lädt die Funktionen per Dot-Sourcing und führt das Ausfüllen aus |
-| `functions/`    | Einzelne Funktionsdateien, die von `FillPDF.ps1` verwendet werden |
+| `FillPdf.ps1`   | Haupt-Einstiegsskript; lädt die Funktionen per Dot-Sourcing und führt das Ausfüllen aus |
+| `functions/`    | Einzelne Funktionsdateien, die von `FillPdf.ps1` verwendet werden |
 | `lib/`          | iText und andere Abhängigkeiten (NuGet-Pakete)                   |
 | `test/`         | Testskripte sowie Beispiel-PDFs und CSV-/Excel-Dateien           |
 | `logs/`         | Laufzeit-Logs (per `.gitignore` ausgeschlossen)                   |
@@ -75,7 +75,7 @@ werden ignoriert.
 ## Verwendung
 
 ```powershell
-.\FillPDF.ps1 `
+.\FillPdf.ps1 `
     -Template   .\test\test.pdf `
     -Data       .\test\data.csv `
     -Mapping    .\test\mapping.json `
@@ -94,7 +94,7 @@ wobei die gemappten Felder mit den Werten dieses Datensatzes gefüllt werden.
 ## Entwicklung
 
 - Wiederverwendbare Logik liegt in `functions/` als eine Datei pro Funktion;
-  `FillPDF.ps1` lädt sie per Dot-Sourcing.
+  `FillPdf.ps1` lädt sie per Dot-Sourcing.
 - Testdaten (PDF-Vorlagen, CSV-/Excel-Beispiele, erwartete Ausgaben) liegen in
   `test/`.
 - Laufzeit-Logs werden nach `logs/` geschrieben (bereits durch `.gitignore` abgedeckt).
