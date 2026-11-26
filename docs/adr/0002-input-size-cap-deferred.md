@@ -6,11 +6,11 @@ Accepted — 2026-11-26
 
 ## Context
 
-- `FillPDF.ps1` is the entry point and receives three untrusted inputs: `-Template` (PDF),
+- `FillPdf.ps1` is the entry point and receives three untrusted inputs: `-Template` (PDF),
   `-Data` (CSV) and `-Mapping` (JSON). Its validation block checks that each path exists as a
   file (`Test-Path -LiteralPath ... -PathType Leaf`) and resolves it (`Resolve-Path`) before
   use; nothing in the current version limits how large those files may be.
-- An earlier draft of `FillPDF.ps1` rejected any input above a hardcoded limit
+- An earlier draft of `FillPdf.ps1` rejected any input above a hardcoded limit
   (`$maxInputFileSize = 100MB`, with an `Input file too large` error). The value was a guess:
   no requirement, template or batch size defined a maximum, and the caller had no way to
   override it — a legitimate run above the limit could only proceed by editing the script.
@@ -26,24 +26,24 @@ Accepted — 2026-11-26
 
 ## Decision
 
-1. **No size cap in `FillPDF.ps1`.** The hardcoded `$maxInputFileSize` constant and its check
+1. **No size cap in `FillPdf.ps1`.** The hardcoded `$maxInputFileSize` constant and its check
    are removed. Input validation is limited to required parameters, existence, file-versus-
    directory and path resolution; iText and `ConvertFrom-Csv` receive the files as given.
 2. **If a limit returns, it is an explicit opt-in parameter.** The intended shape is
-   `-MaxInputFileSize <bytes>` (or a comparable named parameter) on `FillPDF.ps1`, with no
+   `-MaxInputFileSize <bytes>` (or a comparable named parameter) on `FillPdf.ps1`, with no
    limit as the default, checked in the same input-validation block that already runs before
    `Import-iText`. Callers that run FillPDF against job payloads, shared-machine files or
    other people's data can then opt in; the behavior stays tunable without editing the script.
 3. **The limit is policy of the entry point, not of the functions.** `Import-SemicolonCsv`,
    `Get-PdfFieldNames` and `Set-PdfFormFields` keep taking whole files; they do not grow a
-   size parameter. A `-MaxInputFileSize` check therefore belongs in `FillPDF.ps1` only.
+   size parameter. A `-MaxInputFileSize` check therefore belongs in `FillPdf.ps1` only.
 
 ## Consequences
 
 - Positive: legitimate large data files and templates work without a code change; there is no
   arbitrary threshold to justify or maintain; the entry point stays small and its validation
   stays about paths, not about magnitudes.
-- Negative: `FillPDF.ps1` currently does not satisfy the size-cap item of
+- Negative: `FillPdf.ps1` currently does not satisfy the size-cap item of
   `.vibe/references/security-checklist.md`; an absurd input costs parse time and memory
   instead of failing fast, so a hostile PDF is bounded only by available memory.
 - Still in force: paths are validated and resolved before use, the template PDF is never

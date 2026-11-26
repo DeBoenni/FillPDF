@@ -47,7 +47,7 @@ Describe 'Set-PdfFormFields' {
 ```
 
 See `.vibe/references/testing-patterns.md` for Pester patterns, commands, and the existing
-`test/test_iText.ps1` harness.
+`test/test_FillPDF.ps1` smoke harness.
 
 ### 5. Cover These Scenarios
 

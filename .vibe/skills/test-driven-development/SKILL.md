@@ -360,7 +360,7 @@ This separation ensures the test is written without knowledge of the fix, making
 
 ## See Also
 
-For this repo's stack — PowerShell 7 with Pester 5 (`*.Tests.ps1` under `test/`) plus the `test/test_iText.ps1` harness — see `../../references/testing-patterns.md`. It shows the same principles with Pester syntax and this repository's own test commands.
+For this repo's stack — PowerShell 7 with Pester 5 or newer (`*.Tests.ps1` under `test/`) plus the `test/test_FillPDF.ps1` smoke harness — see `../../references/testing-patterns.md`. It shows the same principles with Pester syntax and this repository's own test commands.
 
 ## Common Rationalizations
 

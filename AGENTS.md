@@ -11,9 +11,9 @@ package manager, and no network access at runtime.
 
 - Run the main script: `pwsh -File FillPdf.ps1 -Template test/test.pdf -Data test/data.csv
   -Mapping test/mapping.json -OutputDir out` — writes one filled PDF per data row.
-- Run the main script's smoke test: `pwsh -File test/test_FillPdf.ps1` — runs `FillPdf.ps1`
+- Run the main script's smoke test: `pwsh -File test/test_FillPDF.ps1` — runs `FillPdf.ps1`
   in a temp dir and asserts exit codes, written PDFs and the field values read back.
-- Run unit tests (Pester 5): `Invoke-Pester -Path ./test` — see
+- Run unit tests (Pester 5 or newer): `Invoke-Pester -Path ./test` — see
   `.vibe/references/testing-patterns.md`.
 - PowerShell 7+ is required everywhere (`#Requires -Version 7.0`).
 
@@ -35,7 +35,7 @@ lib/
                              # each folder keeps the full original package. Transitive closure of
                              # itext 9.8.1.1. BouncyCastle deliberately absent — see docs/adr/0001
 test/
-  test_FillPdf.ps1           # smoke-test harness for FillPdf.ps1: asserts exit codes, outputs,
+  test_FillPDF.ps1           # smoke-test harness for FillPdf.ps1: asserts exit codes, outputs,
                              # and field values read back from the filled PDFs
   test.pdf                   # AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)
   data.csv                   # semicolon-delimited test data — synthetic, never real PII
@@ -46,6 +46,7 @@ test/
   *.Tests.ps1                # Pester unit tests (add these; see testing-patterns.md)
 docs/adr/
   0001-....md                # architecture decision records, numbered
+docs/BACKLOG.md              # feature ideas and enhancements under consideration
 .vibe/                       # the AI assistant system for this project — see below
 out/                         # generated PDFs (gitignored)
 ```
@@ -98,9 +99,9 @@ error messages without stack traces or row data; inputs are not size-capped — 
 
 ## Testing
 
-- Smoke harness: `pwsh -File test/test_FillPdf.ps1` (runs the entry point in a temp dir;
+- Smoke harness: `pwsh -File test/test_FillPDF.ps1` (runs the entry point in a temp dir;
   asserts exit codes, written PDFs and the field values read back).
-- Unit tests: Pester 5, files `test/*.Tests.ps1`, run with `Invoke-Pester -Path ./test`.
+- Unit tests: Pester 5 or newer, files `test/*.Tests.ps1`, run with `Invoke-Pester -Path ./test`.
   Patterns and examples: `.vibe/references/testing-patterns.md`. Tests use the real iText
   from `lib/` and temp output dirs — never mock iText, never write into `out/`.
 - Every behavioral change gets a failing-first test (red-green-refactor, see

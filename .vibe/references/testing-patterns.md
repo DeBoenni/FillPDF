@@ -7,25 +7,25 @@ transfer to any ecosystem.
 
 ## How This Repo Tests Today
 
-- **Smoke / harness test:** `test/test_FillPdf.ps1` — a plain pwsh script (not a framework) that
+- **Smoke / harness test:** `test/test_FillPDF.ps1` — a plain pwsh script (not a framework) that
   runs the `FillPdf.ps1` entry point as a child process against `test/test.pdf`, `test/data.csv`
   and `test/mapping.json`, in a temp dir, with default flattening and with `-NoFlatten`. Run:
 
   ```powershell
-  pwsh -File test/test_FillPdf.ps1
+  pwsh -File test/test_FillPDF.ps1
   ```
 
   It asserts on its own: exit codes (0 on success, 1 on the error paths), one written PDF per
   CSV row, the `<template>_filled_<row>.pdf` naming, and the field values read back from each
   output PDF.
 
-- **Unit tests (recommended, Pester 5):** add `*.Tests.ps1` files under `test/` and run:
+- **Unit tests (Pester 5 or newer):** add `*.Tests.ps1` files under `test/` and run:
 
   ```powershell
-  Install-Module Pester -Scope CurrentUser -Force   # once, requires pwsh 7
-  Invoke-Pester -Path ./test -Output Detailed        # full suite
-  Invoke-Pester -Path ./test/Import-iText.Tests.ps1  # single file
-  Invoke-Pester -Path ./test -TestName 'loads assemblies'  # single It block
+  Install-Module Pester -Scope CurrentUser -Force       # once, requires pwsh 7
+  Invoke-Pester -Path ./test -Output Detailed           # full suite
+  Invoke-Pester -Path ./test/Set-PdfFormFields.Tests.ps1 # single file
+  Invoke-Pester -Path ./test -TestName 'loads assemblies' # single It block
   ```
 
   Every test file starts with `#Requires -Version 7.0`.
@@ -35,14 +35,15 @@ transfer to any ecosystem.
 ```powershell
 #Requires -Version 7.0
 BeforeAll {
-    # Arrange once per file: load the code under test and iText
+    # Arrange once per file: load the code under test, iText and the fixture path
     . (Join-Path $PSScriptRoot '..' 'functions' 'Import-iText.ps1')
     Import-iText | Out-Null
+    $script:template = Join-Path $PSScriptRoot 'test.pdf'
 }
 
 Describe 'Set-PdfFormFields' {
     BeforeEach {
-        # Arrange per test: fresh temp output dir, copy of the template
+        # Arrange per test: fresh temp output dir
         $script:outDir = Join-Path ([System.IO.Path]::GetTempPath()) "fillpdf-test-$([guid]::NewGuid())"
         New-Item -ItemType Directory -Path $script:outDir | Out-Null
     }
@@ -51,18 +52,21 @@ Describe 'Set-PdfFormFields' {
     }
 
     It 'fills a text field and the value can be read back from the output PDF' {
-        # Act
+        # Act — -FlattenFields:$false keeps the field readable in the output
         $out = Join-Path $script:outDir 'filled.pdf'
-        Set-PdfFormFields -Path $template -Data @{ 'Textfeld 1' = 'Hallo' } -OutputPath $out
+        Set-PdfFormFields -Path $script:template -Data @{ 'Textfeld 1' = 'Hallo' } `
+            -OutputPath $out -FlattenFields:$false
 
         # Assert
         $out | Should -Exist
         (Get-PdfFieldNames -Path $out) | Should -Contain 'Textfeld 1'
-        Read-PdfFieldValue -Path $out -Field 'Textfeld 1' | Should -Be 'Hallo'
+        # Get-PdfFieldValue is the read-back helper defined in test/test_FillPDF.ps1
+        Get-PdfFieldValue -Path $out -Field 'Textfeld 1' | Should -Be 'Hallo'
     }
 
     It 'throws when a mapped field does not exist in the PDF' {
-        { Set-PdfFormFields -Path $template -Data @{ 'NoSuchField' = 'x' } -OutputPath $out } |
+        $out = Join-Path $script:outDir 'bad.pdf'
+        { Set-PdfFormFields -Path $script:template -Data @{ 'NoSuchField' = 'x' } -OutputPath $out } |
             Should -Throw -ExpectedMessage '*not found in PDF*'
     }
 }
@@ -119,7 +123,7 @@ repeatable and never touch `out/`.
 |---|---|
 | `Import-iText` | loads assemblies once; idempotent second call; throws on missing `lib/`; picks the best TFM folder per runtime |
 | Field mapping | CSV column → PDF field mapping; missing column throws; null → empty string |
-| Filling | text field value read back from output PDF; checkbox `/Yes` → `Yes` for `/Btn` fields; `-Flatten` removes the AcroForm |
+| Filling | text field value read back from output PDF; checkbox `/Yes` → `Yes` for `/Btn` fields; `-FlattenFields` (the default) removes the AcroForm |
 | Errors | missing input PDF → exit 1 + stderr message; PDF without AcroForm → clean error; malformed CSV → clean error |
 | Output safety | output path is always under the output directory; input PDF is never modified |
 
