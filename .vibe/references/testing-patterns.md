@@ -7,17 +7,17 @@ transfer to any ecosystem.
 
 ## How This Repo Tests Today
 
-- **Smoke / harness test:** `test/test_iText.ps1` — a plain pwsh script (not a framework) that
-  dot-sources `functions/Import-iText.ps1`, calls `Import-iText`, fills `test/test.pdf` with
-  every row of `test/data.csv`, and writes one PDF per row to `out/`. Run it with:
+- **Smoke / harness test:** `test/test_FillPDF.ps1` — a plain pwsh script (not a framework) that
+  runs the `FillPDF.ps1` entry point as a child process against `test/test.pdf`, `test/data.csv`
+  and `test/mapping.json`, in a temp dir, with default flattening and with `-NoFlatten`. Run:
 
   ```powershell
-  pwsh -File test/test_iText.ps1                 # defaults: test/test.pdf, test/data.csv, out/
-  pwsh -File test/test_iText.ps1 -Flatten        # also flatten the form fields
+  pwsh -File test/test_FillPDF.ps1
   ```
 
-  Verify manually: exit code 0, one `*_filled_*.pdf` per CSV row in `out/`, and the field
-  values can be read back from each output PDF.
+  It asserts on its own: exit codes (0 on success, 1 on the error paths), one written PDF per
+  CSV row, the `<template>_filled_<row>.pdf` naming, and the field values read back from each
+  output PDF.
 
 - **Unit tests (recommended, Pester 5):** add `*.Tests.ps1` files under `test/` and run:
 
