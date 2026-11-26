@@ -12,7 +12,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # -------------------------------------------------------------------------------------------------------------------- #
-# Testharness für FillPDF.ps1: startet den Einstiegspunkt gegen test\test.pdf, test\data.csv und
+# Testharness für FillPdf.ps1: startet den Einstiegspunkt gegen test\test.pdf, test\data.csv und
 # test\mapping.json in einem untergeordneten pwsh-Prozess und prüft das Ergebnis - Exitcode,
 # geschriebene PDFs und die zurückgelesenen Feldwerte. Geprüft werden ein geglätteter Lauf
 # (Standard) und ein editierbarer Lauf (-NoFlatten, Werte lesbar) sowie zwei Fehlerpfade.
@@ -20,7 +20,7 @@ $ErrorActionPreference = 'Stop'
 # angegeben ist; dieser Ordner wird nur entfernt, wenn alle Prüfungen bestanden wurden.
 
 $repoRoot    = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-$fillPdfPath = Join-Path $repoRoot 'FillPDF.ps1'
+$fillPdfPath = Join-Path $repoRoot 'FillPdf.ps1'
 $pwshExe     = [Environment]::ProcessPath
 
 if (-not $PdfPath)     { $PdfPath = Join-Path $PSScriptRoot 'test.pdf' }
@@ -64,7 +64,7 @@ function Assert-That {
     $script:failures++
 }
 
-# Startet FillPDF.ps1 als untergeordneten Prozess, damit Exitcode und stderr prüfbar sind.
+# Startet FillPdf.ps1 als untergeordneten Prozess, damit Exitcode und stderr prüfbar sind.
 function Invoke-FillPdf {
     param(
         [string]$OutDir,
@@ -110,7 +110,7 @@ function Get-PdfFieldValue {
 Write-Host "Run directory: '$runRoot'"
 
 # Fall 1: Standardlauf mit Glättung - je Datenzeile entsteht eine PDF, das AcroForm ist danach weg.
-Write-Host 'FillPDF.ps1 with default flattening:'
+Write-Host 'FillPdf.ps1 with default flattening:'
 $flattenedDir = Join-Path $runRoot 'flattened'
 $flattened = Invoke-FillPdf -OutDir $flattenedDir
 Show-Result $flattened
@@ -122,7 +122,7 @@ Assert-That ($flattenedFiles.Count -eq $expectedRowCount) "writes $expectedRowCo
 Assert-That ($flattenedFiles.Name -contains 'test_filled_1.pdf') 'names the output <template>_filled_<row>.pdf'
 
 # Fall 2: Lauf mit -NoFlatten - das AcroForm bleibt erhalten, die Werte sind zurücklesbar.
-Write-Host 'FillPDF.ps1 with -NoFlatten (editable AcroForm):'
+Write-Host 'FillPdf.ps1 with -NoFlatten (editable AcroForm):'
 $editableDir = Join-Path $runRoot 'editable'
 $editable = Invoke-FillPdf -OutDir $editableDir -NoFlatten
 Show-Result $editable
@@ -133,7 +133,7 @@ $editablePdf = Join-Path $editableDir 'test_filled_1.pdf'
 Assert-That (Test-Path -LiteralPath $editablePdf -PathType Leaf) "writes 'test_filled_1.pdf'"
 
 # Fälle 3 und 4: Fehlerpfade - beide enden mit Exitcode 1 und einer Meldung auf stderr.
-Write-Host 'FillPDF.ps1 error paths:'
+Write-Host 'FillPdf.ps1 error paths:'
 $errorDir = Join-Path $runRoot 'errors'
 
 # Fehlende Vorlage: Abbruch bei der Pfadprüfung, die Meldung nennt die Datei.

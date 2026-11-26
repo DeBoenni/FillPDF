@@ -7,12 +7,12 @@ transfer to any ecosystem.
 
 ## How This Repo Tests Today
 
-- **Smoke / harness test:** `test/test_FillPDF.ps1` — a plain pwsh script (not a framework) that
-  runs the `FillPDF.ps1` entry point as a child process against `test/test.pdf`, `test/data.csv`
+- **Smoke / harness test:** `test/test_FillPdf.ps1` — a plain pwsh script (not a framework) that
+  runs the `FillPdf.ps1` entry point as a child process against `test/test.pdf`, `test/data.csv`
   and `test/mapping.json`, in a temp dir, with default flattening and with `-NoFlatten`. Run:
 
   ```powershell
-  pwsh -File test/test_FillPDF.ps1
+  pwsh -File test/test_FillPdf.ps1
   ```
 
   It asserts on its own: exit codes (0 on success, 1 on the error paths), one written PDF per

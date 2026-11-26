@@ -42,7 +42,7 @@ Apply this to every change before declaring it done.
       user-supplied paths, `$ErrorActionPreference = 'Stop'` in scripts
 
 ### Integration
-- [ ] Change works when loaded the way the entry point loads it: `FillPDF.ps1` dot-sources
+- [ ] Change works when loaded the way the entry point loads it: `FillPdf.ps1` dot-sources
       `functions/*.ps1` and calls `Import-iText` — new functions must survive that flow
 - [ ] `Import-iText` stays idempotent and must still run before any iText type is used
 - [ ] Output PDFs are written to the output directory only; the input PDF is never modified
