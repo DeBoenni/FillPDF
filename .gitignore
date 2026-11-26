@@ -1,0 +1,44 @@
+# Build output
+bin/
+obj/
+out/
+publish/
+[Pp]ublish/
+
+# NuGet packages (packages.config style restore)
+packages/
+*.nupkg
+*.snupkg
+!packages/repositories.config
+
+# Keep NuGet config and lock files under version control
+!**/NuGet.Config
+!**/nuget.config
+!**/packages.lock.json
+
+# Visual Studio / VS Code user state
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# ReSharper / Rider
+_ReSharper.*/
+_ReSharper*/
+*.DotSettings.user
+*.DotSettings
+.Rider/
+
+# Test results
+TestResults/
+*.trx
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
