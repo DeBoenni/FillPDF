@@ -161,14 +161,15 @@ Import-iText | Out-Null
 $flattenedFields = @(Get-PdfFieldNames -Path (Join-Path $flattenedDir 'test_filled_1.pdf'))
 Assert-That ($flattenedFields.Count -eq 0) 'flattening leaves no AcroForm fields in the output'
 
-# Fall 5b: Editierbare Ausgabe trägt die Werte aus data.csv - inklusive der Umlaute (UTF-8) und
-# der Checkbox-Werte ohne PDF-Schrägstrich (Yes/Off).
+# Fall 5b: Editierbare Ausgabe trägt die Werte aus data.csv - inklusive der Umlaute (UTF-8), der
+# Checkbox-Werte ohne PDF-Schrägstrich (Yes/Off) und des Kombinationsfelds (Auswahl "Eintrag2").
 Write-Host 'Field values read back from the editable output:'
 $expectedValues = [ordered]@{
-    'Textfeld 1'    = 'ä ü ö é à hallööchen'
-    'Markierfeld 1' = 'Yes'
-    'Markierfeld 2' = 'Off'
-    'Textfeld 2'    = 'Donald Duck'
+    'Textfeld 1'         = 'ä ü ö é à hallööchen'
+    'Markierfeld 1'      = 'Yes'
+    'Markierfeld 2'      = 'Off'
+    'Textfeld 2'         = 'Donald Duck'
+    'Kombinationsfeld 1' = 'Eintrag2'
 }
 foreach ($field in $expectedValues.Keys) {
     $actual = Get-PdfFieldValue -Path $editablePdf -Field $field

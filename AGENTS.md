@@ -13,8 +13,6 @@ package manager, and no network access at runtime.
   -Mapping test/mapping.json -OutputDir out` — writes one filled PDF per data row.
 - Run the main script's smoke test: `pwsh -File test/test_FillPDF.ps1` — runs `FillPDF.ps1`
   in a temp dir and asserts exit codes, written PDFs and the field values read back.
-- Run the smoke test: `pwsh -File test/test_iText.ps1` — fills `test/test.pdf` with every row
-  of `test/data.csv` and writes one PDF per row to `out/`.
 - Run unit tests (Pester 5): `Invoke-Pester -Path ./test` — see
   `.vibe/references/testing-patterns.md`.
 - PowerShell 7+ is required everywhere (`#Requires -Version 7.0`).
@@ -37,7 +35,6 @@ lib/
                              # each folder keeps the full original package. Transitive closure of
                              # itext 9.8.1.1. BouncyCastle deliberately absent — see docs/adr/0001
 test/
-  test_iText.ps1             # smoke-test harness (plain pwsh script, not Pester)
   test_FillPDF.ps1           # smoke-test harness for FillPDF.ps1: asserts exit codes, outputs,
                              # and field values read back from the filled PDFs
   test.pdf                   # AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)
@@ -98,8 +95,8 @@ error messages without stack traces or row data; inputs are not size-capped — 
 
 ## Testing
 
-- Smoke harness: `pwsh -File test/test_iText.ps1` (writes to `out/`; verify exit code and
-  read field values back from the outputs).
+- Smoke harness: `pwsh -File test/test_FillPDF.ps1` (runs the entry point in a temp dir;
+  asserts exit codes, written PDFs and the field values read back).
 - Unit tests: Pester 5, files `test/*.Tests.ps1`, run with `Invoke-Pester -Path ./test`.
   Patterns and examples: `.vibe/references/testing-patterns.md`. Tests use the real iText
   from `lib/` and temp output dirs — never mock iText, never write into `out/`.
