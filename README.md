@@ -1,41 +1,42 @@
 # FillPDF
 
-A PowerShell module that fills PDF form fields with values from a CSV table
-(Excel support is planned) using [iText](https://itextpdf.com/), producing one filled PDF per data
-row while retaining every formatting setting of each form field (font, size,
-color, alignment, etc.).
+Ein PowerShell-Modul, das PDF-Formularfelder mit Werten aus einer CSV-Tabelle
+füllt (Excel-Unterstützung ist geplant), basierend auf [iText](https://itextpdf.com/).
+Pro Datensatz wird ein ausgefülltes PDF erzeugt, wobei alle Formatierungseinstellungen
+der einzelnen Formularfelder erhalten bleiben (Schriftart, Größe, Farbe,
+Ausrichtung usw.).
 
-> **Status:** first draft — the module is under initial development
-> (`FillPDF.ps1` dot-sources `functions/` and loads iText from `lib/` via
-> `Import-iText`; the fill logic itself is still to come). Sections marked
-> *(planned)* describe the intended interface.
+> **Status:** Erster Entwurf — das Modul befindet sich in der initialen Entwicklung.
+> `FillPDF.ps1` lädt die Funktionen aus `functions/` per Dot-Sourcing, lädt iText
+> über `Import-iText` aus `lib/` und schreibt ein ausgefülltes PDF pro Datensatz;
+> Excel-Eingabe ist noch geplant.
 
-## How it works
+## Wie es funktioniert
 
 ```
-CSV file  (Excel support planned)
-      │  one row per output document
+CSV-Datei  (Excel-Unterstützung geplant)
+      │  ein Datensatz pro Ausgabedokument
       ▼
-field mapping  (column name  →  PDF field name)
+Feld-Mapping  (Spaltenname  →  PDF-Feldname)
       │
       ▼
-iText (AcroForm)  fills the fields of the template PDF
-      │  field appearance stays as defined in the PDF
+iText (AcroForm)  füllt die Felder der PDF-Vorlage
+      │  die Felddarstellung bleibt so, wie im PDF definiert
       ▼
-output: one filled PDF per row
+Ausgabe: ein ausgefülltes PDF pro Datensatz
 ```
 
-Because iText writes values into the existing AcroForm fields instead of
-drawing new text, all formatting configured in the PDF template is preserved.
+Weil iText die Werte in die bestehenden AcroForm-Felder schreibt, statt neuen Text
+zu zeichnen, bleiben alle in der PDF-Vorlage konfigurierten Formatierungen erhalten.
 
-## Field mapping
+## Feld-Mapping
 
-The column names of the imported data usually do not match the field names in
-the PDF document, so an explicit mapping is required. The mapping translates
-each **PDF field name** to the **column name** in the data file.
+Die Spaltennamen der importierten Daten stimmen in der Regel nicht mit den
+Feldnamen im PDF-Dokument überein, daher ist ein explizites Mapping erforderlich.
+Das Mapping ordnet jedem **PDF-Feldnamen** den **Spaltennamen** in der Datendatei zu.
 
-The mapping is defined in a JSON file (e.g. `mapping.json`; JSON for now, other
-formats may follow):
+Das Mapping wird in einer JSON-Datei definiert (z. B. `mapping.json`; vorerst JSON,
+andere Formate können folgen):
 
 ```json
 {
@@ -49,44 +50,51 @@ formats may follow):
 }
 ```
 
-If a PDF field has no entry in the mapping, or a mapped column is missing from
-a data row, the run fails with an error. Extra columns in the data file are
-ignored.
+Ein gemapptes PDF-Feld, das in der Vorlage nicht existiert, oder eine gemappte
+Spalte, die in einem Datensatz fehlt, führt zu einem Fehler und bricht den Lauf ab.
+PDF-Felder ohne Mapping-Eintrag bleiben leer; überzählige Spalten in der Datendatei
+werden ignoriert.
 
-## Project structure
+## Projektstruktur
 
-| Path            | Purpose                                                        |
-|-----------------|----------------------------------------------------------------|
-| `FillPDF.ps1`   | Main entry script; dot-sources the functions and runs the fill |
-| `functions/`    | Individual function files used by `FillPDF.ps1`                |
-| `lib/`          | iText and other dependencies (NuGet packages)                  |
-| `test/`         | Test scripts plus sample PDFs, CSV/Excel files                 |
-| `logs/`         | Runtime logs (gitignored)                                      |
-| `docs/`         | ADRs and other documentation                                   |
-| `.vibe/`        | Skills, references and agent configurations for development   |
+| Pfad            | Zweck                                                            |
+|-----------------|------------------------------------------------------------------|
+| `FillPDF.ps1`   | Haupt-Einstiegsskript; lädt die Funktionen per Dot-Sourcing und führt das Ausfüllen aus |
+| `functions/`    | Einzelne Funktionsdateien, die von `FillPDF.ps1` verwendet werden |
+| `lib/`          | iText und andere Abhängigkeiten (NuGet-Pakete)                   |
+| `test/`         | Testskripte sowie Beispiel-PDFs und CSV-/Excel-Dateien           |
+| `logs/`         | Laufzeit-Logs (per `.gitignore` ausgeschlossen)                   |
+| `docs/`         | ADRs und sonstige Dokumentation                                  |
+| `.vibe/`        | Skills, Referenzen und Agenten-Konfigurationen für die Entwicklung |
 
-## Prerequisites
+## Voraussetzungen
 
 - PowerShell 7+
-- iText assemblies restored into `lib/` (NuGet)
+- iText-Assemblies in `lib/`
 
-## Usage *(planned)*
+## Verwendung
 
 ```powershell
 .\FillPDF.ps1 `
-    -Template   .\test\template.pdf `
-    -Data       .\test\customers.csv `
-    -Mapping    .\mapping.json `
+    -Template   .\test\test.pdf `
+    -Data       .\test\data.csv `
+    -Mapping    .\test\mapping.json `
     -OutputDir  .\out
 ```
 
-For every row in `customers.csv`, a PDF is created in `.\out` from
-`template.pdf`, with the mapped fields filled from that row.
+Mit `-NoFlatten` bleibt das AcroForm der Ausgaben bearbeitbar, und
+`-EncodingName windows-1252` ist für Datendateien ohne UTF-8-Kodierung gedacht.
+Exit-Code 0 bedeutet, dass jeder Datensatz geschrieben wurde; 1 bedeutet ungültige
+Eingabe oder ein fehlgeschlagener Datensatz (die Meldung geht an stderr und enthält
+niemals Feldwerte).
 
-## Development
+Für jeden Datensatz in `data.csv` wird ein PDF in `.\out` aus `test.pdf` erstellt,
+wobei die gemappten Felder mit den Werten dieses Datensatzes gefüllt werden.
 
-- Put reusable logic in `functions/` as one file per function; `FillPDF.ps1`
-  dot-sources them.
-- Keep test data (template PDFs, CSV/Excel samples, expected outputs) in
+## Entwicklung
+
+- Wiederverwendbare Logik liegt in `functions/` als eine Datei pro Funktion;
+  `FillPDF.ps1` lädt sie per Dot-Sourcing.
+- Testdaten (PDF-Vorlagen, CSV-/Excel-Beispiele, erwartete Ausgaben) liegen in
   `test/`.
-- Runtime logs are written to `logs/` (already covered by `.gitignore`).
+- Laufzeit-Logs werden nach `logs/` geschrieben (bereits durch `.gitignore` abgedeckt).
