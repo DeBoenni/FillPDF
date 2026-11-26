@@ -13,7 +13,7 @@ FillPDF is a local PowerShell 7 CLI: it parses untrusted PDFs, reads CSV data, a
 output PDFs. There is no web server, auth, or database — review these boundaries instead:
 
 ### 1. Input & File Handling
-- Are input PDFs treated as untrusted bytes parsed by iText? Size cap before parsing? Parser exceptions handled as clean input errors (stderr + exit 1), not unhandled crashes?
+- Are input PDFs treated as untrusted bytes parsed by iText? Size cap before parsing — or an ADR that records its absence (`docs/adr/0002-input-size-cap-deferred.md`)? Parser exceptions handled as clean input errors (stderr + exit 1), not unhandled crashes?
 - Are CSV field values treated as data only — never passed to `Invoke-Expression`, a shell, `Start-Process` arguments, or markup-interpreting APIs?
 - Are all path parameters validated (`Test-Path -LiteralPath ... -PathType Leaf`) and resolved (`Resolve-Path`) before use? `-LiteralPath` everywhere so wildcards in filenames are inert?
 - Is output contained to the intended output directory — the resolved target must stay under the resolved output root, and the input PDF is never overwritten?

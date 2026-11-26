@@ -9,6 +9,10 @@ FillPDF is a **PowerShell 7 tool that fills PDF AcroForm fields** using iText 9.
 is vendored unpacked into `lib/` (53 NuGet packages, committed). There is no `.csproj`, no
 package manager, and no network access at runtime.
 
+- Run the main script: `pwsh -File FillPDF.ps1 -Template test/test.pdf -Data test/data.csv
+  -Mapping test/mapping.json -OutputDir out` — writes one filled PDF per data row.
+- Run the main script's smoke test: `pwsh -File test/test_FillPDF.ps1` — runs `FillPDF.ps1`
+  in a temp dir and asserts exit codes, written PDFs and the field values read back.
 - Run the smoke test: `pwsh -File test/test_iText.ps1` — fills `test/test.pdf` with every row
   of `test/data.csv` and writes one PDF per row to `out/`.
 - Run unit tests (Pester 5): `Invoke-Pester -Path ./test` — see
@@ -18,7 +22,8 @@ package manager, and no network access at runtime.
 ## Layout
 
 ```
-FillPDF.ps1                  # entry point: dot-sources functions/*.ps1, then calls Import-iText
+FillPDF.ps1                  # entry point: dot-sources functions/*.ps1, calls Import-iText,
+                             # then writes one filled PDF per data row
 functions/
   Import-iText.ps1           # loads all itext*.dll from lib/ (best TFM per runtime), idempotent,
                              # plus an AppDomain.AssemblyResolve fallback for transitive deps
@@ -33,8 +38,11 @@ lib/
                              # itext 9.8.1.1. BouncyCastle deliberately absent — see docs/adr/0001
 test/
   test_iText.ps1             # smoke-test harness (plain pwsh script, not Pester)
+  test_FillPDF.ps1           # smoke-test harness for FillPDF.ps1: asserts exit codes, outputs,
+                             # and field values read back from the filled PDFs
   test.pdf                   # AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)
   data.csv                   # semicolon-delimited test data — synthetic, never real PII
+  mapping.json               # field mapping for test.pdf + data.csv (PDF field -> CSV column)
   *.Tests.ps1                # Pester unit tests (add these; see testing-patterns.md)
 docs/adr/
   0001-....md                # architecture decision records, numbered
@@ -77,7 +85,8 @@ Input PDFs, CSV files, and paths are **untrusted**. Follow
 `.vibe/references/security-checklist.md` (threat model, input validation, output-path
 containment, secrets/PII, vendored-dependency supply chain, malicious-PDF handling). Hard
 rules: no secrets or real PII in code/logs/commits; no `Invoke-Expression` on data; clean
-error messages without stack traces or row data; size-cap absurd inputs before parsing.
+error messages without stack traces or row data; inputs are not size-capped — see
+`docs/adr/0002-input-size-cap-deferred.md`.
 
 ## Git
 
