@@ -54,6 +54,16 @@ Describe 'Set-PdfFormFields' {
         @(Get-PdfFieldNames -Path $outputPath) | Should -Be @()
     }
 
+    It 'flattens the form fields by default when FlattenFields is omitted' {
+        $pdfPath = Join-Path $PSScriptRoot 'test.pdf'
+        $outputPath = Join-Path $script:tempDir 'default_flattened.pdf'
+        $data = [ordered]@{ 'Textfeld 1' = 'Standard' }
+
+        Set-PdfFormFields -Path $pdfPath -Data $data -OutputPath $outputPath
+
+        @(Get-PdfFieldNames -Path $outputPath) | Should -Be @()
+    }
+
     It 'throws when a data key does not exist in the PDF' {
         $pdfPath = Join-Path $PSScriptRoot 'test.pdf'
         $outputPath = Join-Path $script:tempDir 'invalid.pdf'

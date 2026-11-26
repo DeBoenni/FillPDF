@@ -10,8 +10,9 @@ function Set-PdfFormFields {
         Ergebnis nach OutputPath. Die Eingabedatei wird nie überschrieben.
         Werte für Checkbox-/Radiofelder (/Btn) können in PDF-Namensnotation
         ("/Yes", "/Off") übergeben werden; der führende Schrägstrich wird für
-        /Btn-Felder entfernt. Mit FlattenFields werden die Formularfelder nach
-        dem Befüllen geglättet. Setzt voraus, dass die iText-Assemblies zuvor
+        /Btn-Felder entfernt. Die Formularfelder werden nach dem Befüllen
+        standardmäßig geglättet; mit -FlattenFields:$false bleibt das AcroForm
+        editierbar. Setzt voraus, dass die iText-Assemblies zuvor
         geladen wurden (Import-iText.ps1 dot-sourcen und Import-iText aufrufen).
 
     .PARAMETER Path
@@ -24,7 +25,9 @@ function Set-PdfFormFields {
         Pfad der Ausgabe-PDF. Muss sich von Path unterscheiden.
 
     .PARAMETER FlattenFields
-        Glättet die Formularfelder nach dem Befüllen.
+        Glättet die Formularfelder nach dem Befüllen (Standard: $true). Mit
+        -FlattenFields:$false bleibt das AcroForm im Ergebnis erhalten und
+        editierbar.
 
     .OUTPUTS
         Keine. Die gefüllte PDF wird unter OutputPath gespeichert.
@@ -34,7 +37,7 @@ function Set-PdfFormFields {
         [string]$Path,
         [System.Collections.IDictionary]$Data,
         [string]$OutputPath,
-        [bool]$FlattenFields
+        [bool]$FlattenFields = $true
     )
 
     $fieldNames = @(Get-PdfFieldNames -Path $Path)

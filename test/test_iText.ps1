@@ -7,7 +7,7 @@ param(
     [string]$OutputDirectory,
     [string]$LibPath,
     [string]$CsvEncoding = 'utf-8',
-    [switch]$Flatten
+    [switch]$NoFlatten
 )
 
 $ErrorActionPreference = 'Stop'
@@ -90,6 +90,6 @@ foreach ($row in $rows) {
     $i++
     $outputPath = Join-Path $outDir "${stem}_filled_${i}.pdf"
     $data = ConvertTo-FieldMap -Row $row -FieldToColumn $fieldToColumnMap
-    Set-PdfFormFields -Path $PdfPath -Data $data -OutputPath $outputPath -FlattenFields:$Flatten
+    Set-PdfFormFields -Path $PdfPath -Data $data -OutputPath $outputPath -FlattenFields:(-not $NoFlatten)
     Write-Host "Row ${i}: filled $($data.Count) field(s), saved to '$outputPath'"
 }
