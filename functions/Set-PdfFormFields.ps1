@@ -1,0 +1,72 @@
+function Set-PdfFormFields {
+    <#
+    .SYNOPSIS
+        Füllt die AcroForm-Felder einer PDF-Datei und schreibt das Ergebnis in eine neue PDF.
+
+    .DESCRIPTION
+        Öffnet die PDF-Datei über iText, prüft zunächst, dass alle in Data
+        übergebenen Feldnamen im AcroForm der Datei existieren (unbekannte
+        Namen lösen einen Fehler aus), setzt dann die Werte und schreibt das
+        Ergebnis nach OutputPath. Die Eingabedatei wird nie überschrieben.
+        Werte für Checkbox-/Radiofelder (/Btn) können in PDF-Namensnotation
+        ("/Yes", "/Off") übergeben werden; der führende Schrägstrich wird für
+        /Btn-Felder entfernt. Mit FlattenFields werden die Formularfelder nach
+        dem Befüllen geglättet. Setzt voraus, dass die iText-Assemblies zuvor
+        geladen wurden (Import-iText.ps1 dot-sourcen und Import-iText aufrufen).
+
+    .PARAMETER Path
+        Pfad zur PDF-Datei.
+
+    .PARAMETER Data
+        Abbildung PDF-Feldname -> Feldwert als Zeichenkette.
+
+    .PARAMETER OutputPath
+        Pfad der Ausgabe-PDF. Muss sich von Path unterscheiden.
+
+    .PARAMETER FlattenFields
+        Glättet die Formularfelder nach dem Befüllen.
+
+    .OUTPUTS
+        Keine. Die gefüllte PDF wird unter OutputPath gespeichert.
+    #>
+    [CmdletBinding()]
+    param(
+        [string]$Path,
+        [System.Collections.IDictionary]$Data,
+        [string]$OutputPath,
+        [bool]$FlattenFields
+    )
+
+    $fieldNames = @(Get-PdfFieldNames -Path $Path)
+    $unknown = @($Data.Keys | Where-Object { $fieldNames -notcontains $_ })
+    if ($unknown.Count -gt 0) {
+        throw "field(s) not found in PDF: $($unknown | Sort-Object | Join-String -Separator ', ')"
+    }
+
+    $doc = [iText.Kernel.Pdf.PdfDocument]::new(
+        [iText.Kernel.Pdf.PdfReader]::new($Path),
+        [iText.Kernel.Pdf.PdfWriter]::new($OutputPath))
+    try {
+        $form = [iText.Forms.PdfAcroForm]::GetAcroForm($doc, $false)
+        if ($null -eq $form) { throw "No AcroForm found in '$Path'." }
+        foreach ($key in $Data.Keys) {
+            $field = $form.GetField([string]$key)
+            if ($null -ne $field) {
+                $value = [string]$Data[$key]
+                # Checkbox-/Radio-Werte in der CSV nutzen PDF-Namensnotation ("/Yes", "/Off").
+                # Der führende Schrägstrich wird entfernt, damit der Wert den Appearance-States
+                # des Feldes entspricht.
+                if (([string]$field.GetFormType() -eq '/Btn') -and $value.StartsWith('/')) {
+                    $value = $value.Substring(1)
+                }
+                [void]$field.SetValue($value)
+            }
+        }
+        if ($FlattenFields) {
+            $form.FlattenFields()
+        }
+    }
+    finally {
+        $doc.Close()
+    }
+}

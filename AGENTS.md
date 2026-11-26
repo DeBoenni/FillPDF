@@ -25,6 +25,7 @@ functions/
   Import-SemicolonCsv.ps1    # reads a semicolon-delimited CSV into row objects (encoding-aware)
   Get-PdfFieldNames.ps1      # returns the sorted AcroForm field names of a PDF
   ConvertTo-FieldMap.ps1     # maps a CSV row to PDF field name -> value via a field/column map
+  Set-PdfFormFields.ps1      # fills AcroForm fields of a PDF and writes the result to a new file
 lib/
   <PackageId>.<Version>/     # vendored NuGet packages, minimized to the TFM assets pwsh 7 can
                              # load (netstandard*, or best net4x as fallback); the .nupkg inside
