@@ -40,6 +40,9 @@ test/
   test.pdf                   # AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)
   data.csv                   # semicolon-delimited test data — synthetic, never real PII
   mapping.json               # field mapping for test.pdf + data.csv (PDF field -> CSV column)
+  test1.pdf                  # second template (fields: Textfeld_ComicSans, Textfeld_ComicSansCRLF)
+  data1.csv                  # semicolon-delimited test data for test1.pdf — synthetic, never real PII
+  mapping1.json              # field mapping for test1.pdf + data1.csv (PDF field -> CSV column)
   *.Tests.ps1                # Pester unit tests (add these; see testing-patterns.md)
 docs/adr/
   0001-....md                # architecture decision records, numbered
