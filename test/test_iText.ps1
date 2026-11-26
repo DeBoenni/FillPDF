@@ -37,6 +37,8 @@ if (-not (Test-Path -LiteralPath $PdfPath -PathType Leaf)) {
 
 . (Join-Path $PSScriptRoot '..' 'functions' 'Import-iText.ps1')
 . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-FieldMap.ps1')
+. (Join-Path $PSScriptRoot '..' 'functions' 'Import-SemicolonCsv.ps1')
+. (Join-Path $PSScriptRoot '..' 'functions' 'Set-PdfFormFields.ps1')
 $loadedAssemblies = @(Import-iText -LibPath $LibPath)
 if ($loadedAssemblies.Count -gt 0) {
     Write-Host "Import-iText loaded: $($loadedAssemblies -join ', ')"
@@ -54,70 +56,6 @@ function Get-PdfFieldNames {
         $form = [iText.Forms.PdfAcroForm]::GetAcroForm($doc, $false)
         if ($null -eq $form) { return @() }
         return @($form.GetAllFormFields().Keys | Sort-Object)
-    }
-    finally {
-        $doc.Close()
-    }
-}
-
-function Import-SemicolonCsv {
-    param(
-        [string]$Path,
-        [string]$EncodingName
-    )
-    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
-        [Console]::Error.WriteLine("Error: file not found: $Path")
-        exit 1
-    }
-    try {
-        [void][System.Text.Encoding]::GetEncoding(1252)
-    }
-    catch {
-        [System.Text.Encoding]::RegisterProvider([System.Text.CodePagesEncodingProvider]::Instance)
-    }
-    $encoding = [System.Text.Encoding]::GetEncoding($EncodingName)
-    $lines = [System.IO.File]::ReadAllLines($Path, $encoding)
-    $rows = @($lines | Where-Object { $_ -and $_.Trim() } | ConvertFrom-Csv -Delimiter ';')
-    if ($rows.Count -eq 0) {
-        throw "no data rows found in '$Path'"
-    }
-    return $rows
-}
-
-function Set-PdfFormFields {
-    param(
-        [string]$Path,
-        [System.Collections.IDictionary]$Data,
-        [string]$OutputPath,
-        [bool]$FlattenFields
-    )
-    $fieldNames = @(Get-PdfFieldNames -Path $Path)
-    $unknown = @($Data.Keys | Where-Object { $fieldNames -notcontains $_ })
-    if ($unknown.Count -gt 0) {
-        throw "field(s) not found in PDF: $($unknown | Sort-Object | Join-String -Separator ', ')"
-    }
-
-    $doc = [iText.Kernel.Pdf.PdfDocument]::new(
-        [iText.Kernel.Pdf.PdfReader]::new($Path),
-        [iText.Kernel.Pdf.PdfWriter]::new($OutputPath))
-    try {
-        $form = [iText.Forms.PdfAcroForm]::GetAcroForm($doc, $false)
-        if ($null -eq $form) { throw "No AcroForm found in '$Path'." }
-        foreach ($key in $Data.Keys) {
-            $field = $form.GetField([string]$key)
-            if ($null -ne $field) {
-                $value = [string]$Data[$key]
-                # Checkbox/radio values in the CSV use PDF name notation ("/Yes", "/Off").
-                # Strip the leading slash so the value matches the field's appearance states.
-                if (([string]$field.GetFormType() -eq '/Btn') -and $value.StartsWith('/')) {
-                    $value = $value.Substring(1)
-                }
-                [void]$field.SetValue($value)
-            }
-        }
-        if ($FlattenFields) {
-            $form.FlattenFields()
-        }
     }
     finally {
         $doc.Close()
