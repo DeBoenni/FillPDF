@@ -121,17 +121,18 @@ try {
         Write-Host "Note: $($unmappedFields.Count) PDF field(s) without a mapping entry stay empty: $($unmappedFields -join ', ')"
     }
 
-    $stem = [System.IO.Path]::GetFileNameWithoutExtension($templatePath)
-    $written = 0
+    $templateFileName = [System.IO.Path]::GetFileNameWithoutExtension($templatePath)
+    $rowIndex = 0
     foreach ($row in $rows) {
-        $written++
+        $rowIndex++
         $fieldValues = ConvertTo-FieldMap -Row $row -FieldToColumn $fieldToColumn
-        $outputPath = Join-Path $outputRoot ('{0}_filled_{1}.pdf' -f $stem, $written)
+        # Name der Output-Datei festlegen
+        $outputPath = Join-Path $outputRoot ('{0}_filled_{1}.pdf' -f $templateFileName, $rowIndex)
         Set-PdfFormFields -Path $templatePath -Data $fieldValues -OutputPath $outputPath -FlattenFields:(-not $NoFlatten)
-        Write-Host "Row ${written}: filled $($fieldValues.Count) field(s), saved to '$outputPath'"
+        Write-Host "Row ${rowIndex}: filled $($fieldValues.Count) field(s), saved to '$outputPath'"
     }
 
-    Write-Host "Done: $written PDF(s) written to '$outputRoot'."
+    Write-Host "Done: $rowIndex PDF(s) written to '$outputRoot'."
 }
 catch {
     [Console]::Error.WriteLine("Error: $($_.Exception.Message)")
