@@ -10,6 +10,10 @@ packages/
 *.nupkg
 *.snupkg
 !packages/repositories.config
+# The vendored package archives under lib/ must be committed: a fresh clone
+# has to contain every iText dependency package (verify via .nupkg.sha512).
+!lib/**/*.nupkg
+!lib/**/*.snupkg
 
 # Keep NuGet config and lock files under version control
 !**/NuGet.Config
