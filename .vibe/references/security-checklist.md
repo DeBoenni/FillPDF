@@ -70,7 +70,7 @@ There is no package manager at runtime; `lib/` is the supply chain. See `docs/ad
 ## Malicious-PDF Handling
 
 - [ ] Keep the vendored iText version current; parser CVEs are the realistic risk.
-- [ ] Reject absurd inputs early (size cap on input PDF/CSV) before handing them to iText.
+- [ ] Reject absurd inputs early (size cap on input PDF/CSV) before handing them to iText. Not currently enforced by `FillPDF.ps1` — deferred to an opt-in parameter, see `docs/adr/0002-input-size-cap-deferred.md`.
 - [ ] Wrap the whole fill operation in try/catch; on parser failure, report the file name and exit non-zero without writing a partial output PDF.
 - [ ] Do not auto-open generated PDFs; the user opens them.
 
