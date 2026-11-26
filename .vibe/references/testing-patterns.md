@@ -1,0 +1,137 @@
+# Testing Patterns Reference (PowerShell / Pester)
+
+Quick reference of PowerShell testing patterns for this repo, illustrating the universal
+principles from the `test-driven-development` skill (Arrange-Act-Assert, naming, mock
+discipline, anti-patterns). The syntax below is PowerShell/Pester-specific; the principles
+transfer to any ecosystem.
+
+## How This Repo Tests Today
+
+- **Smoke / harness test:** `test/test_iText.ps1` — a plain pwsh script (not a framework) that
+  dot-sources `functions/Import-iText.ps1`, calls `Import-iText`, fills `test/test.pdf` with
+  every row of `test/data.csv`, and writes one PDF per row to `out/`. Run it with:
+
+  ```powershell
+  pwsh -File test/test_iText.ps1                 # defaults: test/test.pdf, test/data.csv, out/
+  pwsh -File test/test_iText.ps1 -Flatten        # also flatten the form fields
+  ```
+
+  Verify manually: exit code 0, one `*_filled_*.pdf` per CSV row in `out/`, and the field
+  values can be read back from each output PDF.
+
+- **Unit tests (recommended, Pester 5):** add `*.Tests.ps1` files under `test/` and run:
+
+  ```powershell
+  Install-Module Pester -Scope CurrentUser -Force   # once, requires pwsh 7
+  Invoke-Pester -Path ./test -Output Detailed        # full suite
+  Invoke-Pester -Path ./test/Import-iText.Tests.ps1  # single file
+  Invoke-Pester -Path ./test -TestName 'loads assemblies'  # single It block
+  ```
+
+  Every test file starts with `#Requires -Version 7.0`.
+
+## Test Structure (Arrange-Act-Assert in Pester)
+
+```powershell
+#Requires -Version 7.0
+BeforeAll {
+    # Arrange once per file: load the code under test and iText
+    . (Join-Path $PSScriptRoot '..' 'functions' 'Import-iText.ps1')
+    Import-iText | Out-Null
+}
+
+Describe 'Set-PdfFormFields' {
+    BeforeEach {
+        # Arrange per test: fresh temp output dir, copy of the template
+        $script:outDir = Join-Path ([System.IO.Path]::GetTempPath()) "fillpdf-test-$([guid]::NewGuid())"
+        New-Item -ItemType Directory -Path $script:outDir | Out-Null
+    }
+    AfterEach {
+        Remove-Item -LiteralPath $script:outDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
+    It 'fills a text field and the value can be read back from the output PDF' {
+        # Act
+        $out = Join-Path $script:outDir 'filled.pdf'
+        Set-PdfFormFields -Path $template -Data @{ 'Textfeld 1' = 'Hallo' } -OutputPath $out
+
+        # Assert
+        $out | Should -Exist
+        (Get-PdfFieldNames -Path $out) | Should -Contain 'Textfeld 1'
+        Read-PdfFieldValue -Path $out -Field 'Textfeld 1' | Should -Be 'Hallo'
+    }
+
+    It 'throws when a mapped field does not exist in the PDF' {
+        { Set-PdfFormFields -Path $template -Data @{ 'NoSuchField' = 'x' } -OutputPath $out } |
+            Should -Throw -ExpectedMessage '*not found in PDF*'
+    }
+}
+```
+
+## Test Naming Conventions
+
+```powershell
+# Pattern: It '<expected behavior in plain English>'
+Describe 'Import-iText' {
+    It 'loads all itext assemblies from lib/ on first call' { }
+    It 'returns an empty list when called a second time (idempotent)' { }
+    It 'throws when the lib folder does not exist' { }
+}
+
+Describe 'ConvertTo-FieldMap' {
+    It 'maps PDF field names to CSV columns' { }
+    It 'throws when a mapped column is missing from the data row' { }
+    It 'converts a null CSV value to an empty string' { }
+}
+```
+
+## Common Assertions (Pester 5 `Should`)
+
+```powershell
+$result | Should -Be 42                 # strict equality
+$result | Should -BeExactly 'abc'       # case-sensitive
+$obj    | Should -BeLike '*pattern*'    # wildcard
+$col    | Should -Contain 'Textfeld 1'  # collection contains
+$col    | Should -HaveCount 4           # (Pester 5.5+: -HaveCount; older: $col.Count | Should -Be 4)
+$path   | Should -Exist                 # file exists
+$null   | Should -BeNullOrEmpty
+{ $fn() } | Should -Throw               # error paths
+{ $fn() } | Should -Throw -ExpectedMessage '*not found*'
+{ $fn() } | Should -Not -Throw
+```
+
+## Mocking / Test Doubles
+
+```
+Mock (replace) only at boundaries:     Don't mock:
+├── File system (use temp dirs)        ├── Internal helper functions
+├── The PDF input (synthetic test.pdf) ├── Pure data transforms (ConvertTo-FieldMap)
+└── Time (fixed timestamps)            └── iText itself — real DLLs from lib/, always
+```
+
+Prefer real implementations over fakes: run against the real `test/test.pdf` and the real
+iText assemblies from `lib/`. Only isolate the file system (temp output dirs) so tests are
+repeatable and never touch `out/`.
+
+## What to Cover for FillPDF
+
+| Area | Example tests |
+|---|---|
+| `Import-iText` | loads assemblies once; idempotent second call; throws on missing `lib/`; picks the best TFM folder per runtime |
+| Field mapping | CSV column → PDF field mapping; missing column throws; null → empty string |
+| Filling | text field value read back from output PDF; checkbox `/Yes` → `Yes` for `/Btn` fields; `-Flatten` removes the AcroForm |
+| Errors | missing input PDF → exit 1 + stderr message; PDF without AcroForm → clean error; malformed CSV → clean error |
+| Output safety | output path is always under the output directory; input PDF is never modified |
+
+## Test Anti-Patterns
+
+| Anti-Pattern | Problem | Better approach |
+|---|---|---|
+| Testing implementation details | Breaks on refactor | Assert on outputs (PDF field values, files written, exit codes) |
+| Shared mutable state between tests | Tests pollute each other | Fresh temp dir per test (`BeforeEach`/`AfterEach`) |
+| Testing iText itself | Wastes time, not your bug | Use the real lib, assert only on what your code controls |
+| Skipping tests to get green | Hides real bugs | Fix or delete the test |
+| `-ExactlyOnce`-style interaction mocks everywhere | Tests pass, behavior breaks | State-based assertions |
+| Overly broad assertions (`Should -Not -BeNullOrEmpty` on everything) | Doesn't catch regressions | Assert the specific expected value |
+| No error-path tests | Swallowed errors, false confidence | Every `throw` in the code has a `Should -Throw` test |
+| Manual-only verification | Doesn't persist | Anything verified by hand once goes into a Pester test |
