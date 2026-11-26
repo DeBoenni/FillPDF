@@ -22,6 +22,9 @@ FillPDF.ps1                  # entry point: dot-sources functions/*.ps1, then ca
 functions/
   Import-iText.ps1           # loads all itext*.dll from lib/ (best TFM per runtime), idempotent,
                              # plus an AppDomain.AssemblyResolve fallback for transitive deps
+  Import-SemicolonCsv.ps1    # reads a semicolon-delimited CSV into row objects (encoding-aware)
+  Get-PdfFieldNames.ps1      # returns the sorted AcroForm field names of a PDF
+  ConvertTo-FieldMap.ps1     # maps a CSV row to PDF field name -> value via a field/column map
 lib/
   <PackageId>.<Version>/     # vendored NuGet packages, minimized to the TFM assets pwsh 7 can
                              # load (netstandard*, or best net4x as fallback); the .nupkg inside
