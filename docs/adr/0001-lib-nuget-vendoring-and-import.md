@@ -20,13 +20,20 @@ Accepted — 2026-11-26
 ## Decision
 
 1. **Vendored packages in `lib/`**: unpacked NuGet packages live as flat folders
-   `lib/<PackageId>.<Version>/` (nuget-install layout) with their original contents
-   (`lib/<tfm>/`, `.nuspec`, …). `lib/` holds the full transitive dependency closure of
+   `lib/<PackageId>.<Version>/` (nuget-install layout), minimized to what pwsh 7 can
+   actually load: per package only the `netstandard*` TFM folders are kept (or, for
+   packages without any, the single highest `net4x` folder as last-resort fallback);
+   `ref/`, `runtimes/`, `build*/`, `analyzers/` and icon PNGs are dropped. The committed
+   `.nupkg` archive in each folder retains the full original package for verification and
+   re-extraction. `lib/` holds the full transitive dependency closure of
    `itext 9.8.1.1` (53 package folders), restored once from nuget.org. `lib/` is committed
-   to git (the `.nupkg` files inside are already covered by the `*.nupkg` gitignore rule).
+   to git, including the `.nupkg` files (un-ignored via `!lib/**/*.nupkg` in `.gitignore`).
    To add or update a package: download the `.nupkg` from
    `https://api.nuget.org/v3-flatcontainer/<id>/<version>/<id>.<version>.nupkg`
-   (or `dotnet restore` a scratch project) and unpack it to `lib/<PackageId>.<Version>/`.
+   (or `dotnet restore` a scratch project), verify it against a freshly computed
+   `.nupkg.sha512`, unpack it to `lib/<PackageId>.<Version>/`, then apply the same
+   minimization (keep only `netstandard*` / best `net4x` under the package's `lib/`,
+   drop `ref/`, `runtimes/`, `build*/`, `analyzers/`, `*.png`).
 2. **Loading via `functions/Import-iText.ps1`**: `FillPDF.ps1` dot-sources all of
    `functions/` and calls `Import-iText` once at startup. The function:
    - picks, per package, the best TFM folder the current runtime can load
@@ -48,7 +55,8 @@ Accepted — 2026-11-26
 - Positive: no package manager or network access needed at runtime; loading is explicit,
   idempotent and works on any pwsh 7.x; verified end-to-end (create template PDF → fill
   AcroForm field → read value back).
-- Negative: `lib/` is committed to the repo (size); signing via `itext.sign` is
+- Negative: `lib/` is committed to the repo (size — minimized to the loadable TFM assets
+  plus the `.nupkg` archives); signing via `itext.sign` is
   unavailable until the BouncyCastle packages are vendored; `Import-iText` must run before
   any iText type is used.
 - Gotchas encoded in `Import-iText.ps1`: the resolve handler's parameters must not be

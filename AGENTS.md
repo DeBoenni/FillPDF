@@ -23,9 +23,10 @@ functions/
   Import-iText.ps1           # loads all itext*.dll from lib/ (best TFM per runtime), idempotent,
                              # plus an AppDomain.AssemblyResolve fallback for transitive deps
 lib/
-  <PackageId>.<Version>/     # vendored, unpacked NuGet packages (nuget-install layout); the
-                             # transitive closure of itext 9.8.1.1. BouncyCastle is deliberately
-                             # absent (itext.sign unsupported) — see docs/adr/0001
+  <PackageId>.<Version>/     # vendored NuGet packages, minimized to the TFM assets pwsh 7 can
+                             # load (netstandard*, or best net4x as fallback); the .nupkg inside
+                             # each folder keeps the full original package. Transitive closure of
+                             # itext 9.8.1.1. BouncyCastle deliberately absent — see docs/adr/0001
 test/
   test_iText.ps1             # smoke-test harness (plain pwsh script, not Pester)
   test.pdf                   # AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)
@@ -58,8 +59,11 @@ out/                         # generated PDFs (gitignored)
 
 - To add/update a package: download the `.nupkg` from
   `https://api.nuget.org/v3-flatcontainer/<id>/<version>/<id>.<version>.nupkg`, verify it
-  against the `.nupkg.sha512`, unpack to `lib/<PackageId>.<Version>/`, commit, and record the
-  change in a new ADR under `docs/adr/`. Full rationale: `docs/adr/0001-lib-nuget-vendoring-and-import.md`.
+  against the `.nupkg.sha512`, unpack to `lib/<PackageId>.<Version>/`, then minimize: keep
+  only the `netstandard*` folders under the package's `lib/` (or the single highest `net4x`
+  folder if it has no netstandard), and drop `ref/`, `runtimes/`, `build*/`, `analyzers/`,
+  `*.png`. Commit and record the change in a new ADR under `docs/adr/`. Full rationale:
+  `docs/adr/0001-lib-nuget-vendoring-and-import.md`.
 - iText core is **AGPL v3** — keep the license files in `lib/`; distribution must comply.
 - Do not patch DLLs in place; replace whole packages.
 
