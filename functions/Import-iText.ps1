@@ -1,23 +1,24 @@
 function Import-iText {
     <#
     .SYNOPSIS
-        Loads iText and its NuGet dependencies from lib\ into the current runspace.
+        Lädt iText und dessen NuGet-Abhängigkeiten aus lib\ in den aktuellen Runspace.
 
     .DESCRIPTION
-        Call once from the main script (FillPDF.ps1 dot-sources this file, then calls
-        Import-iText). Assemblies are loaded process-wide with [Reflection.Assembly]::LoadFrom,
-        so they remain available in the main runspace after the function returns.
+        Einmalig aus dem Haupt-Skript aufrufen (FillPDF.ps1 dot-sourced diese Datei und
+        ruft danach Import-iText auf). Assemblies werden prozessweit mit
+        [Reflection.Assembly]::LoadFrom geladen und bleiben dadurch auch nach Rückkehr
+        der Funktion im Haupt-Runspace verfügbar.
 
-        The itext.* assemblies are loaded explicitly (itext.commons first). Any other
-        dependency that the .NET runtime cannot resolve by itself (e.g. the NuGet
-        packages under lib\) is served by a fallback AssemblyResolve handler.
-        Safe to call multiple times.
+        Die itext.*-Assemblies werden explizit geladen (itext.commons zuerst). Jede andere
+        Abhängigkeit, die die .NET-Laufzeit nicht selbst auflösen kann (z. B. die
+        NuGet-Pakete unter lib\), wird von einem Fallback-AssemblyResolve-Handler geliefert.
+        Mehrfaches Aufrufen ist unbedenklich.
 
     .PARAMETER LibPath
-        Root folder with the unpacked NuGet packages. Defaults to <repo>\lib.
+        Stammordner mit den entpackten NuGet-Paketen. Standardwert: <repo>\lib.
 
     .OUTPUTS
-        The simple names of the iText assemblies that were loaded.
+        Die einfachen Namen der geladenen iText-Assemblies.
     #>
     [CmdletBinding()]
     param(
@@ -31,8 +32,9 @@ function Import-iText {
     $libRoot = (Resolve-Path $LibPath).Path
     $runtime = [Environment]::Version
 
-    # Score a TFM folder name so each package uses the best folder the current runtime can load:
-    # highest netX.Y <= runtime, then highest netstandard, then net4x as a last resort.
+    # Bewertet einen TFM-Ordnername (TFM = Target Framework Moniker, Zielplattform-Bezeichner),
+    # damit jedes Paket den besten Ordner nutzt, den die aktuelle Laufzeit laden kann:
+    # höchstes netX.Y <= Laufzeitversion, dann höchstes netstandard, dann net4x als letzter Ausweg.
     $scoreTfm = {
         param([string]$name)
         if ($name -match '^net(\d+)\.(\d+)$') {
@@ -45,7 +47,8 @@ function Import-iText {
         return -1
     }
 
-    # Map assembly file name (lower case) -> dll path, best TFM folder per package wins.
+    # Abbildung Assembly-Dateiname (klein geschrieben) -> DLL-Pfad (DLL = Dynamic Link Library,
+    # dynamische Programmbibliothek); pro Paket gewinnt der beste TFM-Ordner.
     $map = @{}
     foreach ($pkg in Get-ChildItem $libRoot -Directory) {
         $pkgLib = Join-Path $pkg.FullName 'lib'
@@ -62,9 +65,10 @@ function Import-iText {
         }
     }
 
-    # Fallback resolver, only fires when the runtime cannot resolve an assembly on its own.
-    # The map is stored via AppDomain.SetData so the event handler (invoked outside any
-    # PowerShell scope) can always reach it.
+    # Fallback-Resolver, wird nur ausgelöst, wenn die Laufzeit eine Assembly nicht selbst
+    # auflösen kann. Die Abbildung wird über AppDomain.SetData gespeichert, damit der
+    # Event-Handler (der außerhalb eines PowerShell-Gültigkeitsbereichs aufgerufen wird)
+    # jederzeit darauf zugreifen kann.
     [System.AppDomain]::CurrentDomain.SetData('FillPDF_AssemblyMap', $map)
     if (-not [System.AppDomain]::CurrentDomain.GetData('FillPDF_AssemblyResolveRegistered')) {
         [System.AppDomain]::CurrentDomain.add_AssemblyResolve({
@@ -85,7 +89,7 @@ function Import-iText {
         [System.AppDomain]::CurrentDomain.SetData('FillPDF_AssemblyResolveRegistered', $true)
     }
 
-    # Load all itext assemblies explicitly, itext.commons first; the rest resolve on demand.
+    # Alle iText-Assemblies explizit laden, itext.commons zuerst; der Rest wird bei Bedarf nachgeladen.
     $loaded = [System.AppDomain]::CurrentDomain.GetAssemblies() |
         ForEach-Object { $_.GetName().Name.ToLowerInvariant() }
 
