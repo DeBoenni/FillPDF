@@ -66,6 +66,12 @@ function Set-PdfFormFields {
                 [void]$field.SetValue($value)
             }
         }
+        # Grundlinien der Auswahlfelder (/Ch) reparieren, bevor geglättet wird —
+        # iText platziert kurze/niedrige Widgets unterhalb der Unterkante (negativer Td-y-Wert).
+        $repairedAppearances = Update-ChoiceFieldAppearances -Form $form
+        if ($repairedAppearances -gt 0) {
+            Write-Verbose "repaired $repairedAppearances choice-field appearance baseline(s)"
+        }
         if ($FlattenFields) {
             $form.FlattenFields()
         }

@@ -35,6 +35,8 @@ functions/
   Get-PdfFieldNames.ps1      # returns the sorted AcroForm field names of a PDF
   ConvertTo-FieldMap.ps1     # maps a data row to PDF field name -> value via a field/column map
   Set-PdfFormFields.ps1      # fills AcroForm fields of a PDF and writes the result to a new file
+  Update-ChoiceFieldAppearances.ps1 # repairs negative first-Td baselines in /Ch appearance
+                             # streams after SetValue (metric-centered; see ADR 0005)
 lib/
   <PackageId>.<Version>/     # vendored NuGet packages, minimized to the TFM assets pwsh 7 can
                              # load (netstandard*, or best net4x as fallback); the .nupkg inside
@@ -47,17 +49,25 @@ test/
     test.pdf                 # AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)
     test1.pdf                # second template (fields: Textfeld_ComicSans, Textfeld_ComicSansCRLF)
     test_Notenzeugnis.pdf    # larger report-card template used for the XLSX example
+    test_CombinationFields.pdf # height-sweep fixture: nine /Ch comboboxes, 4.5–15.9 pt tall,
+                             # used by the ADR 0005 baseline tests
   test-data/
     data.csv                 # semicolon-delimited test data — synthetic, never real PII
     data1.csv                # test data for test1.pdf — synthetic, never real PII
     test_Notenzeugnis.xlsx   # XLSX test data for test_Notenzeugnis.pdf — synthetic
+    test_CombinationFields.csv # one synthetic row for test_CombinationFields.pdf
   test-mapping/
     mapping.json             # field mapping for test.pdf + data.csv (PDF field -> data column)
     mapping1.json            # field mapping for test1.pdf + data1.csv
     mapping_Notenzeugnis.json # field mapping for test_Notenzeugnis.pdf + test_Notenzeugnis.xlsx
+    mapping_CombinationFields.json # field mapping for test_CombinationFields.pdf + test_CombinationFields.csv
   *.Tests.ps1                # Pester unit tests (add these; see testing-patterns.md)
 docs/adr/
-  0001-....md                # architecture decision records, numbered; 0003 records the XLSX import
+  0001-....md                # architecture decision records, numbered; 0003 records the XLSX import,
+                             # 0004 the per-run process isolation, 0005 the choice-field baseline repair
+docs/plans/
+  <slug>/plan.md             # implementation plans; a single file is plan and task tracker at once
+                             # (checkboxes are the only progress record)
 docs/BACKLOG.md              # feature ideas and enhancements under consideration
 .vibe/                       # the AI assistant system for this project — see below
 out/                         # generated PDFs (gitignored)
@@ -84,6 +94,10 @@ out/                         # generated PDFs (gitignored)
 - **iText types** may only be used after `Import-iText` has run; keep `Import-iText`
   idempotent (safe to call multiple times).
 - **Field names** must be validated against the PDF's actual fields — unknown names throw.
+- **Choice-field baselines**: after `SetValue`, `Set-PdfFormFields` calls
+  `Update-ChoiceFieldAppearances`, which rewrites negative first-`Td` baselines in `/Ch`
+  appearance streams to the metric-centered position (guarded by `y < 0` and
+  corrected-`y` > current-`y`, so it is idempotent and self-disabling) — see ADR 0005.
 - **Process isolation**: `FillPdf.ps1` relaunches itself once in a child pwsh per run
   (ADR 0004) so a .NET 11 JIT miscompilation inside iText cannot poison later runs
   (analysis: `docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`). Recursion
