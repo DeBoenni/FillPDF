@@ -6,21 +6,35 @@
     Füllt eine PDF-Formularvorlage mit den Zeilen einer semikolongetrennten CSV-Datei.
 
 .DESCRIPTION
-    Einstiegspunkt von FillPDF: lädt die Funktionsbibliothek aus functions\, iText und dessen
-    Abhängigkeiten aus lib\ und schreibt anschließend je Datenzeile eine gefüllte PDF in das
-    Ausgabeverzeichnis.
+    Einstiegspunkt von FillPDF: lädt die Funktionsbibliothek aus functions\,
+    iText und dessen Abhängigkeiten aus lib\ und schreibt anschließend je
+    Datenzeile eine gefüllte PDF in das Ausgabeverzeichnis.
 
-    Die Mapping-Datei ist JSON und übersetzt PDF-Feldnamen in CSV-Spaltennamen
-    (z. B. { "FirstName": "given_name" }). PDF-Felder ohne Mapping-Eintrag bleiben leer,
-    CSV-Spalten ohne Eintrag werden ignoriert. Werte von Checkbox-/Radiofeldern werden in
-    PDF-Namensnotation angegeben ("/Yes", "/Off"). Die Vorlagen-PDF wird nur gelesen, nie
-    verändert.
+    Als Datendateien werden semikolongetrennte CSV-Dateien und Excel-Dateien
+    im XLSX-Format unterstützt.
+
+    Bei XLSX-Dateien wird ausschließlich das erste Arbeitsblatt gelesen.
+    Bei CSV-Dateien kann die Zeichencodierung über -EncodingName festgelegt
+    werden.
+
+    Die Mapping-Datei ist JSON und übersetzt PDF-Feldnamen in die
+    Spaltennamen der Datendatei.
 
 .PARAMETER Template
     Pfad zur AcroForm-PDF-Vorlage.
 
 .PARAMETER Data
-    Pfad zur semikolongetrennten CSV-Datei: eine Zeile je Ausgabedokument.
+    Pfad zur Datendatei.
+
+    Unterstützte Formate:
+
+    - CSV: semikolongetrennt; die erste nicht leere Zeile enthält die
+      Spaltennamen. Die Codierung wird über -EncodingName festgelegt.
+
+    - XLSX: Die erste Zeile enthält die Spaltennamen. Es wird ausschließlich
+      das erste Arbeitsblatt der Arbeitsmappe gelesen.
+
+    Jede Datenzeile erzeugt ein Ausgabedokument.
 
 .PARAMETER Mapping
     Pfad zur JSON-Mapping-Datei: PDF-Feldname -> CSV-Spaltenname.
@@ -31,7 +45,13 @@
     überschrieben.
 
 .PARAMETER EncodingName
-    Codierung der Datendatei, z. B. 'utf-8' oder 'windows-1252'. Standard: 'utf-8'.
+    Zeichencodierung der CSV-Datendatei, zum Beispiel utf-8,
+    windows-1252 oder iso-8859-1.
+
+    Der Parameter wird ausschließlich bei CSV-Dateien verwendet und hat
+    bei XLSX-Dateien keine Auswirkung.
+
+    Standard: utf-8.
 
 .PARAMETER NoFlatten
     Lässt das AcroForm in den Ausgabe-PDFs editierbar, statt es zu glätten.
@@ -114,8 +134,31 @@ try {
     # ---------------------------------------------------------------------------------------------------------------- #
     # Eine gefüllte PDF je Datenzeile
 
-    # Datenimport aus Datendatei
-    $rows = @(Import-SemicolonCsv -Path $dataPath -EncodingName $EncodingName)
+    # Datenimport aus Datendatei, angepasst an Dateiformat
+    $dataExtension = [System.IO.Path]::GetExtension($dataPath).ToLowerInvariant()
+
+    $rows = switch ($dataExtension) {
+        '.csv' {
+            @(
+                Import-SemicolonCsv `
+                    -Path $dataPath `
+                    -EncodingName $EncodingName
+            )
+        }
+
+        '.xlsx' {
+            @(
+                Read-ExcelData -Path $dataPath
+            )
+        }
+
+        default {
+            throw (
+                "unsupported data file format: '{0}'; supported formats are .csv and .xlsx" `
+                    -f $dataExtension
+            )
+        }
+    }
 
     $unmappedFields = @($pdfFields | Where-Object { $fieldToColumn.Keys -notcontains $_ })
     if ($unmappedFields.Count -gt 0) {
