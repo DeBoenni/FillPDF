@@ -25,7 +25,9 @@ function Import-iText {
         [string]$LibPath
     )
 
-    if (-not $LibPath) { $LibPath = Join-Path $PSScriptRoot '..' 'lib' }
+    if (-not $LibPath) { 
+        $LibPath = Join-Path $PSScriptRoot '..' 'lib' 
+    }
     if (-not (Test-Path $LibPath)) {
         throw "iText library folder not found: '$LibPath'. Restore the NuGet packages into lib\ first."
     }
@@ -52,16 +54,22 @@ function Import-iText {
     $map = @{}
     foreach ($pkg in Get-ChildItem $libRoot -Directory) {
         $pkgLib = Join-Path $pkg.FullName 'lib'
-        if (-not (Test-Path $pkgLib)) { continue }
+        if (-not (Test-Path $pkgLib)) { 
+            continue 
+        }
         $best = Get-ChildItem $pkgLib -Directory |
             ForEach-Object { [pscustomobject]@{ Dir = $_.FullName; Score = (& $scoreTfm $_.Name) } } |
             Where-Object { $_.Score -ge 0 } |
             Sort-Object Score -Descending |
             Select-Object -First 1
-        if (-not $best) { continue }
+        if (-not $best) { 
+            continue 
+        }
         foreach ($dll in Get-ChildItem (Join-Path $best.Dir '*.dll') -File) {
             $key = $dll.Name.ToLowerInvariant()
-            if (-not $map.ContainsKey($key)) { $map[$key] = $dll.FullName }
+            if (-not $map.ContainsKey($key)) { 
+                $map[$key] = $dll.FullName 
+            }
         }
     }
 

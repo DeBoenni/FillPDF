@@ -104,12 +104,20 @@ if ($env:FILLPDF_ISOLATED -ne '1') {
         $childArguments = @('-NoProfile', '-File', $PSCommandPath)
         foreach ($boundParameter in $PSBoundParameters.GetEnumerator()) {
             if ($boundParameter.Value -is [System.Management.Automation.SwitchParameter]) {
-                if ($boundParameter.Value.IsPresent) { $childArguments += "-$($boundParameter.Key)" }
-                else { $childArguments += "-$($boundParameter.Key):`$false" }
+                if ($boundParameter.Value.IsPresent) { 
+                    $childArguments += "-$($boundParameter.Key)" 
+                }
+                else { 
+                    $childArguments += "-$($boundParameter.Key):`$false" 
+                }
             }
             elseif ($boundParameter.Value -is [bool]) {
-                if ($boundParameter.Value) { $childArguments += "-$($boundParameter.Key)" }
-                else { $childArguments += "-$($boundParameter.Key):`$false" }
+                if ($boundParameter.Value) { 
+                    $childArguments += "-$($boundParameter.Key)" 
+                }
+                else { 
+                    $childArguments += "-$($boundParameter.Key):`$false" 
+                }
             }
             else {
                 $childArguments += "-$($boundParameter.Key)"
@@ -168,10 +176,12 @@ try {
     }
 
     # ---------------------------------------------------------------------------------------------------------------- #
-    # Funktionsbibliothek, dann iText und dessen Abhängigkeiten
+    # Tools importieren
 
+    # Funktionsbibliothek laden
     Get-ChildItem -Path (Join-Path $PSScriptRoot 'functions' '*.ps1') -File | ForEach-Object { . $_.FullName }
 
+    # iText und dessen Abhängigkeiten importieren
     $loadedAssemblies = @(Import-iText)
     Write-Verbose "iText assemblies loaded: $($loadedAssemblies -join ', ')"
 
