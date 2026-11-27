@@ -18,7 +18,7 @@ Describe 'Set-PdfFormFields' {
     }
 
     It 'fills the given fields and writes the result to the output path' {
-        $pdfPath = Join-Path $PSScriptRoot 'test.pdf'
+        $pdfPath = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
         $outputPath = Join-Path $script:tempDir 'filled.pdf'
         $data = [ordered]@{
             'Textfeld 1'    = 'Hallöchen'
@@ -45,7 +45,7 @@ Describe 'Set-PdfFormFields' {
     }
 
     It 'flattens the form fields when FlattenFields is set' {
-        $pdfPath = Join-Path $PSScriptRoot 'test.pdf'
+        $pdfPath = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
         $outputPath = Join-Path $script:tempDir 'flattened.pdf'
         $data = [ordered]@{ 'Textfeld 1' = 'Geplättet' }
 
@@ -55,7 +55,7 @@ Describe 'Set-PdfFormFields' {
     }
 
     It 'flattens the form fields by default when FlattenFields is omitted' {
-        $pdfPath = Join-Path $PSScriptRoot 'test.pdf'
+        $pdfPath = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
         $outputPath = Join-Path $script:tempDir 'default_flattened.pdf'
         $data = [ordered]@{ 'Textfeld 1' = 'Standard' }
 
@@ -65,7 +65,7 @@ Describe 'Set-PdfFormFields' {
     }
 
     It 'throws when a data key does not exist in the PDF' {
-        $pdfPath = Join-Path $PSScriptRoot 'test.pdf'
+        $pdfPath = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
         $outputPath = Join-Path $script:tempDir 'invalid.pdf'
         $data = [ordered]@{ 'Gibt es nicht' = 'Wert' }
 
@@ -74,7 +74,7 @@ Describe 'Set-PdfFormFields' {
     }
 
     It 'does not modify the input PDF' {
-        $pdfPath = Join-Path $PSScriptRoot 'test.pdf'
+        $pdfPath = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
         $inputHashBefore = (Get-FileHash -LiteralPath $pdfPath -Algorithm SHA256).Hash
         $outputPath = Join-Path $script:tempDir 'unmodified_input.pdf'
         $data = [ordered]@{ 'Textfeld 1' = 'Unverändert' }
