@@ -1,69 +1,94 @@
-# Backlog
+# Ideen-Backlog
 
-Feature ideas and enhancements under consideration for FillPDF.
+Ideen, Erweiterungen und technische Verbesserungen, die für FillPDF in Betracht gezogen werden.
 
----
+## Prioritätslegende
 
-## Add Excel support
+| Stufe | Markierung | Bedeutung                                                     |
+| ----- | ---------- | ------------------------------------------------------------- |
+| P0 | 🔴 | Blocker – verhindert andere Arbeiten oder Releases |
+| P1 | 🟠 | Hoch – große Auswirkung, sollte als Nächstes umgesetzt werden |
+| P2 | 🟢 | Mittel – wertvoll, eingeplant |
+| P3 | 🟣 | Niedrig – wünschenswert |
+| P4 | ⚫ | Irgendwann – zurückgestellt, keine Zusage |
 
-**Status:** Work in progress
-**Priority:** TBD
-**Effort:** TBD
+Der Aufwand kann optional an das Prioritätskennzeichen angehängt werden:
 
-### Description
+- [P1|S]
+- [P2|M]
+- [P3|L]
+- [P4|XL]
 
-Extend FillPDF to accept Excel files (`.xlsx`, `.xls`) as a data source in addition to the
-current semicolon-delimited CSV. Each worksheet row would map to one output PDF, analogous
-to the current CSV-row behavior.
+Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
-### Motivation
+## Prioritätsübersicht
 
-Users often maintain their data in Excel rather than CSV. Supporting `.xlsx` directly removes
-the manual export-to-CSV step and reduces formatting errors (encoding, delimiter issues).
-
-### Considerations
-
-- Dependency: a lightweight, license-compatible .NET Excel library (e.g. ClosedXML or
-  EPPlus) would need to be vendored into `lib/` following the same pattern as iText
-  (see `docs/adr/0001`). AGPL/commercial licensing must be evaluated.
-- Semicolon-CSV parsing is encoding-sensitive (see `Import-SemicolonCsv.ps1`); Excel support
-  would sidestep encoding issues but introduce new ones (formulas, cell types, merged cells).
-- The `-Data` parameter of `FillPdf.ps1` should auto-detect the format by file extension.
-
-### Open TODOs
-
-- update documentation (README.md, AGENTS.md)
+| Stufe | Offene Einträge |
+| ----- | --------------: |
+| P0 | 0 |
+| P1 | 0 |
+| P2 | 1 |
+| P3 | 0 |
+| P4 | 0 |
 
 ---
 
-## Add logging
+## Daten & Eingabe
 
-**Status:** Idea
-**Priority:** TBD
-**Effort:** TBD
+Noch keine Ideen.
 
-### Description
+## Protokollierung & Diagnose
 
-Add structured logging to FillPDF so that each run records what it did: input files,
-mapping used, number of PDFs written, per-row success/failure, and errors — without
-leaking sensitive data (see `.vibe/references/security-checklist.md`).
+-🟢 [P2|M] Strukturierte Protokollierung
+  - Persistente Protokollierung für FillPDF-Läufe hinzufügen.
+  - Ziel:
+    - Genügend Informationen aufzeichnen, um Batch-Läufe nachvollziehen und Fehler analysieren zu können, ohne sensible Quelldaten offenzulegen.
+  - Protokollinformationen:
+    - Eingabedatei
+    - Mapping-Datei
+    - Ausgabepfad
+    - Anzahl verarbeiteter Zeilen
+    - erfolgreiche/fehlgeschlagene Zeilen
+    - Fehler
+    - Zeilenkennungen oder -indizes
+    - Niemals Feldwerte oder vollständige Zeilendaten protokollieren.
+  - Überlegungen
+    - Optionaler Parameter `-LogFile`.
+    - `Information` als standardmäßige Protokollstufe.
+    - `Verbose`/`Debug` für zusätzliche technische Informationen.
+    - Die Fehlerbehandlung und die Exitcodes bleiben maßgeblich.
+- Offene Fragen
+  - PowerShell-Transkript oder eigener Logger?
+  - Zeitgestempelte Protokolldatei pro Lauf oder fortlaufend ergänzte Protokolldatei?
 
-### Motivation
+---
 
-Currently `FillPdf.ps1` writes progress to the console only. When filling hundreds of PDFs,
-there is no persistent record of which rows succeeded or failed, making it hard to audit
-or resume a partial run.
+## PDF-Verarbeitung
 
-### Considerations
+- 🔴 [P0|S] Prüfen, dass alle benötigten Arten von PDF-Feldern korrekt gefüllt werden
+  - iText erwartet für bestimmte Feldtypen bestimmte Werte, die entsprechend aus den Daten ermittelt werden müssen
+    - Bspw.: Buttons erwarten /Yes oder /Off
 
-- Log destination: a `.log` file next to the output directory (gitignored), or opt-in via a
-  `-LogFile` parameter.
-- Log levels: `Information` (default) vs. `Verbose`/`Debug` for per-field detail.
-- Must not log row data or field values (PII risk) — log row identifiers/indices only.
-- Errors should still go to `[Console]::Error.WriteLine("Error: ...")` with `exit 1`
-  per the project convention; the log complements, not replaces, that.
+---
 
-### Open questions
+## CLI & Bedienbarkeit
 
-- Use PowerShell's built-in transcript logging, or a small custom logger?
-- Log file naming: timestamped per run, or a single append-only file?
+Noch keine Ideen.
+
+---
+
+## Fehlerbehandlung
+
+- 🟢 [P2|L] Ordentliches Exception-Handling
+
+---
+
+## Dokumentation
+
+- 🔴 [P0|S] Dokumentationen aktualisieren hinsichtlich der hinzugefügten Excel-Funktionalität
+
+---
+
+## Technisches
+
+Noch keine Ideen.
