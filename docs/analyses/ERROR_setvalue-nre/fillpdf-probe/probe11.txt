@@ -1,0 +1,16 @@
+spy hooked
+baseline plain: OK
+### workload: one FillPdf.ps1 run
+  after workload plain: OK
+### GC cycles with health checks
+  GC cycle 5: plain=OK
+  GC cycle 10: plain=OK
+  GC cycle 15: plain=OK
+  GC cycle 20: plain=OK
+  GC cycle 25: plain=OK
+  GC cycle 30: plain=OK
+  GC cycle 35: plain=OK
+  GC cycle 40: plain=OK
+  no flip during GC cycles
+firstchance log lines: 0
+### probe11 done

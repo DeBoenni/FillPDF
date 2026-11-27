@@ -84,6 +84,12 @@ out/                         # generated PDFs (gitignored)
 - **iText types** may only be used after `Import-iText` has run; keep `Import-iText`
   idempotent (safe to call multiple times).
 - **Field names** must be validated against the PDF's actual fields — unknown names throw.
+- **Process isolation**: `FillPdf.ps1` relaunches itself once in a child pwsh per run
+  (ADR 0004) so a .NET 11 JIT miscompilation inside iText cannot poison later runs
+  (analysis: `docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`). Recursion
+  guard: `FILLPDF_ISOLATED=1`. Consequence for tests and tooling: `FillPdf.ps1` always
+  exits with the isolated run's exit code, and no in-process state carries between
+  invocations.
 
 ## Dependencies (`lib/`)
 

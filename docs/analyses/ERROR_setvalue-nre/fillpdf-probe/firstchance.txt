@@ -1,0 +1,10 @@
+19:21:25.724 NRE tid=17 bg=False name=Pipeline Execution Thread
+   at System.Runtime.CompilerServices.CastHelpers.Unbox(MethodTable* toTypeHnd, Object obj)
+=====
+19:21:25.724 NRE tid=17 bg=False name=Pipeline Execution Thread
+   at iText.Layout.ElementPropertyContainer`1.GetOwnProperty[T1](Int32 property)
+   at iText.Layout.ElementPropertyContainer`1.GetProperty[T1](Int32 property)
+   at iText.Layout.Element.AbstractElement`1.GetProperty[T1](Int32 property)
+   at iText.Layout.Renderer.AbstractRenderer.GetProperty[T1](Int32 key)
+   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
+=====

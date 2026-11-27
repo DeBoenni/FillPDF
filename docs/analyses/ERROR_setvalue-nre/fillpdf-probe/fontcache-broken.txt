@@ -1,0 +1,36 @@
+CACHE TYPE: System.Collections.Concurrent.ConcurrentDictionary`2[[iText.IO.Font.FontCacheKey, itext.io, Version=9.8.1.1, Culture=neutral, PublicKeyToken=8354ae6d2174ddca],[iText.IO.Font.FontProgram, itext.io, Version=9.8.1.1, Culture=neutral, PublicKeyToken=8354ae6d2174ddca]]
+KEY: iText.IO.Font.FontCacheKey+FontCacheStringKey
+  VAL TYPE: iText.IO.Font.Type1Font
+  Type1Parser fontParser = iText.IO.Font.Type1Parser
+  String characterSet = Special
+  IDictionary`2 kernPairs = <Dictionary`2 count=0>
+  Byte[] fontStreamBytes = <null>
+  Int32[] fontStreamLengths = <null>
+  IDictionary`2 codeToGlyph = <Dictionary`2 count=203>
+  IDictionary`2 unicodeToGlyph = <Dictionary`2 count=2>
+  Boolean isFontSpecific = True
+  FontNames fontNames = ZapfDingbats
+  FontMetrics fontMetrics = iText.IO.Font.FontMetrics
+  FontIdentification fontIdentification = iText.IO.Font.FontIdentification
+  Int32 avgWidth = 746
+  String encodingScheme = FontSpecific
+  String registry = <null>
+KEY: iText.IO.Font.FontCacheKey+FontCacheStringKey
+  VAL TYPE: iText.IO.Font.Type1Font
+  Type1Parser fontParser = iText.IO.Font.Type1Parser
+  String characterSet = ExtendedRoman
+  IDictionary`2 kernPairs = <Dictionary`2 count=2705>
+  Byte[] fontStreamBytes = <null>
+  Int32[] fontStreamLengths = <null>
+  IDictionary`2 codeToGlyph = <Dictionary`2 count=217>
+  IDictionary`2 unicodeToGlyph = <Dictionary`2 count=316>
+  Boolean isFontSpecific = False
+  FontNames fontNames = Helvetica
+  FontMetrics fontMetrics = iText.IO.Font.FontMetrics
+  FontIdentification fontIdentification = iText.IO.Font.FontIdentification
+  Int32 avgWidth = 542
+  String encodingScheme = AdobeStandardEncoding
+  String registry = <null>
+=== fontRegisterProvider ===
+  IDictionary`2 fontNames = <Dictionary`2 count=14>
+  IDictionary`2 fontFamilies = <Dictionary`2 count=5>

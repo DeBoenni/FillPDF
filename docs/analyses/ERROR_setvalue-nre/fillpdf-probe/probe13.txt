@@ -1,0 +1,47 @@
+### Property fields with value 123:
+  RENDERING_MODE = 123
+### Property fields with small values 118-130 (context):
+  ALIGN_CONTENT = 130
+  ALIGN_SELF = 129
+  CAPTION_SIDE = 119
+  FLEX_SHRINK = 127
+  FLEX_WRAP = 128
+  ID = 126
+  LINE_HEIGHT = 124
+  LIST_SYMBOL_ORDINAL_VALUE = 120
+  NO_SOFT_WRAP_INLINE = 118
+  OBJECT_FIT = 125
+  ORPHANS_CONTROL = 121
+  RENDERING_MODE = 123
+  WIDOWS_CONTROL = 122
+### TypeHandle values for candidate types:
+  MT 0x00007FF7D13E0C08  iText.Layout.Renderer.LineRenderer
+  MT 0x00007FF7D135C858  iText.Layout.Renderer.AbstractRenderer
+  MT 0x00007FF7D13ACE40  iText.Layout.Renderer.TextRenderer
+  MT 0x00007FF7D13C0370  iText.Layout.Renderer.ParagraphRenderer
+  MT 0x00007FF7D135EB40  iText.Layout.Renderer.BlockRenderer
+  MT 0x00007FF7D135D1C0  iText.Layout.Renderer.RootRenderer
+  MT 0x00007FF7D1382268  iText.Layout.Renderer.CanvasRenderer
+  <not found> iText.Layout.LayoutContext
+  <not found> iText.Layout.Renderer.LineLayoutContext
+  <not found> iText.Layout.LayoutArea
+  <not found> iText.Layout.RootLayoutArea
+  MT 0x00007FF7D0D8D340  iText.Kernel.Geom.Rectangle
+  MT 0x00007FF7D13AB7B0  iText.Layout.Element.Paragraph
+  MT 0x00007FF7D13ADA20  iText.Layout.Element.Text
+  <not found> iText.Layout.MinMaxWidth
+  MT 0x00007FF7D13844D8  iText.Layout.Font.FontProvider
+  MT 0x00007FF7D145D0E0  iText.Layout.Font.FontSet
+  MT 0x00007FF7D0D8AA20  iText.Kernel.Font.PdfFont
+  MT 0x00007FF7D10D0548  iText.Kernel.Font.PdfType1Font
+  MT 0x00007FF7D10D11F8  iText.IO.Font.Type1Font
+  MT 0x00007FF7D1171E68  iText.IO.Font.FontMetrics
+  MT 0x00007FF7D145D840  iText.IO.Font.Otf.GlyphLine
+  MT 0x00007FF7D13A61C0  iText.Layout.Properties.OverflowPropertyValue
+  MT 0x00007FF7D13E58E0  iText.Layout.Properties.RenderingMode
+  MT 0x00007FF7D137C890  iText.Layout.Properties.Property
+  <not found> iText.Layout.Properties.Common61Enum
+  <not found> iText.Layout.Renderer.LineHeightHelper
+  <not found> iText.Layout.Renderer.TextRenderer+TextRendererResult
+  <not found> iText.Layout.Renderer.FlexLineResult
+### probe13 done

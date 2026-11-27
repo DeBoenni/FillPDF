@@ -1,0 +1,15 @@
+### scenario 1: plain paragraph layout
+=== PLAIN LAYOUT ===
+METHOD: iText.Layout.Renderer.LineRenderer::Layout
+IL OFFSET: 0
+IL LEN: 5950
+IL WINDOW: 15 0A 03 6F DB 07 00 06 6F
+  @3 callvirt -> iText.Layout.Layout.LayoutContext::GetArea
+### scenario 2: form field SetValue (small template)
+=== SETVALUE ===
+METHOD: iText.Layout.Renderer.LineRenderer::Layout
+IL OFFSET: 0
+IL LEN: 5950
+IL WINDOW: 15 0A 03 6F DB 07 00 06 6F
+  @3 callvirt -> iText.Layout.Layout.LayoutContext::GetArea
+### probe7 done

@@ -1,0 +1,19 @@
+### AbstractRenderer GetProperty overloads:
+  T1 GetOwnProperty<T1>(Int32) static=False
+  T1 GetProperty<T1>(Int32,T1) static=False
+  T1 GetProperty<T1>(Int32) static=False
+  PdfFont GetPropertyAsFont<->(Int32) static=False
+  Color GetPropertyAsColor<->(Int32) static=False
+  TransparentColor GetPropertyAsTransparentColor<->(Int32) static=False
+  Nullable`1 GetPropertyAsFloat<->(Int32) static=False
+  Nullable`1 GetPropertyAsFloat<->(Int32,Nullable`1) static=False
+  Nullable`1 GetPropertyAsBoolean<->(Int32) static=False
+  UnitValue GetPropertyAsUnitValue<->(Int32) static=False
+  Nullable`1 GetPropertyAsInteger<->(Int32) static=False
+### invoke GetProperty[RenderingMode](123) on fresh renderers:
+  generic GetProperty defs: 2
+  def: T1 GetProperty<...>(Int32,T1)
+    INVOKE-FAIL: TargetParameterCountException Parameter count mismatch.
+  def: T1 GetProperty<...>(Int32)
+    INVOKE-FAIL: NullReferenceException Object reference not set to an instance of an object.
+### probe14 done

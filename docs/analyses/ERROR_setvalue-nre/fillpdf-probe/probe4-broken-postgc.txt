@@ -1,0 +1,91 @@
+=== A: font creation ===
+FONT OK: PdfType1Font
+WIDTH OK: 5167
+=== B: plain layout (Paragraph on Canvas, no form) ===
+PLAIN LAYOUT FAIL: System.NullReferenceException
+=== C: FontCache internals (fontMetrics + fontIdentification) ===
+FONT: Type1Font / iText.IO.Font.FontCacheKey+FontCacheStringKey
+  Single normalizationCoef = 1
+  Int32 unitsPerEm = 1000
+  Int32 numOfGlyphs = 0
+  Int32[] glyphWidths = <null>
+  Int32 typoAscender = 800
+  Int32 typoDescender = -200
+  Int32 capHeight = 700
+  Int32 xHeight = 0
+  Single italicAngle = 0
+  Int32[] bbox = <Int32[] count=4>
+  Int32 ascender = 0
+  Int32 descender = 0
+  Int32 lineGap = 0
+  Int32 winAscender = 0
+  Int32 winDescender = 0
+  Int32 advanceWidthMax = 0
+  Int32 underlinePosition = -100
+  Int32 underlineThickness = 50
+  Int32 strikeoutPosition = 0
+  Int32 strikeoutSize = 0
+  Int32 subscriptSize = 0
+  Int32 subscriptOffset = 0
+  Int32 superscriptSize = 0
+  Int32 superscriptOffset = 0
+  Int32 stemV = 90
+  Int32 stemH = 28
+  Boolean isFixedPitch = False
+FONT: Type1Font / iText.IO.Font.FontCacheKey+FontCacheStringKey
+  Single normalizationCoef = 1
+  Int32 unitsPerEm = 1000
+  Int32 numOfGlyphs = 0
+  Int32[] glyphWidths = <null>
+  Int32 typoAscender = 718
+  Int32 typoDescender = -207
+  Int32 capHeight = 718
+  Int32 xHeight = 523
+  Single italicAngle = 0
+  Int32[] bbox = <Int32[] count=4>
+  Int32 ascender = 0
+  Int32 descender = 0
+  Int32 lineGap = 0
+  Int32 winAscender = 0
+  Int32 winDescender = 0
+  Int32 advanceWidthMax = 0
+  Int32 underlinePosition = -100
+  Int32 underlineThickness = 50
+  Int32 strikeoutPosition = 0
+  Int32 strikeoutSize = 0
+  Int32 subscriptSize = 0
+  Int32 subscriptOffset = 0
+  Int32 superscriptSize = 0
+  Int32 superscriptOffset = 0
+  Int32 stemV = 88
+  Int32 stemH = 76
+  Boolean isFixedPitch = False
+FONT: Type1Font / iText.IO.Font.FontCacheKey+FontCacheStringKey
+  Single normalizationCoef = 1
+  Int32 unitsPerEm = 1000
+  Int32 numOfGlyphs = 0
+  Int32[] glyphWidths = <null>
+  Int32 typoAscender = 718
+  Int32 typoDescender = -207
+  Int32 capHeight = 718
+  Int32 xHeight = 523
+  Single italicAngle = 0
+  Int32[] bbox = <Int32[] count=4>
+  Int32 ascender = 0
+  Int32 descender = 0
+  Int32 lineGap = 0
+  Int32 winAscender = 0
+  Int32 winDescender = 0
+  Int32 advanceWidthMax = 0
+  Int32 underlinePosition = -100
+  Int32 underlineThickness = 50
+  Int32 strikeoutPosition = 0
+  Int32 strikeoutSize = 0
+  Int32 subscriptSize = 0
+  Int32 subscriptOffset = 0
+  Int32 superscriptSize = 0
+  Int32 superscriptOffset = 0
+  Int32 stemV = 88
+  Int32 stemH = 76
+  Boolean isFixedPitch = False
+=== probe4 done ===

@@ -1,0 +1,33 @@
+start plain: BROKEN
+### phase A: 30 read-only opens
+  A5: plain=FLIPPED
+  A10: plain=FLIPPED
+  A15: plain=FLIPPED
+  A20: plain=FLIPPED
+  A25: plain=FLIPPED
+  A30: plain=FLIPPED
+### phase B: 10 row fills
+  B1 FAILED at field Datum
+  B1: plain=FLIPPED
+  B2 FAILED at field Datum
+  B2: plain=FLIPPED
+  B3 FAILED at field Datum
+  B3: plain=FLIPPED
+  B4 FAILED at field Datum
+  B4: plain=FLIPPED
+  B5 FAILED at field Datum
+  B5: plain=FLIPPED
+  B6 FAILED at field Datum
+  B6: plain=FLIPPED
+  B7 FAILED at field Datum
+  B7: plain=FLIPPED
+  B8 FAILED at field Datum
+  B8: plain=FLIPPED
+  B9 FAILED at field Datum
+  B9: plain=FLIPPED
+  B10 FAILED at field Datum
+  B10: plain=FLIPPED
+### phase C: two full FillPdf.ps1 runs
+  C1: plain=FLIPPED
+  C2: plain=FLIPPED
+### probe10 done
