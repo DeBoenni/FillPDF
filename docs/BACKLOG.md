@@ -35,12 +35,12 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 ## Daten & Eingabe
 
-- 🔴 [P0|S] gelesene Datumswerte aus Excel-Tabellen müssen in folgendem Format in ein PDF-Feld geschrieben werden: dd.MM.yyyy
+- 🔴 [P0|M] gelesene Datumswerte aus Excel-Tabellen müssen in folgendem Format in ein PDF-Feld geschrieben werden: dd.MM.yyyy
   - bestätigt (2026-11-27): Datumswerte landen derzeit als kulturspezifische .NET-DateTime-Strings
     in den Feldern, z. B. `11/27/2026 00:00:00` statt `27.11.2026` – Beleg in
     `docs/analyses/ERROR_choice-field-appearance-shift/2026-11-27-choice-field-appearance-shift.md`,
     Abschnitt „Side observations"
-- 🟠 [P1] Übersetze Daten aus Tabellen zu spezifische Werte for Buttons etc.?
+- 🟠 [P1] Übersetze Daten aus Tabellen zu spezifische Werte für Buttons etc.?
   - iText erfordert bei Buttons (Radiobuttons, Checkboxes uvm.) bestimmte Werte
   - soll der Anwender gezwungen sein, in seinen Tabellen genau diese Werte schreiben zu müssen?
   - soll das Programm nach dem Lesen der Daten aus einer Tabelle und dem vor dem Übertragen in die pdf-Felder bestimmte Werte als eine Art Platzhalter sehen und dann "/Yes" stattdessen eintragen?
@@ -50,7 +50,7 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
     („2."); iText rendert den Rohwert – siehe
     `docs/analyses/ERROR_choice-field-appearance-shift/2026-11-27-choice-field-appearance-shift.md`,
     Abschnitt „Side observations"
-- 🟢 [P2] Soll für den Excel-Import im Hauptskript schon die Verfügbarkeit des Moduls "ImportExcel" geprüft werden und falls nötig importiert werden?
+- 🟢 [P2] Soll für den Excel-Import im Hauptskript schon die Verfügbarkeit des Moduls "ImportExcel" geprüft werden und ein Import-Versuch unternommen werden?
 
 ## Protokollierung & Diagnose
 
