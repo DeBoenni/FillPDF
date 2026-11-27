@@ -39,7 +39,7 @@ Noch keine Ideen.
 
 ## Protokollierung & Diagnose
 
--🟢 [P2|M] Strukturierte Protokollierung
+- 🟢 [P2|M] Strukturierte Protokollierung
   - Persistente Protokollierung für FillPDF-Läufe hinzufügen.
   - Ziel:
     - Genügend Informationen aufzeichnen, um Batch-Läufe nachvollziehen und Fehler analysieren zu können, ohne sensible Quelldaten offenzulegen.
@@ -91,4 +91,5 @@ Noch keine Ideen.
 
 ## Technisches
 
-Noch keine Ideen.
+- 🔴 [P0] Manchmal tritt nach mehrmaligen Aufrufen folgender Fehler auf:
+  -  Error: Exception calling "SetValue" with "1" argument(s): "Object reference not set to an instance of an object."
