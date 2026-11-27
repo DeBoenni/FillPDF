@@ -1,0 +1,31 @@
+start: baseline plain layout
+baseline plain layout: OK
+row 1: fill=ok | plain=OK
+row 2: fill=ok | plain=OK
+row 3: fill=ok | plain=OK
+row 4: fill=ok | plain=OK
+row 5: fill=ok | plain=OK
+row 6: fill=ok | plain=OK
+row 7: fill=ok | plain=OK
+row 8: fill=ok | plain=OK
+row 9: fill=ok | plain=OK
+row 10: fill=ok | plain=OK
+row 11: fill=ok | plain=OK
+row 12: fill=ok | plain=OK
+row 13: fill=ok | plain=OK
+row 14: fill=ok | plain=OK
+row 15: fill=ok | plain=OK
+row 16: fill=ok | plain=OK
+row 17: fill=ok | plain=OK
+row 18: fill=ok | plain=OK
+row 19: fill=ok | plain=OK
+row 20: fill=ok | plain=OK
+row 21: fill=ok | plain=OK
+row 22: fill=ok | plain=OK
+row 23: fill=ok | plain=OK
+row 24: fill=ok | plain=OK
+row 25: fill=ok | plain=OK
+### FontCache at flip/end (with key details):
+  key[fontName=Helvetica] -> Type1Font Helvetica charset=ExtendedRoman
+  key[fontName=ZapfDingbats] -> Type1Font ZapfDingbats charset=Special
+### probe9 done

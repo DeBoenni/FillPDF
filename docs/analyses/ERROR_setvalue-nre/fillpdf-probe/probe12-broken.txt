@@ -1,0 +1,7 @@
+A bare paragraph: FAIL (NullReferenceException)
+iText.Layout.Element.Paragraph
+B explicit PdfFont on paragraph: FAIL (NullReferenceException)
+iText.Layout.Element.Text
+C explicit PdfFont on Text inside paragraph: FAIL (NullReferenceException)
+D canvas with FontProvider + family string: FAIL (PSInvalidCastException)
+### probe12 done

@@ -1,0 +1,183 @@
+1567c1567
+< iText.Commons.Actions.ProductEventHandler::INSTANCE.processors[itext-core].counter.num = 51 :: Int64
+---
+> iText.Commons.Actions.ProductEventHandler::INSTANCE.processors[itext-core].counter.num = 107 :: Int64
+1598c1598
+< iText.Commons.Actions.Sequence.SequenceId::ID_GENERATOR.num = 51 :: Int64
+---
+> iText.Commons.Actions.Sequence.SequenceId::ID_GENERATOR.num = 109 :: Int64
+3219c3219
+< iText.IO.Font.FontCache::fontCache = <ConcurrentDictionary`2 count=1>
+---
+> iText.IO.Font.FontCache::fontCache = <ConcurrentDictionary`2 count=3>
+3220a3221,3224
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey] = <object iText.IO.Font.Type1Font>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey] = <object iText.IO.Font.Type1Font>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].avgWidth = 542 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].avgWidth = 542 :: Int32
+3221a3226,3227
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].characterSet = ExtendedRoman :: String
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].characterSet = ExtendedRoman :: String
+3222a3229
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].codeToGlyph = <Dictionary`2 count=149>
+3223a3231,3233
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].codeToGlyph = <Dictionary`2 count=217>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].encodingScheme = AdobeStandardEncoding :: String
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].encodingScheme = AdobeStandardEncoding :: String
+3225a3236,3239
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontIdentification = <object iText.IO.Font.FontIdentification>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontIdentification = <object iText.IO.Font.FontIdentification>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontIdentification.type1Xuid = <null>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontIdentification.type1Xuid = <null>
+3227a3242,3244
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics = <object iText.IO.Font.FontMetrics>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics = <object iText.IO.Font.FontMetrics>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.advanceWidthMax = 0 :: Int32
+3228a3246,3248
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.advanceWidthMax = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.ascender = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.ascender = 0 :: Int32
+3230a3251,3252
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.bbox = <array Int32[] len=4>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.bbox = <array Int32[] len=4>
+3231a3254,3256
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.capHeight = 718 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.capHeight = 718 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.descender = 0 :: Int32
+3232a3258,3260
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.descender = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.glyphWidths = <null>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.glyphWidths = <null>
+3234a3263,3265
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.isFixedPitch = False :: Boolean
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.isFixedPitch = False :: Boolean
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.italicAngle = 0 :: Single
+3235a3267,3268
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.italicAngle = 0 :: Single
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.lineGap = 0 :: Int32
+3236a3270,3272
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.lineGap = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.normalizationCoef = 1 :: Single
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.normalizationCoef = 1 :: Single
+3238a3275,3276
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.numOfGlyphs = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.numOfGlyphs = 0 :: Int32
+3239a3278,3281
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.stemH = 76 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.stemH = 76 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.stemV = 88 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.stemV = 88 :: Int32
+3241a3284,3287
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.strikeoutPosition = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.strikeoutPosition = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.strikeoutSize = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.strikeoutSize = 0 :: Int32
+3243a3290,3291
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.subscriptOffset = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.subscriptOffset = 0 :: Int32
+3244a3293,3295
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.subscriptSize = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.subscriptSize = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.superscriptOffset = 0 :: Int32
+3245a3297,3299
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.superscriptOffset = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.superscriptSize = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.superscriptSize = 0 :: Int32
+3246a3301,3302
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.typoAscender = 718 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.typoAscender = 718 :: Int32
+3248a3305,3306
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.typoDescender = -207 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.typoDescender = -207 :: Int32
+3249a3308,3310
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.underlinePosition = -100 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.underlinePosition = -100 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.underlineThickness = 50 :: Int32
+3250a3312,3313
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.underlineThickness = 50 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.unitsPerEm = 1000 :: Int32
+3251a3315,3317
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.unitsPerEm = 1000 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.winAscender = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.winAscender = 0 :: Int32
+3253a3320,3321
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.winDescender = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.winDescender = 0 :: Int32
+3254a3323,3325
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.xHeight = 523 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontMetrics.xHeight = 523 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames = <object iText.IO.Font.FontNames>
+3255a3327,3329
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames = <object iText.IO.Font.FontNames>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.allNames = <null>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.allNames = <null>
+3257a3332,3334
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.allowEmbedding = False :: Boolean
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.allowEmbedding = False :: Boolean
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.familyName = <array String[][] len=1>
+3258a3336,3338
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.familyName = <array String[][] len=1>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.familyName2 = <null>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.familyName2 = <null>
+3259a3340,3341
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.fontName = Helvetica :: String
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.fontName = Helvetica :: String
+3261a3344,3346
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.fontStretch = Normal :: String
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.fontStretch = Normal :: String
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.fullName = <array String[][] len=1>
+3262a3348,3350
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.fullName = <array String[][] len=1>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.macStyle = 0 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.macStyle = 0 :: Int32
+3264a3353,3354
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.style =  :: String
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.style =  :: String
+3265a3356,3358
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.subfamily = <null>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.subfamily = <null>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.weight = 500 :: Int32
+3266a3360,3362
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontNames.weight = 500 :: Int32
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser = <object iText.IO.Font.Type1Parser>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser = <object iText.IO.Font.Type1Parser>
+3268a3365,3368
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.afmData = <null>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.afmData = <null>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.afmPath = Helvetica :: String
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.afmPath = Helvetica :: String
+3270a3371,3373
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.isBuiltInFont = True :: Boolean
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.isBuiltInFont = True :: Boolean
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.pfbData = <null>
+3271a3375,3377
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.pfbData = <null>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.sourceFactory = <object iText.IO.Source.RandomAccessSourceFactory>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.sourceFactory = <object iText.IO.Source.RandomAccessSourceFactory>
+3273a3380,3382
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.sourceFactory.exclusivelyLockFile = False :: Boolean
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.sourceFactory.exclusivelyLockFile = False :: Boolean
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.sourceFactory.forceRead = False :: Boolean
+3274a3384,3386
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontParser.sourceFactory.forceRead = False :: Boolean
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontStreamBytes = <null>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontStreamBytes = <null>
+3276a3389,3392
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontStreamLengths = <null>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].fontStreamLengths = <null>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].isFontSpecific = False :: Boolean
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].isFontSpecific = False :: Boolean
+3278a3395,3396
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].kernPairs = <Dictionary`2 count=2705>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].kernPairs = <Dictionary`2 count=2705>
+3279a3398,3399
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].unicodeToGlyph = <Dictionary`2 count=316>
+> iText.IO.Font.FontCache::fontCache[iText.IO.Font.FontCacheKey+FontCacheStringKey].unicodeToGlyph = <Dictionary`2 count=316>
+8040c8160
+< iText.Kernel.XMP.Impl.XMPNormalizer::dcArrayForms[dc:contributor] = <object iText.Kernel.XMP.Options.PropertyOptions>
+---
+> iText.Kernel.XMP.Impl.XMPNormalizer::dcArrayForms[dc:contributor] = <cycle>
+8046c8166
+< iText.Kernel.XMP.Impl.XMPNormalizer::dcArrayForms[dc:relation] = <cycle>
+---
+> iText.Kernel.XMP.Impl.XMPNormalizer::dcArrayForms[dc:relation] = <object iText.Kernel.XMP.Options.PropertyOptions>

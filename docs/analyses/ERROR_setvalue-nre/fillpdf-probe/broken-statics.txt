@@ -1,0 +1,112 @@
+iText.Layout.Renderer.LineRenderer :: LOGGER :: iText.Commons.Logs.LazyLogger
+iText.Layout.Renderer.LineRenderer :: MIN_MAX_WIDTH_CORRECTION_EPS :: 0,001
+iText.Layout.Renderer.RootRenderer :: LOGGER :: iText.Commons.Logs.LazyLogger
+iText.Layout.Renderer.RootRenderer :: MAX_AMOUNT_OF_ELEMENT_LAYOUTS :: 1000000
+iText.Layout.Renderer.CanvasRenderer :: LOGGER :: iText.Commons.Logs.LazyLogger
+iText.Layout.Renderer.TextRenderer :: LOGGER :: iText.Commons.Logs.LazyLogger
+iText.Layout.Renderer.TextRenderer :: VERTICAL_WRITING_ROTATED_GLYPHS :: System.Collections.Generic.HashSet`1[System.Int32]
+iText.Layout.Renderer.TextRenderer :: TEXT_SPACE_COEFF :: 1000
+iText.Layout.Renderer.TextRenderer :: TYPO_ASCENDER_SCALE_COEFF :: 1,2
+iText.Layout.Renderer.TextRenderer :: UNDEFINED_FIRST_CHAR_TO_FORCE_OVERFLOW :: 2147483647
+iText.Layout.Renderer.TextRenderer :: ITALIC_ANGLE :: 0,21256
+iText.Layout.Renderer.TextRenderer :: BOLD_SIMULATION_STROKE_COEFF :: 0,033333335
+iText.Layout.Renderer.TextRenderer :: HEIGHT_WIDTH_EPS :: 0,051
+iText.Layout.Renderer.ParagraphRenderer :: LOGGER :: iText.Commons.Logs.LazyLogger
+iText.Layout.Renderer.ParagraphRenderer :: UNSUPPORTED_PROPERTIES_FOR_VERTICAL_WRITING :: <Dictionary`2 count=6>
+iText.Layout.Renderer.BlockRenderer :: LOGGER :: iText.Commons.Logs.LazyLogger
+iText.Layout.Renderer.BlockRenderer :: POSITIONED_CHILDREN_LAYOUT_MIN_HEIGHT :: 1000
+iText.Forms.Form.Renderer.AbstractFormFieldRenderer :: <no static fields>
+iText.Forms.Fields.PdfFormAnnotation :: LOGGER :: iText.Commons.Logs.LazyLogger
+iText.Forms.Fields.PdfFormAnnotation :: HIDDEN :: 1
+iText.Forms.Fields.PdfFormAnnotation :: VISIBLE_BUT_DOES_NOT_PRINT :: 2
+iText.Forms.Fields.PdfFormAnnotation :: HIDDEN_BUT_PRINTABLE :: 3
+iText.Forms.Fields.PdfFormAnnotation :: VISIBLE :: 4
+iText.Forms.Fields.PdfFormAnnotation :: OFF_STATE_VALUE :: Off
+iText.Forms.Fields.PdfFormAnnotation :: ON_STATE_VALUE :: Yes
+iText.Forms.Fields.PdfFormAnnotation :: LINE_ENDINGS_REGEXP :: \r\n|\r|\n
+iText.Forms.Fields.PdfFormAnnotation :: EPS :: 0,0001
+iText.Forms.Fields.PdfFormField :: FF_MULTILINE :: 4096
+iText.Forms.Fields.PdfFormField :: FF_PASSWORD :: 8192
+iText.Forms.Fields.PdfFormField :: FF_READ_ONLY :: 1
+iText.Forms.Fields.PdfFormField :: FF_REQUIRED :: 2
+iText.Forms.Fields.PdfFormField :: FF_NO_EXPORT :: 4
+iText.Forms.Fields.PdfFormField :: FORM_FIELD_KEYS :: System.Collections.Generic.HashSet`1[iText.Kernel.Pdf.PdfName]
+iText.Forms.Fields.PdfFormField :: LOGGER :: iText.Commons.Logs.LazyLogger
+iText.Layout.LayoutContext :: <TYPE NOT LOADED>
+iText.Layout.Element.Paragraph :: <no static fields>
+iText.Layout.Font.FontProvider :: DEFAULT_FONT_FAMILY :: Helvetica
+iText.IO.Font.FontProgramFactory :: DEFAULT_CACHED :: True
+iText.IO.Font.FontProgramFactory :: fontRegisterProvider :: iText.IO.Font.FontRegisterProvider
+iText.IO.Font.FontCache :: fontCache :: <ConcurrentDictionary`2 count=2>
+iText.Kernel.Font.PdfFontFactory :: DEFAULT_EMBEDDING :: PREFER_EMBEDDED
+iText.Kernel.Font.PdfFontFactory :: DEFAULT_ENCODING :: 
+iText.Kernel.Font.PdfFontFactory :: DEFAULT_CACHED :: True
+iText.Kernel.Pdf.Canvas.PdfCanvas :: B :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: b :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: BDC :: <Byte[] count=4>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: BI :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: BMC :: <Byte[] count=4>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: BStar :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: bStar :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: BT :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: c :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: cm :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: cs :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: CS :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: d :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: Do :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: EI :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: EMC :: <Byte[] count=4>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: ET :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: f :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: fStar :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: G :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: g :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: gs :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: h :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: i :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: ID :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: j :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: J :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: K :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: k :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: l :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: m :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: M :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: n :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: q :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: Q :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: re :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: rg :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: RG :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: ri :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: S :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: s :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: scn :: <Byte[] count=4>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: SCN :: <Byte[] count=4>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: sh :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: Tc :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: Td :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: TD :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: Tf :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: TJ :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: Tj :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: TL :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: Tm :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: Tr :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: Ts :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: TStar :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: Tw :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: Tz :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: v :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: W :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: w :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: WStar :: <Byte[] count=3>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: y :: <Byte[] count=2>
+iText.Kernel.Pdf.Canvas.PdfCanvas :: gray :: iText.Kernel.Pdf.Colorspace.PdfDeviceCs+Gray
+iText.Kernel.Pdf.Canvas.PdfCanvas :: rgb :: iText.Kernel.Pdf.Colorspace.PdfDeviceCs+Rgb
+iText.Kernel.Pdf.Canvas.PdfCanvas :: cmyk :: iText.Kernel.Pdf.Colorspace.PdfDeviceCs+Cmyk
+iText.Kernel.Pdf.Canvas.PdfCanvas :: pattern :: iText.Kernel.Pdf.Colorspace.PdfSpecialCs+Pattern
+iText.Kernel.Pdf.Canvas.PdfCanvas :: IDENTITY_MATRIX_EPS :: 0,0001
+iText.Commons.Log.LoggerFactory :: <TYPE NOT LOADED>
+ASSEMBLY COUNT: 111

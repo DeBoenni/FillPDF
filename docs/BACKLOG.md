@@ -25,9 +25,9 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 | Stufe | Offene Einträge |
 | ----- | --------------: |
-| P0 | 2 |
-| P1 | 0 |
-| P2 | 3 |
+| P0 | 1 |
+| P1 | 1 |
+| P2 | 4 |
 | P3 | 0 |
 | P4 | 0 |
 
@@ -35,7 +35,12 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 ## Daten & Eingabe
 
-Noch keine Ideen.
+- 🟠 [P1] Sollte das Programm eine Art Übersetzungsschicht für bestimmte Werte für Buttons oder ähnliches beinhalten?
+  - iText erfordert bei Buttons (Radiobuttons, Checkboxes uvm.) bestimmte Werte
+  - soll der Anwender gezwungen sein, in seinen Tabellen genau diese Werte schreiben zu müssen?
+  - soll das Programm nach dem Lesen der Daten aus einer Tabelle und dem vor dem Übertragen in die pdf-Felder bestimmte Werte als eine Art Platzhalter sehen und dann "/Yes" stattdessen eintragen?
+  - oder soll es unterstützt werden, dass man nicht unbedingt einen Pfad zu einer Datei angibt aus der die Daten gelesen werden, sondern auch direkt ein passendes Objekt mit den Daten übergeben kann? 
+- 🟢 [P2] Soll für den Excel-Import im Hauptskript schon die Verfügbarkeit des Moduls "ImportExcel" geprüft werden und falls nötig importiert werden?
 
 ## Protokollierung & Diagnose
 
@@ -68,6 +73,8 @@ Noch keine Ideen.
 - 🔴 [P0|S] Prüfen, dass alle benötigten Arten von PDF-Feldern korrekt gefüllt werden
   - iText erwartet für bestimmte Feldtypen bestimmte Werte, die entsprechend aus den Daten ermittelt werden müssen
     - Bspw.: Buttons erwarten /Yes oder /Off
+  - manchmal ist der Text in einem Auswahlfeld verschoben, es muss ergründet werden wieso
+    - tritt im Dokument test_Notenzeugnis.pdf bei dem Feld Halbjahr auf
 
 ---
 
@@ -81,7 +88,7 @@ Noch keine Ideen.
 
 ## Fehlerbehandlung
 
-- 🟢 [P2|L] Ordentliches Exception-Handling
+- 🟢 [P2|L] Exception-Handling, anstatt Fehler nur in die Konsole zu schreiben
 
 ---
 
@@ -93,5 +100,4 @@ Noch keine Ideen.
 
 ## Technisches
 
-- 🔴 [P0] Manchmal tritt nach mehrmaligen Aufrufen folgender Fehler auf:
-  -  Error: Exception calling "SetValue" with "1" argument(s): "Object reference not set to an instance of an object."
+Noch keine Ideen.
