@@ -49,6 +49,7 @@ function Set-PdfFormFields {
     $doc = [iText.Kernel.Pdf.PdfDocument]::new(
         [iText.Kernel.Pdf.PdfReader]::new($Path),
         [iText.Kernel.Pdf.PdfWriter]::new($OutputPath))
+        
     try {
         $form = [iText.Forms.PdfAcroForm]::GetAcroForm($doc, $false)
         if ($null -eq $form) { throw "No AcroForm found in '$Path'." }
