@@ -46,13 +46,26 @@ Describe 'Read-ExcelData' {
     It 'throws when the workbook contains no data rows' {
         $excel = Join-Path $script:TempDir 'leer.xlsx'
 
-        # Erstellt ein Arbeitsblatt ohne Datenzeilen.
-        # Das Cmdlet stammt wie Import-Excel aus dem ImportExcel-Modul.
-        New-ExcelPackage -Path $excel |
-        Close-ExcelPackage
+        # Arbeitsblatt mit Kopfzeile, aber ohne Datenzeilen.
+        # Export-Excel stammt wie Import-Excel aus dem ImportExcel-Modul.
+        'Spalte1' | Export-Excel -Path $excel -WorksheetName 'Daten' -WarningAction SilentlyContinue
 
         {
-            Read-ExcelData -Path $excel
+            Read-ExcelData -Path $excel -WarningAction SilentlyContinue
         } | Should -Throw -ExpectedMessage '*no data rows*'
+    }
+
+    It 'reads the first worksheet and ignores later ones' {
+        $excel = Join-Path $script:TempDir 'zwei-arbeitsblaetter.xlsx'
+
+        @([PSCustomObject]@{ Spalte1 = 'Erstes' }) |
+            Export-Excel -Path $excel -WorksheetName 'Erstes'
+        @([PSCustomObject]@{ Spalte1 = 'Zweites' }) |
+            Export-Excel -Path $excel -WorksheetName 'Zweites'
+
+        $rows = @(Read-ExcelData -Path $excel)
+
+        $rows.Count | Should -Be 1
+        $rows[0].Spalte1 | Should -Be 'Erstes'
     }
 }

@@ -12,8 +12,9 @@ param(
 $ErrorActionPreference = 'Stop'
 
 # -------------------------------------------------------------------------------------------------------------------- #
-# Testharness für FillPdf.ps1: startet den Einstiegspunkt gegen test\test.pdf, test\data.csv und
-# test\mapping.json in einem untergeordneten pwsh-Prozess und prüft das Ergebnis - Exitcode,
+# Testharness für FillPdf.ps1: startet den Einstiegspunkt gegen test\pdf-templates\test.pdf,
+# test\test-data\data.csv und test\test-mapping\mapping.json in einem untergeordneten
+# pwsh-Prozess und prüft das Ergebnis - Exitcode,
 # geschriebene PDFs und die zurückgelesenen Feldwerte. Geprüft werden ein geglätteter Lauf
 # (Standard) und ein editierbarer Lauf (-NoFlatten, Werte lesbar) sowie zwei Fehlerpfade.
 # Ausgaben landen in einem frischen Ordner im Temp-Verzeichnis, sofern kein -RunDirectory
@@ -23,9 +24,9 @@ $repoRoot    = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $fillPdfPath = Join-Path $repoRoot 'FillPdf.ps1'
 $pwshExe     = [Environment]::ProcessPath
 
-if (-not $PdfPath)     { $PdfPath = Join-Path $PSScriptRoot 'test.pdf' }
-if (-not $CsvPath)     { $CsvPath = Join-Path $PSScriptRoot 'data.csv' }
-if (-not $MappingPath) { $MappingPath = Join-Path $PSScriptRoot 'mapping.json' }
+if (-not $PdfPath)     { $PdfPath = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf' }
+if (-not $CsvPath)     { $CsvPath = Join-Path $PSScriptRoot 'test-data' 'data.csv' }
+if (-not $MappingPath) { $MappingPath = Join-Path $PSScriptRoot 'test-mapping' 'mapping.json' }
 
 foreach ($source in @(
         [pscustomobject]@{ Name = 'test PDF'; Path = $PdfPath }

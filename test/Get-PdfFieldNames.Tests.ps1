@@ -8,7 +8,7 @@ BeforeAll {
 
 Describe 'Get-PdfFieldNames' {
     It 'returns all field names of a PDF with an AcroForm, sorted alphabetically' {
-        $names = @(Get-PdfFieldNames -Path (Join-Path $PSScriptRoot 'test.pdf'))
+        $names = @(Get-PdfFieldNames -Path (Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'))
 
         $names | Should -HaveCount 5
         $names | Should -Be @(
