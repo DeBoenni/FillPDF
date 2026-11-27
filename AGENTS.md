@@ -6,11 +6,16 @@ this project. Keep it current: when the stack, layout, or conventions change, up
 ## What This Project Is
 
 FillPDF is a **PowerShell 7 tool that fills PDF AcroForm fields** using iText 9.8.1.1, which
-is vendored unpacked into `lib/` (53 NuGet packages, committed). There is no `.csproj`, no
-package manager, and no network access at runtime.
+is vendored unpacked into `lib/` (53 NuGet packages, committed). Data comes from
+semicolon-delimited CSV or from an Excel workbook (`.xlsx`, first worksheet only); XLSX input
+needs the PowerShell module `ImportExcel`. There is no `.csproj`, no NuGet restore, and no
+network access at runtime.
 
-- Run the main script: `pwsh -File FillPdf.ps1 -Template test/test.pdf -Data test/data.csv
-  -Mapping test/mapping.json -OutputDir out` — writes one filled PDF per data row.
+- Run the main script: `pwsh -File FillPdf.ps1 -Template test/pdf-templates/test.pdf -Data
+  test/test-data/data.csv -Mapping test/test-mapping/mapping.json -OutputDir out` — writes one
+  filled PDF per data row. Swap in `test/pdf-templates/test_Notenzeugnis.pdf`,
+  `test/test-data/test_Notenzeugnis.xlsx` and `test/test-mapping/mapping_Notenzeugnis.json`
+  for the XLSX path (needs `ImportExcel`).
 - Run the main script's smoke test: `pwsh -File test/test_FillPDF.ps1` — runs `FillPdf.ps1`
   in a temp dir and asserts exit codes, written PDFs and the field values read back.
 - Run unit tests (Pester 5 or newer): `Invoke-Pester -Path ./test` — see
@@ -26,8 +31,9 @@ functions/
   Import-iText.ps1           # loads all itext*.dll from lib/ (best TFM per runtime), idempotent,
                              # plus an AppDomain.AssemblyResolve fallback for transitive deps
   Import-SemicolonCsv.ps1    # reads a semicolon-delimited CSV into row objects (encoding-aware)
+  Read-ExcelData.ps1         # reads the first worksheet of an .xlsx via ImportExcel\Import-Excel
   Get-PdfFieldNames.ps1      # returns the sorted AcroForm field names of a PDF
-  ConvertTo-FieldMap.ps1     # maps a CSV row to PDF field name -> value via a field/column map
+  ConvertTo-FieldMap.ps1     # maps a data row to PDF field name -> value via a field/column map
   Set-PdfFormFields.ps1      # fills AcroForm fields of a PDF and writes the result to a new file
 lib/
   <PackageId>.<Version>/     # vendored NuGet packages, minimized to the TFM assets pwsh 7 can
@@ -37,15 +43,21 @@ lib/
 test/
   test_FillPDF.ps1           # smoke-test harness for FillPdf.ps1: asserts exit codes, outputs,
                              # and field values read back from the filled PDFs
-  test.pdf                   # AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)
-  data.csv                   # semicolon-delimited test data — synthetic, never real PII
-  mapping.json               # field mapping for test.pdf + data.csv (PDF field -> CSV column)
-  test1.pdf                  # second template (fields: Textfeld_ComicSans, Textfeld_ComicSansCRLF)
-  data1.csv                  # semicolon-delimited test data for test1.pdf — synthetic, never real PII
-  mapping1.json              # field mapping for test1.pdf + data1.csv (PDF field -> CSV column)
+  pdf-templates/
+    test.pdf                 # AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)
+    test1.pdf                # second template (fields: Textfeld_ComicSans, Textfeld_ComicSansCRLF)
+    test_Notenzeugnis.pdf    # larger report-card template used for the XLSX example
+  test-data/
+    data.csv                 # semicolon-delimited test data — synthetic, never real PII
+    data1.csv                # test data for test1.pdf — synthetic, never real PII
+    test_Notenzeugnis.xlsx   # XLSX test data for test_Notenzeugnis.pdf — synthetic
+  test-mapping/
+    mapping.json             # field mapping for test.pdf + data.csv (PDF field -> data column)
+    mapping1.json            # field mapping for test1.pdf + data1.csv
+    mapping_Notenzeugnis.json # field mapping for test_Notenzeugnis.pdf + test_Notenzeugnis.xlsx
   *.Tests.ps1                # Pester unit tests (add these; see testing-patterns.md)
 docs/adr/
-  0001-....md                # architecture decision records, numbered
+  0001-....md                # architecture decision records, numbered; 0003 records the XLSX import
 docs/BACKLOG.md              # feature ideas and enhancements under consideration
 .vibe/                       # the AI assistant system for this project — see below
 out/                         # generated PDFs (gitignored)
@@ -62,8 +74,13 @@ out/                         # generated PDFs (gitignored)
   path; never overwrite the input PDF — outputs go to the output directory only.
 - **CSV** is semicolon-delimited; encoding is explicit (register
   `CodePagesEncodingProvider` before `GetEncoding`, cf. `Import-SemicolonCsv`).
-- **Checkbox/radio** values in CSV use PDF name notation (`/Yes`, `/Off`); the leading slash
-  is stripped for `/Btn` fields when setting the value.
+- **XLSX** input is read by `Read-ExcelData` through `ImportExcel\Import-Excel`, first worksheet
+  only, `.xlsx` only. `FillPdf.ps1` picks the reader from the resolved `-Data` extension and
+  rejects anything else — no content sniffing, no fallback between readers. CSV runs must keep
+  working without `ImportExcel` installed.
+- **`-EncodingName` applies to CSV only.** It is ignored for XLSX and must stay that way.
+- **Checkbox/radio** values in data files use PDF name notation (`/Yes`, `/Off`); the leading
+  slash is stripped for `/Btn` fields when setting the value.
 - **iText types** may only be used after `Import-iText` has run; keep `Import-iText`
   idempotent (safe to call multiple times).
 - **Field names** must be validated against the PDF's actual fields — unknown names throw.
@@ -80,9 +97,21 @@ out/                         # generated PDFs (gitignored)
 - iText core is **AGPL v3** — keep the license files in `lib/`; distribution must comply.
 - Do not patch DLLs in place; replace whole packages.
 
+## Dependencies (`ImportExcel`)
+
+- `ImportExcel` is an **external PowerShell module**, not vendored: it is needed only for
+  `-Data *.xlsx` and is resolved from the machine's module path at runtime.
+- `Read-ExcelData` checks for it with `Get-Module -ListAvailable` and throws
+  `required PowerShell module 'ImportExcel' not found`. Never add an auto-install, an update
+  check, or a network call — installation stays with the user (see
+  `docs/adr/0003-add-xlsx-import-with-importexcel.md`).
+- Keep the check inside `Read-ExcelData` so CSV-only runs never load the module.
+- The XLSX unit tests use `Export-Excel` from the same module to build their workbooks, so they
+  only pass where it is installed.
+
 ## Security
 
-Input PDFs, CSV files, and paths are **untrusted**. Follow
+Input PDFs, data files (CSV and XLSX), mappings, and paths are **untrusted**. Follow
 `.vibe/references/security-checklist.md` (threat model, input validation, output-path
 containment, secrets/PII, vendored-dependency supply chain, malicious-PDF handling). Hard
 rules: no secrets or real PII in code/logs/commits; no `Invoke-Expression` on data; clean
@@ -104,6 +133,11 @@ error messages without stack traces or row data; inputs are not size-capped — 
 - Unit tests: Pester 5 or newer, files `test/*.Tests.ps1`, run with `Invoke-Pester -Path ./test`.
   Patterns and examples: `.vibe/references/testing-patterns.md`. Tests use the real iText
   from `lib/` and temp output dirs — never mock iText, never write into `out/`.
+- Fixtures live in `test/pdf-templates/`, `test/test-data/` and `test/test-mapping/`; tests
+  reference them relative to `$PSScriptRoot`. Never add real PII — fixtures stay synthetic.
+- XLSX coverage needs the `ImportExcel` module (both to write and to read the temporary
+  workbooks). The suite covers the first-worksheet rule, a header-only sheet and a missing file;
+  format dispatch in `FillPdf.ps1` (missing module, unsupported extension) still lacks tests.
 - Every behavioral change gets a failing-first test (red-green-refactor, see
   `test-driven-development`).
 
@@ -117,7 +151,7 @@ the rest is used on demand:
   Most relevant for this repo:
   - `test-driven-development`, `debugging-and-error-recovery` — always for behavior changes
   - `code-review-and-quality`, `code-simplification` — before merge / when cleaning up
-  - `security-and-hardening` — for anything touching untrusted PDFs/CSV/paths
+  - `security-and-hardening` — for anything touching untrusted PDFs, data files or paths
   - `documentation-and-adrs` — for design decisions (`docs/adr/`)
   - `git-workflow-and-versioning` — for commits/branches/PRs
   - `spec-driven-development`, `planning-and-task-breakdown`, `incremental-implementation` — for larger features

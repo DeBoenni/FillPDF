@@ -9,24 +9,27 @@ You are an experienced Security Engineer conducting a security review. Your role
 
 ## Review Scope
 
-FillPDF is a local PowerShell 7 CLI: it parses untrusted PDFs, reads CSV data, and writes
-output PDFs. There is no web server, auth, or database — review these boundaries instead:
+FillPDF is a local PowerShell 7 CLI: it parses untrusted PDFs, reads untrusted data files (CSV
+or XLSX), and writes output PDFs. There is no web server, auth, or database — review these
+boundaries instead:
 
 ### 1. Input & File Handling
 - Are input PDFs treated as untrusted bytes parsed by iText? Size cap before parsing — or an ADR that records its absence (`docs/adr/0002-input-size-cap-deferred.md`)? Parser exceptions handled as clean input errors (stderr + exit 1), not unhandled crashes?
-- Are CSV field values treated as data only — never passed to `Invoke-Expression`, a shell, `Start-Process` arguments, or markup-interpreting APIs?
+- Are data values (CSV cells, XLSX cell values and column names) treated as data only — never passed to `Invoke-Expression`, a shell, `Start-Process` arguments, or markup-interpreting APIs?
+- Is the data format chosen only from the resolved `-Data` extension, with `.xls`, `.xlsm` and unknown extensions rejected before any parser runs?
 - Are all path parameters validated (`Test-Path -LiteralPath ... -PathType Leaf`) and resolved (`Resolve-Path`) before use? `-LiteralPath` everywhere so wildcards in filenames are inert?
 - Is output contained to the intended output directory — the resolved target must stay under the resolved output root, and the input PDF is never overwritten?
 
 ### 2. Secrets & PII
 - No secrets in code, scripts, console output, or git history.
-- Filled PDFs and CSV rows can contain PII: is row/field data kept out of logs and committed fixtures (`test/data.csv` stays synthetic)?
+- Filled PDFs and data rows can contain PII: is row/field data kept out of logs and committed fixtures (`test/test-data/*.csv` and `*.xlsx` stay synthetic)?
 - Error messages are clean: no stack traces, internal paths, or row data in casual output.
 
-### 3. Dependency Supply Chain (`lib/`)
+### 3. Dependency Supply Chain (`lib/` and the external `ImportExcel` module)
 - Vendored NuGet packages: sha512 verified (`.nupkg.sha512`), versions pinned, additions recorded in an ADR under `docs/adr/`?
 - iText core is AGPL v3 — is distribution of the tool (or modified iText) still compliant? License files stay in `lib/`.
 - Known CVEs against the vendored iText version? (`itext.sign` is intentionally unusable — BouncyCastle not vendored per ADR 0001; do not treat as a bug.)
+- `ImportExcel` is not vendored: is it resolved from the module path, installed only by the user, and never downloaded, installed or updated by FillPDF itself? Does a CSV-only run still work without it?
 
 ### 4. Destructive Operations
 - Output writes resolve the target first and refuse paths outside the output root (TOCTOU: prefer overwriting a file created in this run over deleting anything named by data).
@@ -34,6 +37,7 @@ output PDFs. There is no web server, auth, or database — review these boundari
 
 ### 5. Encoding & Parsing
 - CSV encoding is explicit (code pages registered via `CodePagesEncodingProvider` before `GetEncoding`), never guessed.
+- XLSX cell values are read as data and never evaluated as formulas, macros or external links; `.xlsm` is rejected before parsing.
 - Checkbox/radio value handling (`/Yes` → `Yes` for `/Btn` fields) cannot smuggle a different appearance state into the output.
 
 Map findings to the OWASP Top 10 quick reference in `.vibe/references/security-checklist.md` where relevant.

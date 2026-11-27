@@ -47,7 +47,8 @@ Describe 'Set-PdfFormFields' {
 ```
 
 See `.vibe/references/testing-patterns.md` for Pester patterns, commands, and the existing
-`test/test_FillPDF.ps1` smoke harness.
+`test/test_FillPDF.ps1` smoke harness. Fixtures live under `test/pdf-templates/`,
+`test/test-data/` and `test/test-mapping/`; XLSX tests need the external `ImportExcel` module.
 
 ### 5. Cover These Scenarios
 

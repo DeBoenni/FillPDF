@@ -29,7 +29,8 @@ Apply this to every change before declaring it done.
       smoke harness — see `.vibe/references/testing-patterns.md`)
 - [ ] Existing tests still pass; no regressions (`Invoke-Pester -Path ./test`)
 - [ ] Edge cases and error paths are handled: missing files, PDF without AcroForm, unknown
-      field names, malformed CSV, empty data rows — clean stderr message + exit 1
+      field names, malformed CSV, empty data rows, unsupported data file extensions, missing
+      `ImportExcel` module — clean stderr message + exit 1
 
 ### Quality
 - [ ] Code reveals intent through naming and structure; comment-based help (`.SYNOPSIS`,
@@ -56,9 +57,10 @@ Apply this to every change before declaring it done.
 - [ ] `AGENTS.md` updated if the change affects conventions, layout, or commands
 
 ### Ship-readiness
-- [ ] Security implications reviewed for untrusted input (PDFs, CSV, paths) — see
+- [ ] Security implications reviewed for untrusted input (PDFs, data files, mappings, paths) — see
       `.vibe/references/security-checklist.md` and `security-and-hardening`
-- [ ] No secrets or real PII in code, logs, fixtures, or commits (`test/data.csv` stays synthetic)
+- [ ] No secrets or real PII in code, logs, fixtures, or commits (`test/test-data/*.csv` and
+      `*.xlsx` stay synthetic)
 - [ ] Vendored-dependency changes (anything under `lib/`) verified against the `.nupkg.sha512`
       and recorded in an ADR
 - [ ] The human has reviewed and approved before merge/commit
@@ -79,4 +81,4 @@ renegotiated every sprint is not a Definition of Done.
 - A different bar applied depending on deadline pressure.
 - Acceptance criteria treated as the whole bar, with no standing quality floor.
 - "Done" declared before human review on changes that need it.
-- Real data (a real filled PDF, a real CSV) committed "just as a sample".
+- Real data (a real filled PDF, a real CSV or XLSX file) committed "just as a sample".
