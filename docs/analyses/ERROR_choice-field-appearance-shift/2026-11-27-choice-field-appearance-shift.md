@@ -179,3 +179,27 @@ Do not re-investigate these; each was tested directly:
 
 All generated PDFs and the report (`choice-appearance-shift-report.txt`) go to
 `$env:TEMP\fillpdf-choice-appearance-shift\`; the script only reads repository files.
+
+## Resolution (2026-11-27)
+
+Fix candidate 1 (FillPDF-side appearance repair) was implemented and is recorded as
+ADR 0005 (`docs/adr/0005-repair-choice-field-appearance-baselines.md`):
+`functions/Update-ChoiceFieldAppearances.ps1`, called by `Set-PdfFormFields` after the
+value loop and before `FlattenFields`, rewrites the `y` operand of the first `Td` in every
+`/Ch` widget's `/AP /N` stream when the baseline is negative, centering the font's line box
+(ascent/descent from the appearance font's `/FontDescriptor`, size from `Tf`, height from
+the widget `/Rect`). Plan, probes and test evidence:
+`docs/plans/choice-field-appearance-repair/plan.md` — RED first (failing test at exactly
+−0.80591), then GREEN: focused test file 15/15, full suite 35/35, smoke harness
+`test/test_FillPDF.ps1` green; probe rerun shows all four `/Ch` fields at ≈ +3.51 pt,
+`test.pdf` combobox still +6.04, `/Tx` fields unchanged (22.08/4.21, 33.14/2.79).
+
+Verified effect: `Halbjahr` = `2.` now draws at `1.5 3.50599 Td` (was `1.5 -0.80591 Td`).
+The `test_CombinationFields.pdf` height sweep (nine `/Ch` widgets, 4.548–15.898 pt at 8 pt;
+fixture evaluation in the plan) confirms the rule across heights: the six widgets below
+the 8 pt line box are repaired to the centered baseline, the three taller ones stay
+byte-identical. The editor-exact variant (ascent/descent from the embedded font program's
+`hhea`/OS-2 win metrics, → +3.1805 pt) is deferred as BACKLOG P3. The upstream report
+(candidate 3) remains a separate, optional decision. Shipped in the atomic commit
+„Repair choice-field appearance baselines after SetValue with tests and docs“
+(2026-11-27, master — see `git log`).

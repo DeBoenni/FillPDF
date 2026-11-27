@@ -25,10 +25,10 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 | Stufe | Offene Einträge |
 | ----- | --------------: |
-| P0 | 2 |
+| P0 | 1 |
 | P1 | 1 |
 | P2 | 4 |
-| P3 | 0 |
+| P3 | 1 |
 | P4 | 0 |
 
 ---
@@ -40,7 +40,7 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
     in den Feldern, z. B. `11/27/2026 00:00:00` statt `27.11.2026` – Beleg in
     `docs/analyses/ERROR_choice-field-appearance-shift/2026-11-27-choice-field-appearance-shift.md`,
     Abschnitt „Side observations"
-- 🟠 [P1] Sollte das Programm eine Art Übersetzungsschicht für bestimmte Werte für Buttons oder ähnliches beinhalten?
+- 🟠 [P1] Übersetze Daten aus Tabellen zu spezifische Werte for Buttons etc.?
   - iText erfordert bei Buttons (Radiobuttons, Checkboxes uvm.) bestimmte Werte
   - soll der Anwender gezwungen sein, in seinen Tabellen genau diese Werte schreiben zu müssen?
   - soll das Programm nach dem Lesen der Daten aus einer Tabelle und dem vor dem Übertragen in die pdf-Felder bestimmte Werte als eine Art Platzhalter sehen und dann "/Yes" stattdessen eintragen?
@@ -80,19 +80,15 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 ## PDF-Verarbeitung
 
-- 🔴 [P0|S] Format ausgefüllter PDF-Felder
-  - manchmal ist der Text in einem Auswahlfeld verschoben, es muss ergründet werden wieso
-    - tritt im Dokument test_Notenzeugnis.pdf bei dem Feld Halbjahr auf
-    - Ursache ermittelt (2026-11-27) – Analyse mit reproduzierbarem Prüfskript:
-      `docs/analyses/ERROR_choice-field-appearance-shift/2026-11-27-choice-field-appearance-shift.md`
-      - iText zentriert bei /Ch-Feldern eine Zeilenbox von ~15,8 pt (BerlinType 10,5) und setzt
-        die Textgrundlinie auf „Höhe/2 − 7,9 pt"; in den nur ~14,2 pt hohen Auswahlfeldern der
-        Vorlage liegt sie damit bei −0,8 pt unterhalb der Unterkante (manuell gefüllt: +3,2 pt) –
-        der Text ist ~4 pt nach unten verschoben und wird unten abgeschnitten
-      - betrifft alle vier Auswahlfelder (Halbjahr, Bezirk, Entscheidung, Fremdsprache),
-        unabhängig vom Wert; Textfelder werden korrekt platziert; Auslöser ist die Feldhöhe,
-        nicht die /Ff-Flags (das korrekt gerenderte Kombinationsfeld in test.pdf ist 19,3 pt hoch)
-      - noch offen: der Fix (Varianten in der Analyse unter „Fix candidates")
+- 🟣 [P3|S] Zentrierte Textgrundlinie in Auswahlfeldern: Metriken aus dem eingebetteten
+  Schriftprogramm (hhea bzw. OS/2 usWinAscent/usWinDescent) statt aus dem /FontDescriptor lesen
+  - die Reparatur (ADR 0005, Plan `docs/plans/choice-field-appearance-repair/plan.md`) liest
+    Ascent/Descent aus dem /FontDescriptor: BerlinType-Regular 969/−287 liefert die
+    Zentrierformel +3,506 pt; mit hhea/win-Metriken (1067/−323) käme exakt +3,1805 pt heraus –
+    der Wert, den PDF-Editoren schreiben (Beleg: `out/test_Notenzeugnis_manuellAusgefüllt.pdf`,
+    Appearance `2 3.1805 Td`)
+  - erst umsetzen, wenn die FontDescriptor-Variante visuell nicht überzeugt; Details siehe
+    Abschnitt „Fixture evaluation“ im Plan
 
 ---
 
