@@ -10,6 +10,15 @@
     iText und dessen Abhängigkeiten aus lib\ und schreibt anschließend je
     Datenzeile eine gefüllte PDF in das Ausgabeverzeichnis.
 
+    Jeder Lauf wird automatisch in einem eigenen pwsh-Prozess ausgeführt
+    (Prozessisolation). Grund: iText löst in einem langlebigen Prozess nach
+    genügend Layout-Aufrufen reproduzierbar NullReferenceExceptions aus
+    (JIT-Problem der Laufzeit, siehe
+    docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md
+    und docs/adr/0004-isolate-fill-run-in-child-process.md). Aufruf, Ausgabe
+    und Exitcodes bleiben unverändert; die Isolation lässt sich über die
+    Umgebungsvariable FILLPDF_ISOLATED=1 umgehen.
+
     Als Datendateien werden semikolongetrennte CSV-Dateien und Excel-Dateien
     im XLSX-Format unterstützt.
 
@@ -74,6 +83,60 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+
+# ---------------------------------------------------------------------------------------------------------------- #
+<#
+Prozessisolation (ADR 0004): iText stürzt in langlebigen Prozessen nach genügend
+Layout-Aufrufen durch einen JIT-Fehler der .NET-Laufzeit ab (Analyse:
+docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md). Jeder Lauf wird deshalb
+an einen eigenen pwsh-Kindprozess delegiert.
+#>
+
+if ($env:FILLPDF_ISOLATED -ne '1') {
+    $pwshExe = [Environment]::ProcessPath
+    if (-not $pwshExe) {
+        # Ohne Prozesspfad keine Isolation möglich: Lauf in diesem Prozess fortsetzen.
+        Write-Verbose 'process path unavailable, continuing without isolation'
+    }
+    else {
+        Write-Verbose 'relaunching in an isolated child process'
+        # Gebundene Parameter 1:1 weiterreichen; Schalter nur als -Name bzw. -Name:$false.
+        $childArguments = @('-NoProfile', '-File', $PSCommandPath)
+        foreach ($boundParameter in $PSBoundParameters.GetEnumerator()) {
+            if ($boundParameter.Value -is [System.Management.Automation.SwitchParameter]) {
+                if ($boundParameter.Value.IsPresent) { $childArguments += "-$($boundParameter.Key)" }
+                else { $childArguments += "-$($boundParameter.Key):`$false" }
+            }
+            elseif ($boundParameter.Value -is [bool]) {
+                if ($boundParameter.Value) { $childArguments += "-$($boundParameter.Key)" }
+                else { $childArguments += "-$($boundParameter.Key):`$false" }
+            }
+            else {
+                $childArguments += "-$($boundParameter.Key)"
+                $childArguments += [string]$boundParameter.Value
+            }
+        }
+
+        # Guard-Variable: verhindert, dass sich der Kindprozess erneut startet.
+        $previousIsolated = $env:FILLPDF_ISOLATED
+        $env:FILLPDF_ISOLATED = '1'
+        try {
+            & $pwshExe @childArguments
+            $childExitCode = $LASTEXITCODE
+        }
+        finally {
+            # Umgebung des Aufrufers unverändert lassen.
+            if ($null -eq $previousIsolated) {
+                Remove-Item Env:FILLPDF_ISOLATED -ErrorAction SilentlyContinue
+            }
+            else {
+                $env:FILLPDF_ISOLATED = $previousIsolated
+            }
+        }
+        # Exitcode des isolierten Laufs propagieren.
+        exit $childExitCode
+    }
+}
 
 try {
     # ---------------------------------------------------------------------------------------------------------------- #
