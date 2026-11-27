@@ -38,7 +38,7 @@ Evaluate every change across these five dimensions:
 - Any new dependencies with known vulnerabilities?
 
 ### 5. Performance
-- Any unbounded loops or per-row work that grows with input size (large CSVs, many output PDFs)?
+- Any unbounded loops or per-row work that grows with input size (large data files, many output PDFs)?
 - Is the template PDF re-read for every row when it could be read once?
 - Is each `PdfDocument` opened and closed per output file (no accumulating memory)?
 - Any avoidable copies of large byte arrays/streams in the fill path?

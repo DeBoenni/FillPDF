@@ -1,21 +1,20 @@
 function ConvertTo-FieldMap {
     <#
     .SYNOPSIS
-        Übersetzt eine CSV-Datenzeile in eine Abbildung PDF-Feldname -> Feldwert.
+        Übersetzt eine Datenzeile in eine Abbildung PDF-Feldname -> Feldwert.
 
     .DESCRIPTION
-        Für jeden Eintrag in FieldToColumn (PDF-Feldname -> CSV-Spaltenname) wird der Wert
-        der zugehörigen Spalte aus der Datenzeile gelesen und als Zeichenkette unter dem
-        PDF-Feldnamen abgelegt. Fehlt eine gemappte Spalte in der Zeile, wird ein Fehler
-        ausgelöst; null-Werte werden als leere Zeichenkette abgebildet. CSV-Spalten ohne
-        Mapping-Eintrag werden ignoriert (gleiche Richtung wie das geplante mapping.json:
-        PDF-Feldname -> CSV-Spaltenname).
+        Für jeden Eintrag in FieldToColumn (PDF-Feldname -> Spaltenname der Datendatei) wird
+        der Wert der zugehörigen Spalte aus der Datenzeile gelesen und als Zeichenkette unter
+        dem PDF-Feldnamen abgelegt. Fehlt eine gemappte Spalte in der Zeile, wird ein Fehler
+        ausgelöst; null-Werte werden als leere Zeichenkette abgebildet. Spalten ohne
+        Mapping-Eintrag werden ignoriert.
 
     .PARAMETER Row
-        Datenzeile aus der CSV (z. B. von Import-SemicolonCsv / ConvertFrom-Csv).
+        Datenzeile aus der Datendatei (z. B. von Import-SemicolonCsv oder Read-ExcelData).
 
     .PARAMETER FieldToColumn
-        Abbildung PDF-Feldname -> CSV-Spaltenname.
+        Abbildung PDF-Feldname -> Spaltenname der Datendatei.
 
     .OUTPUTS
         [ordered] Hashtabelle: PDF-Feldname -> Feldwert als Zeichenkette.

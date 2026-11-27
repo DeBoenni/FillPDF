@@ -8,16 +8,23 @@ transfer to any ecosystem.
 ## How This Repo Tests Today
 
 - **Smoke / harness test:** `test/test_FillPDF.ps1` — a plain pwsh script (not a framework) that
-  runs the `FillPdf.ps1` entry point as a child process against `test/test.pdf`, `test/data.csv`
-  and `test/mapping.json`, in a temp dir, with default flattening and with `-NoFlatten`. Run:
+  runs the `FillPdf.ps1` entry point as a child process against
+  `test/pdf-templates/test.pdf`, `test/test-data/data.csv` and `test/test-mapping/mapping.json`,
+  in a temp dir, with default flattening and with `-NoFlatten`. Run:
 
   ```powershell
   pwsh -File test/test_FillPDF.ps1
   ```
 
   It asserts on its own: exit codes (0 on success, 1 on the error paths), one written PDF per
-  CSV row, the `<template>_filled_<row>.pdf` naming, and the field values read back from each
+  data row, the `<template>_filled_<row>.pdf` naming, and the field values read back from each
   output PDF.
+
+- **Fixtures:** inputs live under `test/pdf-templates/`, `test/test-data/` and
+  `test/test-mapping/`. Tests resolve them from `$PSScriptRoot` — e.g.
+  `Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'` — never by walking up to the repo root.
+  `test_Notenzeugnis.pdf` with `test_Notenzeugnis.xlsx` and `mapping_Notenzeugnis.json` is the
+  XLSX example; `test1.pdf` with `data1.csv` and `mapping1.json` is for manual runs.
 
 - **Unit tests (Pester 5 or newer):** add `*.Tests.ps1` files under `test/` and run:
 
@@ -30,6 +37,10 @@ transfer to any ecosystem.
 
   Every test file starts with `#Requires -Version 7.0`.
 
+  `Read-ExcelData.Tests.ps1` additionally needs the `ImportExcel` module, because it creates its
+  workbooks with `Export-Excel` from that module; without it those tests fail
+  rather than skip. The same applies to any future XLSX test.
+
 ## Test Structure (Arrange-Act-Assert in Pester)
 
 ```powershell
@@ -38,7 +49,7 @@ BeforeAll {
     # Arrange once per file: load the code under test, iText and the fixture path
     . (Join-Path $PSScriptRoot '..' 'functions' 'Import-iText.ps1')
     Import-iText | Out-Null
-    $script:template = Join-Path $PSScriptRoot 'test.pdf'
+    $script:template = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
 }
 
 Describe 'Set-PdfFormFields' {
@@ -83,9 +94,9 @@ Describe 'Import-iText' {
 }
 
 Describe 'ConvertTo-FieldMap' {
-    It 'maps PDF field names to CSV columns' { }
+    It 'maps PDF field names to data columns' { }
     It 'throws when a mapped column is missing from the data row' { }
-    It 'converts a null CSV value to an empty string' { }
+    It 'converts a null data value to an empty string' { }
 }
 ```
 
@@ -113,16 +124,19 @@ Mock (replace) only at boundaries:     Don't mock:
 └── Time (fixed timestamps)            └── iText itself — real DLLs from lib/, always
 ```
 
-Prefer real implementations over fakes: run against the real `test/test.pdf` and the real
-iText assemblies from `lib/`. Only isolate the file system (temp output dirs) so tests are
-repeatable and never touch `out/`.
+Prefer real implementations over fakes: run against the real
+`test/pdf-templates/test.pdf` and the real iText assemblies from `lib/`. Only isolate the file
+system (temp output dirs) so tests are repeatable and never touch `out/`.
 
 ## What to Cover for FillPDF
 
 | Area | Example tests |
 |---|---|
 | `Import-iText` | loads assemblies once; idempotent second call; throws on missing `lib/`; picks the best TFM folder per runtime |
-| Field mapping | CSV column → PDF field mapping; missing column throws; null → empty string |
+| Data import (CSV) | decodes the requested encoding (windows-1252 covered); skips blank lines; header-only file throws |
+| Data import (XLSX) | reads the first worksheet only; throws when the workbook has no rows; throws with a clean message when `ImportExcel` is missing |
+| Format dispatch | `.csv` and `.xlsx` select their reader by extension; `.xls`/`.xlsm`/unknown extensions are rejected before any parsing |
+| Field mapping | data column → PDF field mapping; missing column throws; null → empty string |
 | Filling | text field value read back from output PDF; checkbox `/Yes` → `Yes` for `/Btn` fields; `-FlattenFields` (the default) removes the AcroForm |
 | Errors | missing input PDF → exit 1 + stderr message; PDF without AcroForm → clean error; malformed CSV → clean error |
 | Output safety | output path is always under the output directory; input PDF is never modified |

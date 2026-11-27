@@ -25,9 +25,9 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 | Stufe | Offene Einträge |
 | ----- | --------------: |
-| P0 | 0 |
+| P0 | 2 |
 | P1 | 0 |
-| P2 | 1 |
+| P2 | 3 |
 | P3 | 0 |
 | P4 | 0 |
 
@@ -73,7 +73,9 @@ Noch keine Ideen.
 
 ## CLI & Bedienbarkeit
 
-Noch keine Ideen.
+- 🟢 [P2|S] Fehlermeldung für fehlendes `-Data` formatneutral formulieren
+  - `FillPdf.ps1` nennt bei fehlendem `-Data` weiterhin die semikolongetrennte CSV-Datei, obwohl auch XLSX unterstützt wird.
+  - Meldung an beide Formate anpassen und im Smoke-Test (`test/test_FillPDF.ps1`) mitprüfen.
 
 ---
 
@@ -85,7 +87,7 @@ Noch keine Ideen.
 
 ## Dokumentation
 
-- 🔴 [P0|S] Dokumentationen aktualisieren hinsichtlich der hinzugefügten Excel-Funktionalität
+Noch keine Ideen.
 
 ---
 

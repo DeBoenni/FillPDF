@@ -3,7 +3,7 @@
 
 <#
 .SYNOPSIS
-    Füllt eine PDF-Formularvorlage mit den Zeilen einer semikolongetrennten CSV-Datei.
+    Füllt eine PDF-Formularvorlage mit den Zeilen einer CSV- oder Excel-Datei.
 
 .DESCRIPTION
     Einstiegspunkt von FillPDF: lädt die Funktionsbibliothek aus functions\,
@@ -37,7 +37,7 @@
     Jede Datenzeile erzeugt ein Ausgabedokument.
 
 .PARAMETER Mapping
-    Pfad zur JSON-Mapping-Datei: PDF-Feldname -> CSV-Spaltenname.
+    Pfad zur JSON-Mapping-Datei: PDF-Feldname -> Spaltenname der Datendatei.
 
 .PARAMETER OutputDir
     Verzeichnis, in das die gefüllten PDFs geschrieben werden; wird bei Bedarf angelegt.
@@ -98,7 +98,7 @@ try {
     $dataPath = (Resolve-Path -LiteralPath $Data).Path
     $mappingPath = (Resolve-Path -LiteralPath $Mapping).Path
 
-    # PDF-Feldname -> CSV-Spaltenname.
+    # PDF-Feldname -> Spaltenname der Datendatei.
     $fieldToColumn = Get-Content -LiteralPath $mappingPath -Raw | ConvertFrom-Json -AsHashtable
     if ($null -eq $fieldToColumn -or $fieldToColumn.Count -eq 0) {
         throw "mapping file has no entries: '$mappingPath'"
