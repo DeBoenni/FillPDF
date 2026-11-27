@@ -114,6 +114,7 @@ try {
     # ---------------------------------------------------------------------------------------------------------------- #
     # Eine gefüllte PDF je Datenzeile
 
+    # Datenimport aus Datendatei
     $rows = @(Import-SemicolonCsv -Path $dataPath -EncodingName $EncodingName)
 
     $unmappedFields = @($pdfFields | Where-Object { $fieldToColumn.Keys -notcontains $_ })
@@ -121,6 +122,7 @@ try {
         Write-Host "Note: $($unmappedFields.Count) PDF field(s) without a mapping entry stay empty: $($unmappedFields -join ', ')"
     }
 
+    # PDF-Vorlage laden
     $templateFileName = [System.IO.Path]::GetFileNameWithoutExtension($templatePath)
     $rowIndex = 0
     foreach ($row in $rows) {
