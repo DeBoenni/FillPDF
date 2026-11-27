@@ -6,8 +6,8 @@ Feature ideas and enhancements under consideration for FillPDF.
 
 ## Add Excel support
 
-**Status:** Idea  
-**Priority:** TBD  
+**Status:** Work in progress
+**Priority:** TBD
 **Effort:** TBD
 
 ### Description
@@ -30,18 +30,16 @@ the manual export-to-CSV step and reduces formatting errors (encoding, delimiter
   would sidestep encoding issues but introduce new ones (formulas, cell types, merged cells).
 - The `-Data` parameter of `FillPdf.ps1` should auto-detect the format by file extension.
 
-### Open questions
+### Open TODOs
 
-- Which Excel library? (license, size, transitive dependencies)
-- Support `.xls` (legacy binary) or `.xlsx` only?
-- Multiple worksheets — use the first sheet, or a `-Sheet` parameter?
+- update documentation (README.md, AGENTS.md)
 
 ---
 
 ## Add logging
 
-**Status:** Idea  
-**Priority:** TBD  
+**Status:** Idea
+**Priority:** TBD
 **Effort:** TBD
 
 ### Description
