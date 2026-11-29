@@ -317,7 +317,7 @@ Example:
     „Erweitertes Mapping (ADR 0007)“, and the extended error table.
   - `test/test_FillPDF.ps1` (smoke harness): add a run with a JSON-string
     mapping and an extended mapping fixture (new synthetic
-    `test/test-mapping/mapping_extended.json` + data) asserting field values
+    `test/test-mapping/template_mapping_extended.json` + data) asserting field values
     read back.
   - Verification: DoD checklist (`.vibe/references/definition-of-done.md`)
     walked; help reviewed against `functions/Import-iText.ps1`.

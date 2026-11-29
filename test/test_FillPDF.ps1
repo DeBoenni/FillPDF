@@ -27,7 +27,7 @@ $pwshExe     = [Environment]::ProcessPath
 if (-not $PdfPath)     { $PdfPath = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf' }
 if (-not $CsvPath)     { $CsvPath = Join-Path $PSScriptRoot 'test-data' 'data.csv' }
 if (-not $MappingPath) { $MappingPath = Join-Path $PSScriptRoot 'test-mapping' 'mapping.json' }
-$MappingExtendedPath   = Join-Path $PSScriptRoot 'test-mapping' 'mapping_extended.json'
+$MappingExtendedPath   = Join-Path $PSScriptRoot 'test-mapping' 'template_mapping_extended.json'
 
 foreach ($source in @(
         [pscustomobject]@{ Name = 'test PDF'; Path = $PdfPath }
