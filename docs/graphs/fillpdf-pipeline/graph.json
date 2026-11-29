@@ -1,0 +1,513 @@
+{
+  "directed": true,
+  "multigraph": false,
+  "graph": {},
+  "nodes": [
+    {
+      "id": "lib_itext",
+      "label": "lib/ \u2014 vendored iText 9.8.1.1 assemblies (itext.kernel, itext.forms, ...)",
+      "community": 0,
+      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
+      "description": "53 unpacked NuGet packages; loaded by Import-iText via Assembly.LoadFrom.",
+      "file_type": "code",
+      "norm_label": "lib/ \u2014 vendored itext 9.8.1.1 assemblies (itext.kernel, itext.forms, ...)",
+      "source_file": "lib"
+    },
+    {
+      "id": "data_xlsx",
+      "label": "test_Notenzeugnis.xlsx \u2014 Excel workbook (first worksheet only)",
+      "community": 0,
+      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
+      "description": "Alternative untrusted input format; read via ImportExcel.",
+      "file_type": "document",
+      "norm_label": "test_notenzeugnis.xlsx \u2014 excel workbook (first worksheet only)",
+      "source_file": "test/test-data/test_Notenzeugnis.xlsx"
+    },
+    {
+      "id": "dot_source",
+      "label": "dot-source functions/*.ps1 \u2014 load the function library",
+      "community": 0,
+      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
+      "description": "Get-ChildItem functions/*.ps1 | ForEach-Object { . $_.FullName }.",
+      "file_type": "code",
+      "norm_label": "dot-source functions/*.ps1 \u2014 load the function library",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "functions_import_itext",
+      "label": "Import-iText() \u2014 loads all itext*.dll from lib/ (best TFM per runtime) + AssemblyResolve fallback",
+      "community": 0,
+      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
+      "description": "Idempotent; must run before any iText type is used.",
+      "file_type": "code",
+      "norm_label": "import-itext() \u2014 loads all itext*.dll from lib/ (best tfm per runtime) + assemblyresolve fallback",
+      "source_file": "functions/Import-iText.ps1"
+    },
+    {
+      "id": "dispatch",
+      "label": "format dispatch \u2014 switch on -Data extension: .csv \u2192 Import-SemicolonCsv, .xlsx \u2192 Read-ExcelData, else throw",
+      "community": 0,
+      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
+      "description": "No content sniffing; -EncodingName applies to CSV only.",
+      "file_type": "code",
+      "norm_label": "format dispatch \u2014 switch on -data extension: .csv \u2192 import-semicoloncsv, .xlsx \u2192 read-exceldata, else throw",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "read_excel",
+      "label": "Read-ExcelData() \u2014 ImportExcel\\Import-Excel -Path \u2026 \u2192 first worksheet rows",
+      "community": 0,
+      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
+      "description": "Requires the external ImportExcel module; throws if not installed.",
+      "file_type": "code",
+      "norm_label": "read-exceldata() \u2014 importexcel\\import-excel -path ... \u2192 first worksheet rows",
+      "source_file": "functions/Read-ExcelData.ps1"
+    },
+    {
+      "id": "fillpdf",
+      "label": "FillPdf.ps1 \u2014 entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); relaunches once in a child pwsh (FILLPDF_ISOLATED=1, ADR 0004)",
+      "community": 0,
+      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
+      "description": "Validates inputs, loads functions + iText, then writes one PDF per data row.",
+      "file_type": "code",
+      "norm_label": "fillpdf.ps1 \u2014 entry point (-template -data -mapping -outputdir -encodingname -noflatten); relaunches once in a child pwsh (fillpdf_isolated=1, adr 0004)",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "flatten",
+      "label": "form.FlattenFields() \u2014 merges field appearances into the page content (skipped with -NoFlatten)",
+      "community": 1,
+      "community_name": "PDF write via iText #1",
+      "description": "Default: output PDF is no longer an editable form.",
+      "file_type": "code",
+      "norm_label": "form.flattenfields() \u2014 merges field appearances into the page content (skipped with -noflatten)",
+      "source_file": "functions/Set-PdfFormFields.ps1"
+    },
+    {
+      "id": "set_fields",
+      "label": "Set-PdfFormFields() \u2014 PdfDocument(PdfReader(template), PdfWriter(output)); GetAcroForm; validate keys; per field GetField(name); strip leading '/' for /Btn; SetValue",
+      "community": 1,
+      "community_name": "PDF write via iText #1",
+      "description": "Input PDF is never overwritten; writes only to OutputPath.",
+      "file_type": "code",
+      "norm_label": "set-pdfformfields() \u2014 pdfdocument(pdfreader(template), pdfwriter(output)); getacroform; validate keys; per field getfield(name); strip leading '/' for /btn; setvalue",
+      "source_file": "functions/Set-PdfFormFields.ps1"
+    },
+    {
+      "id": "template_pdf",
+      "label": "test.pdf \u2014 AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)",
+      "community": 1,
+      "community_name": "PDF write via iText #1",
+      "description": "PDF form template; never overwritten \u2014 filled copies go to OutputDir.",
+      "file_type": "document",
+      "norm_label": "test.pdf \u2014 acroform template (fields: textfeld 1/2, markierfeld 1/2, kombinationsfeld 1)",
+      "source_file": "test/pdf-templates/test.pdf"
+    },
+    {
+      "id": "output_pdf",
+      "label": "out/test_filled_1.pdf \u2014 one filled PDF per data row (<template>_filled_<row>.pdf)",
+      "community": 1,
+      "community_name": "PDF write via iText #1",
+      "description": "Result file written by PdfWriter; AcroForm flattened unless -NoFlatten.",
+      "file_type": "concept",
+      "norm_label": "out/test_filled_1.pdf \u2014 one filled pdf per data row (<template>_filled_<row>.pdf)",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "repair_appearances",
+      "label": "Update-ChoiceFieldAppearances() \u2014 rewrites negative first-Td baseline in /Ch /AP /N streams (metric-centered, ADR 0005)",
+      "community": 1,
+      "community_name": "PDF write via iText #1",
+      "description": "Runs after SetValue, before flattening; idempotent (guarded by y < 0).",
+      "file_type": "code",
+      "norm_label": "update-choicefieldappearances() \u2014 rewrites negative first-td baseline in /ch /ap /n streams (metric-centered, adr 0005)",
+      "source_file": "functions/Update-ChoiceFieldAppearances.ps1"
+    },
+    {
+      "id": "get_fieldnames",
+      "label": "Get-PdfFieldNames() \u2014 sorted AcroForm field names of the template (read-only PdfDocument)",
+      "community": 1,
+      "community_name": "PDF write via iText #1",
+      "description": "Used up front so unknown mapping keys fail once, not per row.",
+      "file_type": "code",
+      "norm_label": "get-pdffieldnames() \u2014 sorted acroform field names of the template (read-only pdfdocument)",
+      "source_file": "functions/Get-PdfFieldNames.ps1"
+    },
+    {
+      "id": "row_object",
+      "label": "row object \u2014 one PSObject per data row; column name = property name",
+      "community": 2,
+      "community_name": "Data import #2 (CSV/XLSX \u2192 rows)",
+      "description": "Common contract of both readers: Import-SemicolonCsv and Read-ExcelData return one object per row.",
+      "file_type": "concept",
+      "norm_label": "row object \u2014 one psobject per data row; column name = property name",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "import_csv",
+      "label": "Import-SemicolonCsv() \u2014 File.ReadAllLines(encoding) | ConvertFrom-Csv -Delimiter ';' \u2192 rows",
+      "community": 2,
+      "community_name": "Data import #2 (CSV/XLSX \u2192 rows)",
+      "description": "Registers CodePagesEncodingProvider for windows-1252 etc.; empty file throws.",
+      "file_type": "code",
+      "norm_label": "import-semicoloncsv() \u2014 file.readalllines(encoding) | convertfrom-csv -delimiter ';' \u2192 rows",
+      "source_file": "functions/Import-SemicolonCsv.ps1"
+    },
+    {
+      "id": "loop_rows",
+      "label": "foreach ($row in $rows) \u2014 one output PDF per row",
+      "community": 2,
+      "community_name": "Data import #2 (CSV/XLSX \u2192 rows)",
+      "description": "Row index drives the output name test_filled_<n>.pdf.",
+      "file_type": "code",
+      "norm_label": "foreach ($row in $rows) \u2014 one output pdf per row",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "test_test_data_data_csv",
+      "label": "data.csv \u2014 semicolon CSV; row 1: LangerText='\u00e4 \u00fc \u00f6 \u00e9 \u00e0 hall\u00f6\u00f6chen', MarkierungHier='/Yes', MarkierungDa='/Off', ComicText='Donald Duck', Auswahl='Eintrag2'",
+      "community": 2,
+      "community_name": "Data import #2 (CSV/XLSX \u2192 rows)",
+      "description": "Untrusted input data file; first non-empty line = column headers.",
+      "file_type": "document",
+      "norm_label": "data.csv \u2014 semicolon csv; row 1: langertext='a u o e a halloochen', markierunghier='/yes', markierungda='/off', comictext='donald duck', auswahl='eintrag2'",
+      "source_file": "test/test-data/data.csv"
+    },
+    {
+      "id": "field_map",
+      "label": "fieldValues \u2014 [ordered] map PDF field \u2192 value, e.g. 'Textfeld 1' \u2192 '\u00e4 \u00fc \u00f6 \u00e9 \u00e0 hall\u00f6\u00f6chen'",
+      "community": 3,
+      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "description": "Output of ConvertTo-FieldMap; passed to Set-PdfFormFields as -Data.",
+      "file_type": "concept",
+      "norm_label": "fieldvalues \u2014 [ordered] map pdf field \u2192 value, e.g. 'textfeld 1' \u2192 'a u o e a halloochen'",
+      "source_file": "functions/ConvertTo-FieldMap.ps1"
+    },
+    {
+      "id": "convert_map",
+      "label": "ConvertTo-FieldMap() \u2014 per mapping entry: $row.<column> \u2192 [string] value; missing column throws, null \u2192 ''",
+      "community": 3,
+      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "description": "THE step where a table cell becomes a PDF field value.",
+      "file_type": "code",
+      "norm_label": "convertto-fieldmap() \u2014 per mapping entry: $row.<column> \u2192 [string] value; missing column throws, null \u2192 ''",
+      "source_file": "functions/ConvertTo-FieldMap.ps1"
+    },
+    {
+      "id": "itext_setvalue",
+      "label": "iText: PdfFormField.SetValue(value) \u2014 value written into the AcroForm field of the open PdfDocument",
+      "community": 3,
+      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "description": "iText regenerates the field's appearance stream from the value.",
+      "file_type": "code",
+      "norm_label": "itext: pdfformfield.setvalue(value) \u2014 value written into the acroform field of the open pdfdocument",
+      "source_file": "functions/Set-PdfFormFields.ps1"
+    },
+    {
+      "id": "test_test_mapping_mapping_json",
+      "label": "mapping.json \u2014 PDF field \u2192 data column, e.g. \"Textfeld 1\" \u2192 \"LangerText\"",
+      "community": 4,
+      "community_name": "Mapping #4 (column \u2192 PDF field)",
+      "description": "JSON mapping translated by ConvertFrom-Json -AsHashtable into $fieldToColumn.",
+      "file_type": "document",
+      "norm_label": "mapping.json \u2014 pdf field \u2192 data column, e.g. \"textfeld 1\" \u2192 \"langertext\"",
+      "source_file": "test/test-mapping/mapping.json"
+    },
+    {
+      "id": "load_mapping",
+      "label": "Get-Content mapping.json | ConvertFrom-Json -AsHashtable \u2192 $fieldToColumn (PDF field \u2192 column)",
+      "community": 4,
+      "community_name": "Mapping #4 (column \u2192 PDF field)",
+      "description": "Mapping keys are later validated against the template's real AcroForm fields.",
+      "file_type": "code",
+      "norm_label": "get-content mapping.json | convertfrom-json -ashashtable \u2192 $fieldtocolumn (pdf field \u2192 column)",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "validate_inputs",
+      "label": "input validation \u2014 Test-Path / Resolve-Path on -Template, -Data, -Mapping",
+      "community": 4,
+      "community_name": "Mapping #4 (column \u2192 PDF field)",
+      "description": "Untrusted paths resolved before use; missing files throw.",
+      "file_type": "code",
+      "norm_label": "input validation \u2014 test-path / resolve-path on -template, -data, -mapping",
+      "source_file": "FillPdf.ps1"
+    }
+  ],
+  "links": [
+    {
+      "source": "set_fields",
+      "target": "output_pdf",
+      "relation": "PdfWriter + doc.Close() write",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/Set-PdfFormFields.ps1"
+    },
+    {
+      "source": "set_fields",
+      "target": "repair_appearances",
+      "relation": "calls after SetValue",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/Set-PdfFormFields.ps1"
+    },
+    {
+      "source": "set_fields",
+      "target": "itext_setvalue",
+      "relation": "calls per field: GetField(name).SetValue(value)",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/Set-PdfFormFields.ps1"
+    },
+    {
+      "source": "loop_rows",
+      "target": "set_fields",
+      "relation": "calls per row (-Data fieldValues -OutputPath)",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "loop_rows",
+      "target": "convert_map",
+      "relation": "calls per row (-Row -FieldToColumn)",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "set_fields",
+      "target": "get_fieldnames",
+      "relation": "calls to validate -Data keys",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/Set-PdfFormFields.ps1"
+    },
+    {
+      "source": "set_fields",
+      "target": "flatten",
+      "relation": "calls unless -NoFlatten",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/Set-PdfFormFields.ps1"
+    },
+    {
+      "source": "fillpdf",
+      "target": "get_fieldnames",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "fillpdf",
+      "target": "validate_inputs",
+      "relation": "calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "row_object",
+      "target": "convert_map",
+      "relation": "carries cell value via column property",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "test_test_data_data_csv",
+      "target": "row_object",
+      "relation": "carries cell values",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "test/test-data/data.csv"
+    },
+    {
+      "source": "field_map",
+      "target": "itext_setvalue",
+      "relation": "carries value into PDF field",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/ConvertTo-FieldMap.ps1"
+    },
+    {
+      "source": "convert_map",
+      "target": "itext_setvalue",
+      "relation": "carries value: field_map[field] \u2192 SetValue",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/ConvertTo-FieldMap.ps1"
+    },
+    {
+      "source": "flatten",
+      "target": "output_pdf",
+      "relation": "flattened page content written to",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/Set-PdfFormFields.ps1"
+    },
+    {
+      "source": "row_object",
+      "target": "loop_rows",
+      "relation": "iterated",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "load_mapping",
+      "target": "get_fieldnames",
+      "relation": "keys validated against (unknown fields throw)",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "functions_import_itext",
+      "target": "lib_itext",
+      "relation": "loads DLLs from",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/Import-iText.ps1"
+    },
+    {
+      "source": "fillpdf",
+      "target": "dot_source",
+      "relation": "loads",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "template_pdf",
+      "target": "set_fields",
+      "relation": "opened via PdfReader",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "test/pdf-templates/test.pdf"
+    },
+    {
+      "source": "test_test_data_data_csv",
+      "target": "import_csv",
+      "relation": "parsed by",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "test/test-data/data.csv"
+    },
+    {
+      "source": "field_map",
+      "target": "set_fields",
+      "relation": "passed as -Data",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/ConvertTo-FieldMap.ps1"
+    },
+    {
+      "source": "convert_map",
+      "target": "field_map",
+      "relation": "produces (cell value \u2192 field value)",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/ConvertTo-FieldMap.ps1"
+    },
+    {
+      "source": "import_csv",
+      "target": "row_object",
+      "relation": "produces one PSObject per row",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/Import-SemicolonCsv.ps1"
+    },
+    {
+      "source": "read_excel",
+      "target": "row_object",
+      "relation": "produces one PSObject per row",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/Read-ExcelData.ps1"
+    },
+    {
+      "source": "data_xlsx",
+      "target": "read_excel",
+      "relation": "read by",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "test/test-data/test_Notenzeugnis.xlsx"
+    },
+    {
+      "source": "get_fieldnames",
+      "target": "template_pdf",
+      "relation": "reads AcroForm of",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/Get-PdfFieldNames.ps1"
+    },
+    {
+      "source": "load_mapping",
+      "target": "test_test_mapping_mapping_json",
+      "relation": "reads",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "dispatch",
+      "target": "import_csv",
+      "relation": "routes .csv",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "dispatch",
+      "target": "read_excel",
+      "relation": "routes .xlsx",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "fillpdf",
+      "target": "dispatch",
+      "relation": "routes on -Data extension",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "test_test_mapping_mapping_json",
+      "target": "convert_map",
+      "relation": "supplies field\u2192column lookup",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "test/test-mapping/mapping.json"
+    },
+    {
+      "source": "dot_source",
+      "target": "functions_import_itext",
+      "relation": "then calls",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "validate_inputs",
+      "target": "load_mapping",
+      "relation": "then",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "source": "itext_setvalue",
+      "target": "output_pdf",
+      "relation": "value persisted in written PDF",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "functions/Set-PdfFormFields.ps1"
+    }
+  ],
+  "hyperedges": [],
+  "built_at_commit": "218e946bedd9ab26f4b5c97951186bbf55b6e784"
+}
