@@ -337,7 +337,7 @@ Example:
 
 ### Phase 5 — Ship (human gate)
 
-- [ ] **Task 5: Present evidence, commit only with approval** (in progress — evidence presented to the user 2026-11-29: suite 97/0/0, smoke exit 0 incl. extended-mapping runs, manual e2e values under Task 2; no commit yet, waiting for approval) — skill:
+- [x] **Task 5: Present evidence, commit only with approval** — evidence presented to the user 2026-11-29 (suite 97/0/0, smoke exit 0 incl. extended-mapping runs, manual e2e values under Task 2). User approved: **commit now** (`54920ab` on `feature/extended-mapping`, 19 files, +1936/−110), **BACKLOG P0 entries stay annotated** (no removal, P0 count unchanged), **no merge / no branch deletion** (separate decision). Verification on the committed tree: `git status` clean, `Invoke-Pester -Path ./test` → 97 passed / 0 failed / 0 skipped, `pwsh -File test/test_FillPDF.ps1` → exit 0, all checks passed. — skill:
   `git-workflow-and-versioning`
   - Human gate first: present the GREEN evidence (suite + smoke + manual
     end-to-end) and the full diff; commit only after approval.
