@@ -349,7 +349,7 @@ Fixtures:
 - `test/pdf-templates/test_Notenzeugnis.pdf` mit `test/test-data/test_Notenzeugnis.xlsx` und
   `test/test-mapping/mapping_Notenzeugnis.json` — größere Vorlage als Beispiel für den
   XLSX-Import; nicht Teil des automatisierten Harness.
-- `test/test-mapping/mapping_extended.json` — erweitertes Mapping (Objekt-Einträge mit
+- `test/test-mapping/template_mapping_extended.json` — erweitertes Mapping (Objekt-Einträge mit
   `concat`, `value` und `map`) für `test.pdf` + `test/test-data/data.csv`; Teil des
   Smoke-Harness (als Datei und als JSON-Zeichenkette).
 
