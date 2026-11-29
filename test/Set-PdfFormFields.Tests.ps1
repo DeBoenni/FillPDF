@@ -6,6 +6,7 @@ BeforeAll {
     . (Join-Path $PSScriptRoot '..' 'functions' 'Get-PdfFieldNames.ps1')
     . (Join-Path $PSScriptRoot '..' 'functions' 'Set-PdfFormFields.ps1')
     . (Join-Path $PSScriptRoot '..' 'functions' 'Import-SemicolonCsv.ps1')
+    . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-DateString.ps1')
     . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-FieldMap.ps1')
     . (Join-Path $PSScriptRoot '..' 'functions' 'Update-ChoiceFieldAppearances.ps1')
 }

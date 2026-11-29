@@ -27,11 +27,13 @@ $pwshExe     = [Environment]::ProcessPath
 if (-not $PdfPath)     { $PdfPath = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf' }
 if (-not $CsvPath)     { $CsvPath = Join-Path $PSScriptRoot 'test-data' 'data.csv' }
 if (-not $MappingPath) { $MappingPath = Join-Path $PSScriptRoot 'test-mapping' 'mapping.json' }
+$MappingExtendedPath   = Join-Path $PSScriptRoot 'test-mapping' 'mapping_extended.json'
 
 foreach ($source in @(
         [pscustomobject]@{ Name = 'test PDF'; Path = $PdfPath }
         [pscustomobject]@{ Name = 'test CSV'; Path = $CsvPath }
         [pscustomobject]@{ Name = 'test mapping'; Path = $MappingPath }
+        [pscustomobject]@{ Name = 'extended mapping'; Path = $MappingExtendedPath }
         [pscustomobject]@{ Name = 'main script'; Path = $fillPdfPath }
     )) {
     if (-not (Test-Path -LiteralPath $source.Path -PathType Leaf)) {
@@ -133,6 +135,20 @@ Assert-That ($editable.ExitCode -eq 0) 'exits with 0'
 $editablePdf = Join-Path $editableDir 'test_filled_1.pdf'
 Assert-That (Test-Path -LiteralPath $editablePdf -PathType Leaf) "writes 'test_filled_1.pdf'"
 
+# Fall 2b: Erweitertes Mapping (Objekt-Einträge mit concat/value/map, ADR 0007) — einmal als
+# Datei, einmal als rohe JSON-Zeichenkette übergeben.
+Write-Host 'FillPdf.ps1 with extended mapping (file and JSON string):'
+$extendedDir = Join-Path $runRoot 'extended'
+$extendedFile = Invoke-FillPdf -OutDir $extendedDir -MappingFile $MappingExtendedPath -NoFlatten
+Show-Result $extendedFile
+Assert-That ($extendedFile.ExitCode -eq 0) 'extended mapping from file exits with 0'
+$extendedJsonDir = Join-Path $runRoot 'extended-json'
+$extendedJson = Invoke-FillPdf -OutDir $extendedJsonDir -MappingFile (Get-Content -LiteralPath $MappingExtendedPath -Raw) -NoFlatten
+Show-Result $extendedJson
+Assert-That ($extendedJson.ExitCode -eq 0) 'extended mapping passed as raw JSON string exits with 0'
+$extendedPdf = Join-Path $extendedJsonDir 'test_filled_1.pdf'
+Assert-That (Test-Path -LiteralPath $extendedPdf -PathType Leaf) "writes 'test_filled_1.pdf' for the JSON-string mapping"
+
 # Fälle 3 und 4: Fehlerpfade - beide enden mit Exitcode 1 und einer Meldung auf stderr.
 Write-Host 'FillPdf.ps1 error paths:'
 $errorDir = Join-Path $runRoot 'errors'
@@ -175,6 +191,20 @@ $expectedValues = [ordered]@{
 foreach ($field in $expectedValues.Keys) {
     $actual = Get-PdfFieldValue -Path $editablePdf -Field $field
     Assert-That ($actual -eq $expectedValues[$field]) "$field = '$($expectedValues[$field])' (got '$actual')"
+}
+
+# Fall 5c: Erweitertes Mapping — concat, value und map landen im editierbaren Output.
+Write-Host 'Field values read back from the extended-mapping output:'
+$expectedExtended = [ordered]@{
+    'Textfeld 1'         = 'ä ü ö é à hallööchen | Donald Duck'
+    'Textfeld 2'         = 'Festwert aus dem Mapping'
+    'Markierfeld 1'      = 'Yes'
+    'Markierfeld 2'      = 'Off'
+    'Kombinationsfeld 1' = 'Eintrag2'
+}
+foreach ($field in $expectedExtended.Keys) {
+    $actual = Get-PdfFieldValue -Path $extendedPdf -Field $field
+    Assert-That ($actual -eq $expectedExtended[$field]) "$field = '$($expectedExtended[$field])' (got '$actual')"
 }
 
 # Fall 6: Die Vorlage bleibt unverändert (SHA256 vor und nach den Läufen).

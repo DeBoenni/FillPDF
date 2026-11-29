@@ -18,7 +18,10 @@ Enthalten:
   (`.xlsx`, erstes Arbeitsblatt), ausgewählt über die Dateiendung
 - eine Ausgabe-PDF je Datenzeile, mit den Feldformatierungen der Vorlage
 - JSON-Mapping mit der Richtung PDF-Feldname → Spaltenname der Datendatei, geprüft gegen die
-  Vorlage, bevor die erste Datei geschrieben wird
+  Vorlage, bevor die erste Datei geschrieben wird; erweitert um pro-Feld-Quellen
+  (`column`/`variable`/`env`/`value`/`concat`) und Modifikatoren (`dateFormat`, `separator`,
+  `map`) sowie Pfad-, JSON-Zeichenketten- und Objekteingaben für `-Mapping`/`-Data`/`-Variables`
+  ([ADR 0007](docs/adr/0007-extended-mapping-schema.md))
 - Checkbox- und Radiofelder in PDF-Namensnotation (`/Yes`, `/Off`)
 - wahlweise geglättete Ausgabe (Standard) oder bearbeitbares AcroForm (`-NoFlatten`)
 - explizite Codierung der CSV-Datendatei (`-EncodingName`)
@@ -77,17 +80,18 @@ Zahl der Datenzeilen im ersten Arbeitsblatt vor.
 ## Verwendung
 
 ```text
-pwsh -File FillPdf.ps1 -Template <vorlage.pdf> -Data <daten.csv|daten.xlsx> -Mapping <mapping.json>
-                        [-OutputDir <ordner>] [-EncodingName <codierung>] [-NoFlatten]
+pwsh -File FillPdf.ps1 -Template <vorlage.pdf> -Data <daten.csv|daten.xlsx|json|objekt> -Mapping <mapping.json|json|objekt>
+                        [-Variables <objekt|json|pfad>] [-OutputDir <ordner>] [-EncodingName <codierung>] [-NoFlatten]
 ```
 
 | Parameter       | Pflicht | Standard             | Bedeutung                                                                 |
 |-----------------|---------|----------------------|---------------------------------------------------------------------------|
 | `-Template`     | ja      | –                    | AcroForm-PDF-Vorlage. Wird nur gelesen, nie überschrieben.                |
-| `-Data`         | ja      | –                    | Datendatei: `.csv` (semikolongetrennt) oder `.xlsx` (erstes Arbeitsblatt), eine Datenzeile je Ausgabedokument. |
-| `-Mapping`      | ja      | –                    | JSON-Datei: PDF-Feldname → Spaltenname der Datendatei.                    |
+| `-Data`         | ja      | –                    | Datenquelle: Pfad zu `.csv` (semikolongetrennt) oder `.xlsx` (erstes Arbeitsblatt), rohe JSON-Zeichenkette mit den Zeilen oder Objekt (Array von Zeilenobjekten bzw. ein einzelnes Objekt = eine Zeile); eine Datenzeile je Ausgabedokument. |
+| `-Mapping`      | ja      | –                    | Mapping-Quelle: Pfad zu einer JSON-Datei, rohe JSON-Zeichenkette oder Objekt — siehe „Mapping“ ([ADR 0007](docs/adr/0007-extended-mapping-schema.md)). |
+| `-Variables`    | nein    | –                    | Pro-Lauf-Werte als Objekt, JSON-Zeichenkette oder JSON-Datei; für Mapping-Einträge mit der Quelle `{ "variable": "…" }`. |
 | `-OutputDir`    | nein    | `out\` im Projektordner | Zielverzeichnis; wird angelegt, falls es fehlt.                       |
-| `-EncodingName` | nein    | `utf-8`              | Codierung der CSV-Datei, z. B. `windows-1252` oder `iso-8859-1`; bei XLSX ohne Wirkung. |
+| `-EncodingName` | nein    | `utf-8`              | Codierung der CSV-Datei, z. B. `windows-1252` oder `iso-8859-1`; bei XLSX und Objekteingaben ohne Wirkung. |
 | `-NoFlatten`    | nein    | aus                  | Lässt das AcroForm der Ausgaben bearbeitbar, statt es zu glätten.          |
 
 Ohne `-OutputDir` landen die Ergebnisse in `out\` neben `FillPdf.ps1` — nicht im aktuellen
@@ -95,7 +99,10 @@ Arbeitsverzeichnis.
 
 ### Datendatei
 
-Das Format bestimmt die Endung von `-Data`; der Dateiinhalt wird nicht inspiziert:
+Bei einem Pfad bestimmt die Endung von `-Data` das Format; der Dateiinhalt wird nicht
+inspiziert. `-Data` kann aber auch eine rohe JSON-Zeichenkette (Array von Zeilenobjekten
+oder ein einzelnes Objekt = eine Zeile) oder direkt ein Objekt sein — dann entfällt die
+Datei, und `-EncodingName` hat keine Wirkung:
 
 | Endung  | Gelesen von          | Regeln                                                  |
 |---------|----------------------|---------------------------------------------------------|
@@ -126,10 +133,16 @@ Jede andere Endung ist ein Fehler; FillPDF fällt nicht auf einen anderen Leser 
 - Zellwerte gelten als Daten: FillPDF interpretiert sie nicht, sondern schreibt sie über das
   Mapping als Zeichenketten in die Formularfelder.
 
-### Mapping-Datei
+### Mapping
+
+`-Mapping` akzeptiert einen **Pfad zu einer JSON-Datei**, eine **rohe JSON-Zeichenkette**
+oder direkt ein **Objekt** (Hashtabelle/PSCustomObject) — in dieser Reihenfolge prüft
+FillPDF, ob die Zeichenkette ein vorhandener Pfad ist, sonst ob sie gültiges JSON ist;
+anderes ist ein Fehler.
 
 Die Richtung ist festgelegt: **Schlüssel = PDF-Feldname**, **Wert = Spaltenname der
-Datendatei** — die Spalte darf aus einer CSV-Datei oder aus dem ersten Arbeitsblatt einer
+Datendatei** (Kurzform) oder ein Objekt, das beschreibt, woher der Feldwert kommt —
+die Spalte darf aus einer CSV-Datei oder aus dem ersten Arbeitsblatt einer
 XLSX-Arbeitsmappe stammen.
 
 ```json
@@ -156,6 +169,48 @@ Regeln:
 - Checkbox- und Radiofelder erwarten PDF-Namensnotation (`/Yes`, `/Off`). Bei `/Btn`-Feldern
   entfernt das Skript den führenden Schrägstrich, damit der Wert zum Appearance-State passt.
 
+#### Erweitertes Mapping (ADR 0007)
+
+Jeder Mapping-Wert ist entweder eine Zeichenkette (Spaltenname — Kurzform, wie oben) oder
+ein Objekt mit **genau einem** Quellschlüssel und optionalen Modifikatoren:
+
+| Schlüssel | Art | Beispiel | Bedeutung |
+|-----------|-----|----------|-----------|
+| `column` | Quelle | `{ "column": "AusgDatum", "dateFormat": "dd.MM.yyyy" }` | ein Wert der Datenzeile |
+| `variable` | Quelle | `{ "variable": "SchoolName" }` | ein Pro-Lauf-Wert aus `-Variables` |
+| `env` | Quelle | `{ "env": "DISTRICT" }` | eine Prozess-Umgebungsvariable |
+| `value` | Quelle | `{ "value": "Grundschule" }` | ein Literal aus dem Mapping |
+| `concat` | Quelle | `{ "concat": ["Vorname", "Nachname"], "separator": " " }` | zusammengesetzter Wert; jedes Element ist eine Zeichenkette (Spalten-Kurzform) oder ein Objekt mit einem der Quellschlüssel `column`/`variable`/`env`/`value` |
+| `dateFormat` | Modifikator | `{ "column": "AusgDatum", "dateFormat": "dd.MM.yyyy" }` | Format für datumstypisierte Werte (invariante Kultur) — Zeichenketten aus CSV bleiben unverändert |
+| `separator` | Modifikator | `{ "concat": [...], "separator": "|" }` | Trennzeichen der `concat`-Teile, Standard ein Leerzeichen (auch `""` möglich) |
+| `map` | Modifikator | `{ "column": "MarkierungHier", "map": { "ja": "/Yes", "nein": "/Off" } }` | strikte, case-sensitiv exakte Übersetzung des aufgelösten Werts (PDF-Namensnotation für `/Btn`, Exportwerte für `/Ch`); zusammengesetzte Schlüssel über `concat` + `separator`, z. B. `"7a|2"` |
+
+```json
+{
+  "Schulname":      { "variable": "SchoolName" },
+  "Schulbezirk":    { "env": "DISTRICT" },
+  "Schulform":      { "value": "Grundschule" },
+  "Vorname/n Name": { "concat": ["Vorname", "Nachname"], "separator": " " },
+  "Datum":          { "column": "AusgDatum", "dateFormat": "dd.MM.yyyy" },
+  "Markierfeld 1":  { "column": "MarkierungHier", "map": { "ja": "/Yes", "nein": "/Off" } },
+  "Note Deutsch":   "D"
+}
+```
+
+Ablauf pro Eintrag: Teile auflösen → `null` wird zu `''` → datumstypisierte Teile mit
+`dateFormat` formatieren, alles andere als Zeichenkette → Teile mit `separator` verbinden →
+bei `map` strikte Suche des verbundenen Werts → in das Feld schreiben. Regeln:
+
+- `dateFormat` und `map` auf demselben Eintrag sind unzulässig; unbekannte Schlüssel,
+  mehrere Quellschlüssel und leere `concat`-Arrays sind Fehler.
+- Ein ungültiges `dateFormat` bricht den Lauf ab, bevor eine PDF geschrieben wird.
+- Fehlt eine Quelle (Spalte/Variable/Umgebungsvariable) oder hat der aufgelöste Wert keinen
+  `map`-Eintrag, bricht der Lauf mit einer Fehlermeldung ab, die nur die Referenz nennt,
+  niemals den Wert.
+- Das Mapping ist deklarativ — es wird niemals ausgewertet (kein `"code"`-Schlüssel, kein
+  `Invoke-Expression`). Per-Zeile-Logik macht das aufrufende Programm und gibt sie als
+  abgeleitetes `-Data`-Objekt oder über `-Variables` weiter.
+
 Die Feldnamen einer Vorlage lassen sich direkt auslesen:
 
 ```powershell
@@ -174,13 +229,16 @@ Für `test/pdf-templates/test.pdf` sind das `Kombinationsfeld 1`, `Markierfeld 1
 PDF-Vorlage + Datendatei (CSV oder XLSX) + mapping.json → Feldwerte je Zeile → iText füllt das AcroForm → eine PDF je Zeile
 ```
 
-1. Pflichtparameter prüfen, dann `-Template`, `-Data` und `-Mapping` als Dateien auflösen.
-2. Mapping-JSON lesen; ein leeres Mapping ist ein Fehler.
-3. `functions/*.ps1` dot-sourcen und iText über `Import-iText` laden.
+1. Pflichtparameter prüfen, `-Template` als Datei auflösen.
+2. `functions/*.ps1` dot-sourcen und iText über `Import-iText` laden.
+3. Mapping über `Resolve-Mapping` normalisieren (Pfad | JSON-Zeichenkette | Objekt); ein
+   leeres oder ungültiges Mapping ist ein Fehler, bevor eine PDF geschrieben wird.
 4. Feldnamen der Vorlage lesen und das Mapping dagegen prüfen.
-5. Ausgabeverzeichnis anlegen und die Datendatei anhand ihrer Endung einlesen (`.csv` über
-   `Import-SemicolonCsv`, `.xlsx` über `Read-ExcelData`).
-6. Je Datenzeile die Werte mappen, die PDF schreiben und die Zeile auf der Konsole ausgeben.
+5. Ausgabeverzeichnis anlegen und die Daten einlesen: bei einem `-Data`-Pfad anhand der
+   Endung (`.csv` über `Import-SemicolonCsv`, `.xlsx` über `Read-ExcelData`), sonst als
+   JSON-Zeichenkette/Objekt. `-Variables` ebenso normalisieren.
+6. Je Datenzeile die Werte über `ConvertTo-FieldMap` mappen, die PDF schreiben und die
+   Zeile auf der Konsole ausgeben.
 
 ## Ausgabe
 
@@ -202,21 +260,30 @@ PDF-Vorlage + Datendatei (CSV oder XLSX) + mapping.json → Feldwerte je Zeile �
 | Meldung (Auszug) | Ursache |
 |---|---|
 | `missing -Template: path to the PDF form template is required` | Pflichtparameter fehlt (analog `-Data`, `-Mapping`) |
-| `template PDF not found: '<pfad>'` | Datei existiert nicht (analog `data file not found`, `mapping file not found`) |
+| `template PDF not found: '<pfad>'` | Datei existiert nicht |
+| `-Data is neither an existing file nor valid JSON` | `-Data`-Zeichenkette ist weder vorhandener Pfad noch gültiges JSON |
+| `-Mapping is neither an existing file nor valid JSON` | `-Mapping`-Zeichenkette ist weder vorhandener Pfad noch gültiges JSON |
 | `mapping file has no entries: '<pfad>'` | Mapping-JSON ist leer |
+| `unknown key 'x' in mapping entry for field 'y' ...` | Mapping-Eintrag enthält einen unbekannten Schlüssel |
+| `mapping entry must contain exactly one source key (column, variable, env, value, concat), field: 'y'` | Mapping-Eintrag hat keinen oder mehrere Quellschlüssel |
+| `invalid dateFormat for field 'y': ...` | ungültiges `dateFormat` im Mapping (bricht vor dem ersten PDF ab) |
+| `dateFormat and map cannot be combined in one mapping entry, field: 'y'` | `dateFormat` und `map` auf demselben Eintrag |
 | `mapping refers to field(s) not present in the PDF: ...` | Feldname im Mapping kommt in der Vorlage nicht vor |
 | `no AcroForm fields found in template: '<pfad>'` | Vorlage hat keine Formularfelder |
 | `output directory path is a file: '<pfad>'` | `-OutputDir` zeigt auf eine Datei |
 | `no data rows found in '<pfad>'` | CSV enthält nur eine Kopfzeile, oder das XLSX-Arbeitsblatt hat nur eine Kopfzeile |
 | `Failed importing the Excel workbook '<pfad>' ... No column headers found on top row '1'` | XLSX-Arbeitsblatt ohne Kopfzeile, z. B. eine leere Arbeitsmappe |
-| `unsupported data file format: '.xls'; supported formats are .csv and .xlsx` | `-Data` endet nicht auf `.csv` oder `.xlsx` |
+| `unsupported data file format: '.xls'; supported formats are .csv and .xlsx` | `-Data`-Pfad endet nicht auf `.csv` oder `.xlsx` |
 | `required PowerShell module 'ImportExcel' not found` | XLSX-Lauf ohne installiertes `ImportExcel` |
-| `mapped columnName 'x' (for field 'y') not found in data row` | gemappte Spalte fehlt in der Datendatei |
+| `mapped columnName 'x' (for field 'y') not found in data row` | gemappte Spalte fehlt in der Datenzeile |
+| `variable 'x' (for field 'y') not found in -Variables` | `-Variables` enthält die Variable nicht |
+| `environment variable 'x' (for field 'y') is not set` | Umgebungsvariable ist nicht gesetzt |
+| `field 'y': no map entry for the resolved value (source: ...)` | aufgelöster Wert hat keinen `map`-Eintrag |
 | `Exception calling ".ctor" ... "PDF header not found."` | Datei unter `-Template` ist keine PDF |
 
-Fehler von iText werden unverändert weitergegeben und erscheinen daher in ihrer .NET-Form. Die
-Meldung zum fehlenden `-Data` nennt die CSV-Datei; sie erscheint unverändert auch bei
-XLSX-Läufen.
+Fehler von iText werden unverändert weitergegeben und erscheinen daher in ihrer .NET-Form. Alle
+Meldungen nennen nur Referenzen (Feld-, Spalten-, Variablen-, Umgebungsvariablennamen), niemals
+Feldwerte.
 
 ## Projektstruktur
 
@@ -239,7 +306,11 @@ XLSX-Läufen.
 | `Import-SemicolonCsv`  | liest die semikolongetrennte CSV in der angegebenen Codierung                                                                                   | ein Objekt je Datenzeile (Spalte = Eigenschaft)  |
 | `Read-ExcelData`       | liest das erste Arbeitsblatt einer XLSX-Arbeitsmappe über das Modul `ImportExcel`; fehlende Datei, fehlendes Modul und ein Blatt ohne Datenzeilen sind Fehler | ein Objekt je Datenzeile (Spalte = Eigenschaft)  |
 | `Get-PdfFieldNames`    | liest die AcroForm-Feldnamen einer PDF, rein lesend                                                                                             | sortierte Feldnamen; leer, wenn kein AcroForm    |
-| `ConvertTo-FieldMap`   | übersetzt eine Datenzeile über das Mapping in PDF-Feldname → Wert                                                                                | `[ordered]`-Hashtabelle                          |
+| `ConvertTo-DateString` | wandelt einen Wert in eine Zeichenkette um; `DateTime`/`DateTimeOffset` mit invariantem Kultur-Format, alles andere mit `[string]`                | Zeichenkette                                      |
+| `Resolve-JsonInput`    | gemeinsame Erkennung für `-Mapping`/`-Data`/`-Variables`: Pfad | JSON-Zeichenkette | Objekt                                                             | geparstes Objekt bzw. das Objekt selbst           |
+| `Resolve-Mapping`      | normalisiert und validiert das Mapping (Pfad | JSON | Objekt) zu Feld → Eintrag (ADR 0007); prüft `dateFormat` per Probe sofort                | `[ordered]`-Hashtabelle Feld → Eintrag            |
+| `ConvertTo-JsonArgument` | serialisiert Objekt-Parameter für den isolierten Kindprozess (inline JSON, bei Überlänge Temp-Datei + Umgebungsvariable)                        | Objekt mit `Text`/`SpillFile`/`EnvVar`            |
+| `ConvertTo-FieldMap`   | übersetzt eine Datenzeile über das Mapping in PDF-Feldname → Wert; Einträge als Spalten-Kurzform oder Quell-Objekt (`column`/`variable`/`env`/`value`/`concat` + `dateFormat`/`separator`/`map`), mit `-Variables` | `[ordered]`-Hashtabelle                          |
 | `Set-PdfFormFields`    | prüft die Feldnamen, setzt die Werte, glättet optional und schreibt die Ausgabe-PDF                                                              | keine; schreibt die Datei                        |
 
 `Get-PdfFieldNames` und `Set-PdfFormFields` setzen voraus, dass `Import-iText` zuvor gelaufen
@@ -278,6 +349,9 @@ Fixtures:
 - `test/pdf-templates/test_Notenzeugnis.pdf` mit `test/test-data/test_Notenzeugnis.xlsx` und
   `test/test-mapping/mapping_Notenzeugnis.json` — größere Vorlage als Beispiel für den
   XLSX-Import; nicht Teil des automatisierten Harness.
+- `test/test-mapping/mapping_extended.json` — erweitertes Mapping (Objekt-Einträge mit
+  `concat`, `value` und `map`) für `test.pdf` + `test/test-data/data.csv`; Teil des
+  Smoke-Harness (als Datei und als JSON-Zeichenkette).
 
 Alle Fixtures sind synthetisch und enthalten keine echten Personendaten.
 
@@ -289,6 +363,9 @@ Alle Fixtures sind synthetisch und enthalten keine echten Personendaten.
   Opt-in-Parameter ist vorgesehen, falls der Bedarf entsteht.
 - [ADR 0003](docs/adr/0003-add-xlsx-import-with-importexcel.md) — XLSX-Eingabe über das Modul
   `ImportExcel`, nur erstes Arbeitsblatt, nur `.xlsx`, CSV bleibt unverändert nutzbar.
+- [ADR 0007](docs/adr/0007-extended-mapping-schema.md) — erweitertes Mapping-Schema
+  (Quellen `column`/`variable`/`env`/`value`/`concat`, Modifikatoren `dateFormat`/`separator`/`map`)
+  und Pfad-|JSON-|Objekt-Eingaben für `-Mapping`/`-Data`/`-Variables`.
 - [docs/BACKLOG.md](docs/BACKLOG.md) — Ideen und Erweiterungen in Prüfung, mit Status,
   Priorität und offenen Fragen.
 

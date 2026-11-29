@@ -16,6 +16,9 @@ network access at runtime.
   filled PDF per data row. Swap in `test/pdf-templates/test_Notenzeugnis.pdf`,
   `test/test-data/test_Notenzeugnis.xlsx` and `test/test-mapping/mapping_Notenzeugnis.json`
   for the XLSX path (needs `ImportExcel`).
+- Extended mapping (ADR 0007): `-Mapping`/`-Data` also take a raw JSON string or an object,
+  and there is a new `-Variables` for per-run values, e.g.
+  `pwsh -File FillPdf.ps1 -Template t.pdf -Data $rows -Mapping @{ 'Schulname' = @{ variable = 'SchoolName' }; 'Datum' = @{ column = 'AusgDatum'; dateFormat = 'dd.MM.yyyy' } } -Variables @{ SchoolName = 'Grundschule' } -OutputDir out`.
 - Run the main script's smoke test: `pwsh -File test/test_FillPDF.ps1` — runs `FillPdf.ps1`
   in a temp dir and asserts exit codes, written PDFs and the field values read back.
 - Run unit tests (Pester 5 or newer): `Invoke-Pester -Path ./test` — see
@@ -33,7 +36,11 @@ functions/
   Import-SemicolonCsv.ps1    # reads a semicolon-delimited CSV into row objects (encoding-aware)
   Read-ExcelData.ps1         # reads the first worksheet of an .xlsx via ImportExcel\Import-Excel
   Get-PdfFieldNames.ps1      # returns the sorted AcroForm field names of a PDF
-  ConvertTo-FieldMap.ps1     # maps a data row to PDF field name -> value via a field/column map
+  ConvertTo-DateString.ps1   # value -> string; DateTime/DateTimeOffset with invariant-culture format, rest [string]
+  Resolve-JsonInput.ps1      # shared detection for -Mapping/-Data/-Variables: file path | raw JSON string | object
+  Resolve-Mapping.ps1        # normalizes+validates the mapping (path | JSON | object) into field -> spec (ADR 0007)
+  ConvertTo-JsonArgument.ps1 # serializes object parameters for the isolated child (inline JSON, temp file + env var above the limit)
+  ConvertTo-FieldMap.ps1     # maps a data row to PDF field name -> value via a field/column map or extended spec (column/variable/env/value/concat + dateFormat/separator/map), gains -Variables
   Set-PdfFormFields.ps1      # fills AcroForm fields of a PDF and writes the result to a new file
   Update-ChoiceFieldAppearances.ps1 # repairs negative first-Td baselines in /Ch appearance
                              # streams after SetValue (metric-centered; see ADR 0005)
@@ -94,6 +101,16 @@ out/                         # generated PDFs (gitignored)
 - **iText types** may only be used after `Import-iText` has run; keep `Import-iText`
   idempotent (safe to call multiple times).
 - **Field names** must be validated against the PDF's actual fields — unknown names throw.
+- **Extended mapping (ADR 0007)**: `-Mapping`, `-Data` and `-Variables` each accept a file path,
+  a raw JSON string or an object (detection in that order; a string that is neither an existing
+  path nor parseable JSON is a clean error). Mapping values are a plain string (column
+  shorthand) or an object with exactly one source key (`column`/`variable`/`env`/`value`/`concat`)
+  plus optional `dateFormat`/`separator`/`map`; `dateFormat`+`map` together throw. The mapping is
+  declarative only — never evaluate it (no `"code"` property, no `Invoke-Expression`).
+- **Process isolation with objects (ADR 0004 + 0007)**: the relaunch forwards object parameters
+  as inline JSON; payloads above the inline limit go to a temp file + `FILLPDF_JSON_<PARAMETER>`
+  env var (child reads and deletes it, parent cleans up). `FILLPDF_ISOLATED=1` callers may pass
+  live objects directly. `-EncodingName` applies to CSV paths only.
 - **Choice-field baselines**: after `SetValue`, `Set-PdfFormFields` calls
   `Update-ChoiceFieldAppearances`, which rewrites negative first-`Td` baselines in `/Ch`
   appearance streams to the metric-centered position (guarded by `y < 0` and
