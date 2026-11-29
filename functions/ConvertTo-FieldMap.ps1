@@ -100,7 +100,8 @@ function ConvertTo-FieldMap {
 
         $entry = $FieldToColumn[$field]
 
-        # Kurzform: Zeichenkette = Spaltenname (rückwärtskompatibel).
+        # Schritt 1: Eintrag normalisieren — eine Zeichenkette ist die Spalten-Kurzform
+        # (rückwärtskompatibel), ein PSCustomObject wird zur Schlüssel-Wert-Tabelle.
         if ($entry -is [string]) {
             $entry = @{ column = $entry }
         }
@@ -110,6 +111,7 @@ function ConvertTo-FieldMap {
             $entry = $entryTable
         }
 
+        # Schritt 2: Quelle bestimmen — genau ein Quellschlüssel pro Eintrag.
         $entryKeys = @($entry.Keys)
         $present = @($entryKeys | Where-Object { $sourceKeys -contains $_ })
         if ($present.Count -ne 1) {
@@ -117,7 +119,7 @@ function ConvertTo-FieldMap {
         }
         $sourceKey = $present[0]
 
-        # Rohwerte der Teile auflösen.
+        # Schritt 3: Rohwerte der Teile auflösen (column/variable/env/value; concat elementweise).
         $rawParts = @()
         if ($sourceKey -eq 'concat') {
             foreach ($element in @($entry['concat'])) {
@@ -142,16 +144,19 @@ function ConvertTo-FieldMap {
             $rawParts = @(Resolve-SourceValue -SourceKey $sourceKey -SourceValue $entry[$sourceKey] -Field $field)
         }
 
-        # null -> '', datumstypisierte Teile mit dateFormat (invariante Kultur), Rest mit [string].
+        # Schritt 4: Teile in Zeichenketten umwandeln — null wird zu '', datumstypisierte Teile
+        # mit dateFormat (invariante Kultur), alles andere mit [string] (CSV-Zeichenketten bleiben unverändert).
         $dateFormat = ''
         if ($entry.Contains('dateFormat')) { $dateFormat = [string]$entry['dateFormat'] }
         $stringParts = foreach ($part in $rawParts) { ConvertTo-DateString -Value $part -Format $dateFormat }
 
-        # Teile mit separator verbinden (Standard: ein Leerzeichen).
+        # Schritt 5: Teile mit separator verbinden (Standard: ein Leerzeichen).
         $separator = ' '
         if ($entry.Contains('separator')) { $separator = [string]$entry['separator'] }
         $joined = [string]::Join($separator, @($stringParts))
 
+        # Schritt 6: bei map strikte, case-sensitiv exakte Übersetzung des verbundenen Werts;
+        # ein fehlender Eintrag ist ein Fehler, dessen Meldung nur die Referenz nennt.
         if ($entry.Contains('map')) {
             # Strikte, case-sensitiv exakte Suche — ohne den aufgelösten Wert zu melden.
             $mapTable = $entry['map']

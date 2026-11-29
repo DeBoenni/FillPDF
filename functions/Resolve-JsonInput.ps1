@@ -35,6 +35,9 @@ function Resolve-JsonInput {
 
     if ($InputObject -is [string]) {
 
+        # Erkennungsreihenfolge für Zeichenketten: 1) vorhandener Pfad -> JSON-Datei lesen,
+        # 2) sonst als JSON-Zeichenkette parsen, 3) sonst sauberer Fehler (ohne Inhalt der
+        # Zeichenkette, damit keine Dateiinhalte in Meldungen landen).
         if (Test-Path -LiteralPath $InputObject -PathType Leaf) {
 
             $path = (Resolve-Path -LiteralPath $InputObject).Path

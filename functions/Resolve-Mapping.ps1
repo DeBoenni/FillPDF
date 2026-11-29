@@ -51,6 +51,8 @@ function Resolve-Mapping {
         $pathLabel = (Resolve-Path -LiteralPath $Mapping).Path
     }
 
+    # Schritt 1: Eingabe erkennen und parsen (Pfad | JSON-Zeichenkette | Objekt) — die
+    # Erkennung selbst macht Resolve-JsonInput.
     $input = Resolve-JsonInput -InputObject $Mapping -ParameterName 'Mapping'
     if ($null -eq $input) {
         throw 'mapping has no entries'
@@ -67,6 +69,7 @@ function Resolve-Mapping {
         throw "mapping must be an object (PDF field name -> entry), got $($input.GetType().Name)"
     }
 
+    # Schritt 2: Die Eingabe muss eine Feld -> Eintrag-Tabelle sein; ein leeres Mapping ist ein Fehler.
     if ($entries.Count -eq 0) {
         if ($pathLabel) { throw "mapping file has no entries: '$pathLabel'" }
         throw 'mapping has no entries'
@@ -74,6 +77,9 @@ function Resolve-Mapping {
 
     $result = [ordered]@{}
     foreach ($field in $entries.Keys) {
+
+        # Schritt 3: pro Eintrag zuerst unbekannte Schlüssel ablehnen, dann genau einen
+        # Quellschlüssel fordern.
 
         $entry = $entries[$field]
 
@@ -105,6 +111,8 @@ function Resolve-Mapping {
             $spec = [ordered]@{}
             $spec[$sourceKey] = $entry[$sourceKey]
 
+            # Schritt 4: Quellwert prüfen — column/variable/env müssen nicht-leere Zeichenketten
+            # sein; concat muss ein nicht-leeres Array sein, dessen Elemente einzeln validiert werden.
             switch ($sourceKey) {
 
                 { $_ -in @('column', 'variable', 'env') } {
@@ -148,6 +156,9 @@ function Resolve-Mapping {
                 }
             }
 
+            # Schritt 5: Modifikatoren übernehmen und validieren — dateFormat per Probe sofort
+            # prüfen (ungültiges Format wirft, bevor eine PDF geschrieben wird), separator als
+            # Zeichenkette, map in eine case-sensitive Kopie (Ordinal) übertragen.
             if ($entry.Contains('dateFormat') -and $entry.Contains('map')) {
                 throw "dateFormat and map cannot be combined in one mapping entry, field: '$field'"
             }

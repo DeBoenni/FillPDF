@@ -166,6 +166,8 @@ if ($env:FILLPDF_ISOLATED -ne '1') {
             }
             else {
 
+                # Objekt-Parameter serialisieren: inline als JSON, bei Überlänge als
+                # Temp-Datei + Umgebungsvariable (dann wird der Parameter nicht gebunden).
                 $forwarded = ConvertTo-JsonArgument -Name $boundParameter.Key -Value $boundParameter.Value
                 if ($null -ne $forwarded.Text) {
 
@@ -223,6 +225,8 @@ try {
 
         $payloadEnvName = 'FILLPDF_JSON_' + $payloadParam.ToUpperInvariant()
         $payloadPath = [Environment]::GetEnvironmentVariable($payloadEnvName)
+        # Nur für nicht gebundene Parameter: gebundene gewinnen, damit eine vererbte
+        # Umgebungsvariable nichts überschreibt.
         if ($payloadPath -and -not $PSBoundParameters.ContainsKey($payloadParam)) {
 
             if (-not (Test-Path -LiteralPath $payloadPath -PathType Leaf)) {
@@ -295,6 +299,8 @@ try {
     # ---------------------------------------------------------------------------------------------------------------- #
     # Datenimport: Pfad (CSV/XLSX nach Endung) | JSON-Zeichenkette | Objekt (Array oder eine Zeile)
 
+    # Schritt 1: Zeichenkette, die ein vorhandener Pfad ist -> Datendatei; das Format
+    # bestimmt die Endung (.csv / .xlsx), der Dateiinhalt wird nicht inspiziert.
     if ($Data -is [string] -and (Test-Path -LiteralPath $Data -PathType Leaf)) {
 
         $dataPath = (Resolve-Path -LiteralPath $Data).Path
@@ -329,8 +335,9 @@ try {
     }
     else {
 
-        # JSON-Zeichenkette oder Objekt: Zeilen normalisieren. Eine Hashtabelle-Zeile wird zu
-        # [pscustomobject] gecastet, damit $Row.PSObject.Properties[...] in ConvertTo-FieldMap greift.
+        # Schritt 2: sonst JSON-Zeichenkette oder Objekt -> Zeilen normalisieren. Ein einzelnes
+        # Objekt bedeutet genau eine Zeile; eine Hashtabelle-Zeile wird zu [pscustomobject]
+        # gecastet, damit $Row.PSObject.Properties[...] in ConvertTo-FieldMap greift.
         $dataInput = Resolve-JsonInput -InputObject $Data -ParameterName 'Data'
         if ($null -eq $dataInput) {
 
@@ -373,6 +380,8 @@ try {
     # ---------------------------------------------------------------------------------------------------------------- #
     # -Variables normalisieren (Pfad | JSON-Zeichenkette | Objekt) zu einer Hashtabelle
 
+    # -Variables normalisieren (Pfad | JSON-Zeichenkette | Objekt) zur Hashtabelle, die die
+    # 'variable'-Quellen im Mapping auflöst.
     $variablesTable = $null
     if ($null -ne $Variables) {
 
@@ -411,6 +420,7 @@ try {
     foreach ($row in $rows) {
 
         $rowIndex++
+        # Pro Zeile: Mapping-Einträge zu Feldwerten auflösen, dann die PDF schreiben.
         $fieldValues = ConvertTo-FieldMap -Row $row -FieldToColumn $fieldToColumn -Variables $variablesTable
         # Name der Output-Datei festlegen
         $outputPath = Join-Path $outputRoot ('{0}_filled_{1}.pdf' -f $templateFileName, $rowIndex)
