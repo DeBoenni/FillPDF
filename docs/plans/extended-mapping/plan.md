@@ -55,18 +55,18 @@ Each mapping value is either a plain string (column shorthand — backward
 compatible with every existing mapping) or an object with **exactly one** source
 key plus optional modifiers:
 
-| Source | Example | Resolves to |
-| --- | --- | --- |
-| `column` | `{ "column": "AusgDatum", "dateFormat": "dd.MM.yyyy" }` | one data-row value |
-| `variable` | `{ "variable": "SchoolName" }` | one per-run value from `-Variables` |
-| `env` | `{ "env": "DISTRICT" }` | one process environment variable |
-| `value` | `{ "value": "Grundschule" }` | one literal from the mapping file |
-| `concat` | `{ "concat": ["Vorname", "Nachname"], "separator": " " }` | joined parts; each element is a string (column shorthand) or an object with one of `column`/`variable`/`env`/`value` |
+| Key | Kind | Example | Meaning |
+| --- | --- | --- | --- |
+| `column` | source | `{ "column": "AusgDatum", "dateFormat": "dd.MM.yyyy" }` | one data-row value |
+| `variable` | source | `{ "variable": "SchoolName" }` | one per-run value from `-Variables` |
+| `env` | source | `{ "env": "DISTRICT" }` | one process environment variable |
+| `value` | source | `{ "value": "Grundschule" }` | one literal from the mapping file |
+| `concat` | source | `{ "concat": ["Vorname", "Nachname"], "separator": " " }` | joined parts; each element is a string (column shorthand) or an object with one of `column`/`variable`/`env`/`value` |
+| `dateFormat` | modifier | `{ "column": "AusgDatum", "dateFormat": "dd.MM.yyyy" }` | invariant-culture format applied to date-typed values only — CSV strings are never reformatted |
+| `map` | modifier | `{ "column": "MarkierungHier", "map": { "ja": "/Yes", "nein": "/Off" } }` | strict, case-sensitive exact-string translation of the resolved value (PDF name notation for `/Btn`, export values for `/Ch`, e.g. `{ "column": "HJ", "map": { "1": "1.", "2": "2." } }`); a resolved value with no `map` key throws. Composite keys via `concat` + `separator`: `{ "concat": ["Kl", "HJ"], "separator": "|", "map": { "7a|1": "1.", "7a|2": "2." } }` |
 
-Modifiers: `dateFormat` (invariant culture, date-typed values only — CSV strings
-are never reformatted) and `map` (strict, case-sensitive exact-string
-translation; a resolved value with no `map` key throws). `dateFormat` + `map` on
-the same entry is rejected at validation time.
+Exactly one source key per entry. `dateFormat` + `map` on the same entry is
+rejected at validation time.
 
 **Per-field pipeline:** resolve each part → `null` becomes `''` → date-typed
 part with `dateFormat` → invariant-culture format → everything else `[string]` →
@@ -85,7 +85,6 @@ Example:
   "Vorname/n Name": { "concat": ["Vorname", "Nachname"], "separator": " " },
   "Datum":          { "column": "AusgDatum", "dateFormat": "dd.MM.yyyy" },
   "Markierfeld 1":  { "column": "MarkierungHier", "map": { "ja": "/Yes", "nein": "/Off" } },
-  "Halbjahr":       { "concat": ["Kl", "HJ"], "separator": "|", "map": { "7a|1": "1.", "7a|2": "2." } },
   "Note Deutsch":   "D"
 }
 ```
@@ -282,6 +281,10 @@ Example:
   - `README.md`: parameter rows for `-Variables`, object forms of
     `-Mapping`/`-Data`; mapping-schema section with the example above; functions
     table rows; error-table rows.
+  - [ ] **German usage documentation (todo):** a German-language section in
+    `README.md` — Benutzungsdokumentation covering the parameters
+    (`-Template`, `-Data`, `-Mapping`, `-Variables`, …), the mapping schema with
+    examples (sources, `dateFormat`, `map`, `concat`), and the error table.
   - `test/test_FillPDF.ps1` (smoke harness): add a run with a JSON-string
     mapping and an extended mapping fixture (new synthetic
     `test/test-mapping/mapping_extended.json` + data) asserting field values
