@@ -49,6 +49,11 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
     in den Feldern, z. B. `11/27/2026 00:00:00` statt `27.11.2026` – Beleg in
     `docs/analyses/ERROR_choice-field-appearance-shift/2026-11-27-choice-field-appearance-shift.md`,
     Abschnitt „Side observations"
+  - Entscheidung (2026-11-28): Lösung über den P0-Eintrag „Komplexeres Mapping
+    supporten" (Option C: pro Feld eigenes Datumsformat im Mapping); eine
+    vollständige Option-A-Implementierung (globales `-DateFormat` an `FillPdf.ps1`
+    und `ConvertTo-FieldMap`) liegt auf dem Branch `feature/date-format-parameter`
+    @ `7665628` — Plan: `docs/plans/date-format-parameter/plan.md`, ADR 0006
 - 🟠 [P1] Übersetze Daten aus Tabellen zu spezifische Werte für Buttons etc.?
   - iText erfordert bei Buttons (Radiobuttons, Checkboxes uvm.) bestimmte Werte
   - soll der Anwender gezwungen sein, in seinen Tabellen genau diese Werte schreiben zu müssen?
