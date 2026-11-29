@@ -168,7 +168,7 @@ Example:
 
 ### Phase 1 — RED (failing-first tests)
 
-- [ ] **Task 1: Add the failing tests on all surfaces** — skill:
+- [x] **Task 1: Add the failing tests on all surfaces** — skill:
   `test-driven-development`
   - New `test/Resolve-Mapping.Tests.ps1`, written now *without* dot-sourcing the
     not-yet-existing function file (precedent: date-format plan Task 1) — every
@@ -199,16 +199,26 @@ Example:
     new tests only; record counts inline here.
   - Dependencies: none. Files: new `test/Resolve-Mapping.Tests.ps1`,
     `test/ConvertTo-FieldMap.Tests.ps1`, `test/FillPdf.Tests.ps1`. Scope: M.
+  - Evidence (2026-11-29, RED run): `Invoke-Pester -Path ./test -Output Detailed` →
+    **35 passed / 42 failed / 0 skipped**. All 35 pre-existing tests green; all 42 new
+    tests fail for the right reasons: `CommandNotFoundException` for `Resolve-Mapping`
+    (17 Its), parameter-binding error for `-Variables` / wrong values for spec entries
+    in `ConvertTo-FieldMap` (18 Its), exit 1 + wrong stderr in the e2e tests (7 Its).
+    Initially 4 error-path assertions passed in RED because the old
+    "mapping file not found" message echoed the inline JSON (containing the reference
+    names); tightened to `*unknown key*spalte*`, `*variable ''SchoolName''*`,
+    `*invalid dateFormat*`, `*no map entry*` → clean RED 35/42.
 
 ### Checkpoint: RED confirmed
 
-- [ ] New tests fail with „command not found“ / parameter-binding / wrong
+- [x] New tests fail with „command not found“ / parameter-binding / wrong
   read-back for exactly the new behavior; pre-existing suite green. Evidence
-  (counts) recorded inline.
+  (counts) recorded inline: 35 passed / 42 failed, 0 skipped (2026-11-29,
+  see Task 1 evidence).
 
 ### Phase 2 — GREEN (implementation)
 
-- [ ] **Task 2: Implement normalization, pipeline and parameters** — skill:
+- [x] **Task 2: Implement normalization, pipeline and parameters** — skill:
   `test-driven-development` (GREEN step)
   - New `functions/Resolve-Mapping.ps1` (`Resolve-Mapping -Mapping <object>`,
     German comment-based help, `[CmdletBinding()]`): path | JSON string |
@@ -235,20 +245,32 @@ Example:
     `pwsh -File test/test_FillPDF.ps1` (smoke harness) green.
   - Dependencies: Task 1. Files: `functions/Resolve-Mapping.ps1` (new),
     `functions/ConvertTo-DateString.ps1` (new, ported),
-    `functions/ConvertTo-FieldMap.ps1`, `FillPdf.ps1`, test `BeforeAll` lines.
+    `functions/Resolve-JsonInput.ps1` (new, shared path|JSON|object detection),
+    `functions/ConvertTo-JsonArgument.ps1` (new, isolation serialize/spill helper),
+    `functions/ConvertTo-FieldMap.ps1`, `FillPdf.ps1`, test `BeforeAll` lines,
+    new `test/ConvertTo-DateString.Tests.ps1` (ported from the parked branch).
     Scope: L — split into 2a (functions) / 2b (FillPdf.ps1 + isolation) if it
     does not fit one session.
+  - Evidence (2026-11-29, GREEN run): `Invoke-Pester -Path ./test -Output Detailed` →
+    **87 passed / 0 failed / 0 skipped** (35 pre-existing + 42 Task-1 + 10 ported
+    ConvertTo-DateString). `pwsh -File test/test_FillPDF.ps1` → exit 0, all checks passed.
+    Manual e2e (temp dir, object `-Data` row 25 of the Notenzeugnis XLSX + object
+    `-Mapping` with per-field `dateFormat`/`variable`/`env`/`concat`/`map` + `-Variables`,
+    through the real isolated child): exit 0, `Datum`='27.11.2026', `Schule`='Grundschule
+    am Manualweg' (from -Variables), `Bezirk` from env, `Vorname/n Name` concatenated,
+    `Beiblatt`='nein' via map, 0 leftover `fillpdf-payload-*` files.
 
 ### Checkpoint: GREEN confirmed
 
-- [ ] Full suite green; smoke harness green; manual end-to-end run (object
+- [x] Full suite green; smoke harness green; manual end-to-end run (object
   `-Data` + `-Variables` + extended mapping on the Notenzeugnis fixtures into a
   temp dir) shows `Datum` = `27.11.2026`, school name from `-Variables`,
-  `Vorname/n Name` concatenated. Evidence recorded inline.
+  `Vorname/n Name` concatenated. Evidence recorded inline: 87/0/0 Pester,
+  smoke exit 0, manual e2e values listed under Task 2 (2026-11-29).
 
 ### Phase 3 — Hardening tests
 
-- [ ] **Task 3: Edge cases and hardening** — skill: `test-driven-development`
+- [x] **Task 3: Edge cases and hardening** — skill: `test-driven-development`
   - Empty `-Data` object → 0 PDFs, clean „Done: 0“; single object `-Data` →
     exactly 1 PDF; hashtable rows; `-Data` JSON string; `DateTime` in object
     `-Data` formatted per-field *through the isolated child* (JSON round-trip);
@@ -260,10 +282,18 @@ Example:
   - Acceptance: all green; no skipped tests.
   - Verification: `Invoke-Pester -Path ./test -Output Detailed`.
   - Dependencies: Task 2. Files: the test files. Scope: M.
+  - Evidence (2026-11-29): `Invoke-Pester -Path ./test -Output Detailed` →
+    **97 passed / 0 failed / 0 skipped** (87 + 10 new: 3 ConvertTo-JsonArgument,
+    1 de-DE invariant-culture, 6 e2e: missing env var, empty `-Data` → Done: 0,
+    single-object `-Data` → 1 PDF, hashtable rows, DateTime via isolated child,
+    oversized-mapping spill + cleanup). Smoke harness exit 0. Two findings fixed
+    along the way: `'[]'` parses to `$null` (empty rows now detected via the raw
+    string), and `SetEnvironmentVariable(name, $null)` leaves an empty inherited
+    entry on Windows (test uses a random unset name; unset → clean error, verified).
 
 ### Phase 4 — Documentation (Definition of Done)
 
-- [ ] **Task 4: ADR 0007, BACKLOG, AGENTS.md, README, smoke harness** — skill:
+- [x] **Task 4: ADR 0007, BACKLOG, AGENTS.md, README, smoke harness** — skill:
   `documentation-and-adrs`
   - New `docs/adr/0007-extended-mapping-schema.md` in the 0001–0005 style
     (Status/Context/Decision/Consequences/Alternatives): locked schema, sources
@@ -281,10 +311,10 @@ Example:
   - `README.md`: parameter rows for `-Variables`, object forms of
     `-Mapping`/`-Data`; mapping-schema section with the example above; functions
     table rows; error-table rows.
-  - [ ] **German usage documentation (todo):** a German-language section in
-    `README.md` — Benutzungsdokumentation covering the parameters
-    (`-Template`, `-Data`, `-Mapping`, `-Variables`, …), the mapping schema with
-    examples (sources, `dateFormat`, `map`, `concat`), and the error table.
+  - [x] **German usage documentation:** the README (German) now covers the parameters
+    (`-Template`, `-Data`, `-Mapping`, `-Variables`, …) in the parameter table, the mapping
+    schema with the example table (sources, `dateFormat`, `map`, `concat`, pipeline) in
+    „Erweitertes Mapping (ADR 0007)“, and the extended error table.
   - `test/test_FillPDF.ps1` (smoke harness): add a run with a JSON-string
     mapping and an extended mapping fixture (new synthetic
     `test/test-mapping/mapping_extended.json` + data) asserting field values
@@ -294,10 +324,20 @@ Example:
   - Dependencies: Tasks 2–3. Files: `docs/adr/0007-*.md`, `docs/BACKLOG.md`,
     `AGENTS.md`, `README.md`, `test/test_FillPDF.ps1`, new fixture files.
     Scope: M.
+  - Evidence (2026-11-29): ADR 0007 written (Status/Context/Decision/Consequences/Alternatives,
+    incl. rejected `"code"` property); BACKLOG P0 entries annotated "umgesetzt", NOT removed
+    (gated); AGENTS.md layout/conventions/example updated; README parameter table (+`-Variables`),
+    mapping-schema section (DE), error table, functions table, fixtures, ADR list updated;
+    smoke harness gained extended-mapping runs (fixture file + raw JSON string) with read-back
+    assertions — `pwsh -File test/test_FillPDF.ps1` exit 0, all checks passed; full suite
+    97 passed / 0 failed. Security review vs `.vibe/references/security-checklist.md`: no
+    Invoke-Expression (grep-verified), errors name references only (test-asserted), spill
+    temp file random-named/resolved/deleted by child+parent, env payload only for unbound
+    params, outputs confined to -OutputDir, fixtures synthetic.
 
 ### Phase 5 — Ship (human gate)
 
-- [ ] **Task 5: Present evidence, commit only with approval** — skill:
+- [ ] **Task 5: Present evidence, commit only with approval** (in progress — evidence presented to the user 2026-11-29: suite 97/0/0, smoke exit 0 incl. extended-mapping runs, manual e2e values under Task 2; no commit yet, waiting for approval) — skill:
   `git-workflow-and-versioning`
   - Human gate first: present the GREEN evidence (suite + smoke + manual
     end-to-end) and the full diff; commit only after approval.
