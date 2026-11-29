@@ -35,6 +35,15 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 ## Daten & Eingabe
 
+- 🔴 [P0] Mapping Parameter sollte entweder einen Pfad zu einer JSON-Datei, oder eine  Variable mit JSON Inhalten akzeptieren
+- 🔴 [P0] Komplexeres Mapping supporten:
+  - im Prinzip soll mapping.json vorgeben, wie PDF Felder aussehen sollen
+    - mit welchen Werten aus der Tabelle es gefüllt werden soll
+    - Datumsformat des Inhaltes des Feldes soll vorgegeben werden können
+    - eröffnet die Möglichkeit in Zukunft, weitere Eigenschaften fürs PDF-Feld festzulegen
+    - es soll die Möglichkeit geben ein PDF-Feld auch mit Werten zu füllen, die nicht aus einer Tabelle kommen, sondern
+    aus Werten die aus der Laufzeitumgebung entstehen und dann als Variablen
+      - wie das genau unterstützt werden soll, muss noch disktiert werden
 - 🔴 [P0|M] gelesene Datumswerte aus Excel-Tabellen müssen in folgendem Format in ein PDF-Feld geschrieben werden: dd.MM.yyyy
   - bestätigt (2026-11-27): Datumswerte landen derzeit als kulturspezifische .NET-DateTime-Strings
     in den Feldern, z. B. `11/27/2026 00:00:00` statt `27.11.2026` – Beleg in
