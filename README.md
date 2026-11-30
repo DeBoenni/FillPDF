@@ -169,6 +169,25 @@ Regeln:
 - Checkbox- und Radiofelder erwarten PDF-Namensnotation (`/Yes`, `/Off`). Bei `/Btn`-Feldern
   entfernt das Skript den führenden Schrägstrich, damit der Wert zum Appearance-State passt.
 
+#### Feldtypen und erwartete Werte
+
+Welche Werte iText (`SetValue`) pro Feldtyp erwartet — die Basis zum Schreiben von
+Mapping-Dateien:
+
+| PDF-Feld | erwarteter Wert | Feldtyp |
+|---|---|---|
+| Textfeld | beliebiger String (`""` leert das Feld) | `/Tx` |
+| Checkbox | On-State-Name ohne Schrägstrich (meist `Yes`), aus = `Off` — in Daten/Mapping: `/Yes`, `/Off` | `/Btn` |
+| Radiogruppe | Exportwert des gewünschten Elements, z. B. `Option1`; `Off` löscht die Gruppe | `/Btn` + `/Ff` Bit 16 |
+| Pushbutton | nicht über `SetValue` befüllbar | `/Btn` + `/Ff` Bit 17 |
+| Combobox | String; ohne Edit-Flag einer der `/Opt`-Werte (Exportwert) | `/Ch` + `/Ff` Bit 18 |
+| Listenfeld | wie Combobox; Mehrfachauswahl über `/V` + `/I` | `/Ch` |
+| Signaturfeld | nicht über `SetValue` setzbar (nur `PdfSigner`) | `/Sig` |
+
+Gültige Werte pro Feld lassen sich aus der Vorlage auslesen (`GetAppearanceStates()` bei
+`/Btn`, `GetOptions()` bei `/Ch`). Details und iText-Hintergründe:
+[PDF-Feldtypen und erwartete Werte](docs/pdf-field-types.md).
+
 #### Erweitertes Mapping (ADR 0007)
 
 Jeder Mapping-Wert ist entweder eine Zeichenkette (Spaltenname — Kurzform, wie oben) oder
@@ -193,6 +212,7 @@ ein Objekt mit **genau einem** Quellschlüssel und optionalen Modifikatoren:
   "Vorname/n Name": { "concat": ["Vorname", "Nachname"], "separator": " " },
   "Datum":          { "column": "AusgDatum", "dateFormat": "dd.MM.yyyy" },
   "Markierfeld 1":  { "column": "MarkierungHier", "map": { "ja": "/Yes", "nein": "/Off" } },
+  "Kombinationsfeld 1": { "column": "Auswahl", "map": { "1": "Eintrag1", "2": "Eintrag2", "3": "Eintrag3" } },
   "Note Deutsch":   "D"
 }
 ```

@@ -53,20 +53,20 @@ function Resolve-Mapping {
 
     # Schritt 1: Eingabe erkennen und parsen (Pfad | JSON-Zeichenkette | Objekt) — die
     # Erkennung selbst macht Resolve-JsonInput.
-    $input = Resolve-JsonInput -InputObject $Mapping -ParameterName 'Mapping'
-    if ($null -eq $input) {
+    $jsonInput = Resolve-JsonInput -InputObject $Mapping -ParameterName 'Mapping'
+    if ($null -eq $jsonInput) {
         throw 'mapping has no entries'
     }
 
-    if ($input -is [System.Collections.IDictionary]) {
-        $entries = $input
+    if ($jsonInput -is [System.Collections.IDictionary]) {
+        $entries = $jsonInput
     }
-    elseif ($input -is [pscustomobject]) {
+    elseif ($jsonInput -is [pscustomobject]) {
         $entries = [ordered]@{}
-        foreach ($property in $input.PSObject.Properties) { $entries[$property.Name] = $property.Value }
+        foreach ($property in $jsonInput.PSObject.Properties) { $entries[$property.Name] = $property.Value }
     }
     else {
-        throw "mapping must be an object (PDF field name -> entry), got $($input.GetType().Name)"
+        throw "mapping must be an object (PDF field name -> entry), got $($jsonInput.GetType().Name)"
     }
 
     # Schritt 2: Die Eingabe muss eine Feld -> Eintrag-Tabelle sein; ein leeres Mapping ist ein Fehler.
@@ -134,7 +134,9 @@ function Resolve-Mapping {
                         elseif ($element -is [System.Collections.IDictionary] -or $element -is [pscustomobject]) {
                             if ($element -is [pscustomobject]) {
                                 $elementTable = @{}
-                                foreach ($property in $element.PSObject.Properties) { $elementTable[$property.Name] = $property.Value }
+                                foreach ($property in $element.PSObject.Properties) { 
+                                    $elementTable[$property.Name] = $property.Value
+                                }
                                 $element = $elementTable
                             }
                             $elementKeys = @($element.Keys)

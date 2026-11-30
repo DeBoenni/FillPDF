@@ -24,7 +24,9 @@ function Get-PdfFieldNames {
     $pdfDocument = [iText.Kernel.Pdf.PdfDocument]::new([iText.Kernel.Pdf.PdfReader]::new($Path))
     try {
         $acroForm = [iText.Forms.PdfAcroForm]::GetAcroForm($pdfDocument, $false)
-        if ($null -eq $acroForm) { return @() }
+        if ($null -eq $acroForm) { 
+            return @() 
+        }
         return @($acroForm.GetAllFormFields().Keys | Sort-Object)
     }
     finally {

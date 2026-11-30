@@ -37,7 +37,7 @@ Accepted — 2026-11-29 (schema locked with the user; plan: `docs/plans/extended
   | `concat` | source | `{ "concat": ["Vorname", "Nachname"], "separator": " " }` | joined parts; each element is a string (column shorthand) or an object with one of `column`/`variable`/`env`/`value` |
   | `dateFormat` | modifier | `{ "column": "AusgDatum", "dateFormat": "dd.MM.yyyy" }` | invariant-culture format applied to date-typed values only — CSV strings are never reformatted |
   | `separator` | modifier | `{ "concat": […], "separator": "|" }` | join separator, default one space (may be `""`) |
-  | `map` | modifier | `{ "column": "MarkierungHier", "map": { "ja": "/Yes", "nein": "/Off" } }` | strict, case-sensitive exact-string translation of the resolved value (PDF name notation for `/Btn`, export values for `/Ch`); composite keys via `concat` + `separator` (e.g. `"7a|2"`) |
+  | `map` | modifier | `{ "column": "MarkierungHier", "map": { "ja": "/Yes", "nein": "/Off" } }` | strict, case-sensitive exact-string translation of the resolved value (PDF name notation for `/Btn`, export values for `/Ch` — valid values per field type: [pdf-field-types.md](../pdf-field-types.md)); composite keys via `concat` + `separator` (e.g. `"7a|2"`) |
 
   `dateFormat` + `map` on the same entry is rejected at validation time. Unknown keys,
   zero/multiple source keys and empty `concat` throw. Each `dateFormat` is
