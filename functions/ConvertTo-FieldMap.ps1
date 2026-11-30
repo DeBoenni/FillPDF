@@ -129,7 +129,9 @@ function ConvertTo-FieldMap {
                 else {
                     if ($element -is [pscustomobject]) {
                         $elementTable = @{}
-                        foreach ($property in $element.PSObject.Properties) { $elementTable[$property.Name] = $property.Value }
+                        foreach ($property in $element.PSObject.Properties) { 
+                            $elementTable[$property.Name] = $property.Value 
+                        }
                         $element = $elementTable
                     }
                     $elementSources = @(@($element.Keys) | Where-Object { $sourceKeys -contains $_ })
@@ -147,12 +149,18 @@ function ConvertTo-FieldMap {
         # Schritt 4: Teile in Zeichenketten umwandeln — null wird zu '', datumstypisierte Teile
         # mit dateFormat (invariante Kultur), alles andere mit [string] (CSV-Zeichenketten bleiben unverändert).
         $dateFormat = ''
-        if ($entry.Contains('dateFormat')) { $dateFormat = [string]$entry['dateFormat'] }
-        $stringParts = foreach ($part in $rawParts) { ConvertTo-DateString -Value $part -Format $dateFormat }
+        if ($entry.Contains('dateFormat')) { 
+            $dateFormat = [string]$entry['dateFormat'] 
+        }
+        $stringParts = foreach ($part in $rawParts) { 
+            ConvertTo-DateString -Value $part -Format $dateFormat 
+        }
 
         # Schritt 5: Teile mit separator verbinden (Standard: ein Leerzeichen).
         $separator = ' '
-        if ($entry.Contains('separator')) { $separator = [string]$entry['separator'] }
+        if ($entry.Contains('separator')) { 
+            $separator = [string]$entry['separator'] 
+        }
         $joined = [string]::Join($separator, @($stringParts))
 
         # Schritt 6: bei map strikte, case-sensitiv exakte Übersetzung des verbundenen Werts;

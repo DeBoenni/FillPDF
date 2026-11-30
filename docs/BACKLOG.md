@@ -137,4 +137,4 @@ Noch keine Ideen.
 
 ## Technisches
 
-Noch keine Ideen.
+- 🟣 [P3] ImportExcel Modul zu lib hinzufügen?

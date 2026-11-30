@@ -1,4 +1,3 @@
-#!/usr/bin/env pwsh
 #Requires -Version 7.0
 
 <#
@@ -219,13 +218,13 @@ try {
     # ---------------------------------------------------------------------------------------------------------------- #
     # Objekt-Parameter, die der Aufrufer wegen der Kommandozeilen-Länge als Temp-Datei übergeben
     # hat (Umgebungsvariable FILLPDF_JSON_<PARAMETER>), jetzt einlesen und aufräumen. Gilt nur
-    # für nicht gebundene Parameter — gebundene gewinnen.
+    # für nicht gebundene Parameter — gebundene Parameter "gewinnen".
 
     foreach ($payloadParam in @('Data', 'Mapping', 'Variables')) {
 
         $payloadEnvName = 'FILLPDF_JSON_' + $payloadParam.ToUpperInvariant()
         $payloadPath = [Environment]::GetEnvironmentVariable($payloadEnvName)
-        # Nur für nicht gebundene Parameter: gebundene gewinnen, damit eine vererbte
+        # Nur für nicht gebundene Parameter: gebundene Parameter "gewinnen", damit eine vererbte
         # Umgebungsvariable nichts überschreibt.
         if ($payloadPath -and -not $PSBoundParameters.ContainsKey($payloadParam)) {
 
@@ -284,16 +283,20 @@ try {
 
     }
 
-    if (-not $OutputDir) { $OutputDir = Join-Path $PSScriptRoot 'out' }
-    if (Test-Path -LiteralPath $OutputDir -PathType Leaf) {
-
-        throw "output directory path is a file: '$OutputDir'"
-
+    # Output-Pfad prüfen
+    # wenn keiner gegeben wird, wird ein Ordner "out" im selben Verzeichnis wie das auszuführende Skript erstellt
+    if (-not $OutputDir) {
+        $OutputDir = Join-Path $PSScriptRoot 'out' 
     }
+    # wenn es eine Datei ist
+    if (Test-Path -LiteralPath $OutputDir -PathType Leaf) {
+        throw "output directory path is a file: '$OutputDir'"
+    }
+    # wenn es dieses Verzeichnis noch nicht gibt
     if (-not (Test-Path -LiteralPath $OutputDir)) {
-
         New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
     }
+    # vollständiger Pfad
     $outputRoot = (Resolve-Path -LiteralPath $OutputDir).Path
 
     # ---------------------------------------------------------------------------------------------------------------- #

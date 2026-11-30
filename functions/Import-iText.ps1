@@ -44,8 +44,12 @@ function Import-iText {
             if ($v -le $runtime) { return 10000 + $v.Major * 100 + $v.Minor }
             return -1
         }
-        if ($name -match '^netstandard(\d+)\.(\d+)$') { return 5000 + [int]$Matches[1] * 100 + [int]$Matches[2] }
-        if ($name -match '^net(\d{2,3})$') { return 100 + [int]$Matches[1] }
+        if ($name -match '^netstandard(\d+)\.(\d+)$') { 
+            return 5000 + [int]$Matches[1] * 100 + [int]$Matches[2] 
+        }
+        if ($name -match '^net(\d{2,3})$') { 
+            return 100 + [int]$Matches[1] 
+        }
         return -1
     }
 

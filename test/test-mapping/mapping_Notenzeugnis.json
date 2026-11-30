@@ -1,6 +1,9 @@
 ﻿{
-    "Datum": "AusgDatum",
-    "Bemerkungen": "Bemerkugnen",
+    "Datum": {
+        "column": "AusgDatum",
+        "dateFormat": "dd.MM.yyyy"
+    },
+    "Bemerkungen": "Bemerkungen",
     "Einzelstunden unentschuldigt": "ue",
     "geboren am": "GebDatum",
     "Halbjahr": "HJ",
@@ -22,5 +25,22 @@
     "versäumte Einzelstunden": "ve",
     "versäumte Tage": "vt",
     "Verspätungen": "v",
-    "Vorname/n Name": "Vorname"
+    "Vorname/n Name": {
+        "concat": ["Vorname", "Name"],
+        "separator": " "
+    },
+    "Arbeits- und Sozialverhalten": {
+        "column": "AuSAnl",
+        "map": {
+            "ja": "ja",
+            "nein": "nein"
+        }
+    },
+    "Beiblatt": {
+        "column": "Beibl620",
+        "map": {
+            "ja": "ja",
+            "nein": "nein"
+        }
+    }
 }
