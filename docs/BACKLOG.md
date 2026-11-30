@@ -27,7 +27,7 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 | ----- | --------------: |
 | P0 | 1 |
 | P1 | 1 |
-| P2 | 4 |
+| P2 | 5 |
 | P3 | 1 |
 | P4 | 0 |
 
@@ -117,6 +117,12 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 ## CLI & Bedienbarkeit
 
+- 🟢 [P2|S] GUI für FillPDF als Design + Proof of Concept
+  - Anforderung: Drag & Drop / Dateidialog für Vorlage, Datendatei (CSV/XLSX) und Mapping; optionaler Tabellen-Editor für manuelle Daten bzw. Einfügen aus anderen Quellen; wählbares Ausgabeverzeichnis; Vorschau der erzeugten PDFs
+  - **Design + PoC (2026-11-30)** auf `vibe/gui-poc-1e271f`: ADR 0008 (PowerShell 7 + WPF/XAML; die GUI lädt iText nie im eigenen Prozess, alle PDF-Arbeit läuft in pwsh-Kindprozessen — ADR 0004), Plan `docs/plans/gui-poc/plan.md`, PoC `gui/FillPdfGui.ps1` + `gui/FillPdfGui.xaml`
+  - Entscheidung Tabellen-Editor: ja — DataGrid mit TSV-Einfügen aus der Zwischenablage; unbearbeitete Datendatei wird 1:1 als `-Data` durchgereicht, bearbeitete Tabelle als temporäre Semikolon-CSV
+  - Vorschau im PoC: Ergebnisliste + Öffnen im System-Viewer; eingebetteter eigener PDF-Viewer (WebView2 oder vendorte Render-Engine à la ADR 0001) bleibt offen
+  - Offen: manuelle Verifikation des PoC auf Windows (siehe Plan), danach ADR 0008 auf Accepted heben
 - 🟢 [P2|S] Fehlermeldung für fehlendes `-Data` formatneutral formulieren
   - `FillPdf.ps1` nennt bei fehlendem `-Data` weiterhin die semikolongetrennte CSV-Datei, obwohl auch XLSX unterstützt wird.
   - Meldung an beide Formate anpassen und im Smoke-Test (`test/test_FillPDF.ps1`) mitprüfen.
