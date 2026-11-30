@@ -245,7 +245,7 @@ Describe 'FillPdf.ps1 extended inputs (end-to-end)' {
         }
 
         $result.ExitCode | Should -Be 0
-        $pdf = Join-Path $script:outDir 'test_Notenzeugnis_filled_25.pdf'
+        $pdf = Join-Path $script:outDir 'test_Notenzeugnis_filled_1.pdf'
         $pdf | Should -Exist
         Get-PdfFieldValue -Path $pdf -Field 'Datum' | Should -Be '27.11.2026'
         Get-PdfFieldValue -Path $pdf -Field 'Klasse' | Should -Be '3a'
