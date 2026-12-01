@@ -27,7 +27,7 @@ Apply this to every change before declaring it done.
 - [ ] New behavior is covered by tests that fail without the change and pass with it
       (`*.Tests.ps1` in `test/`; the entry point end-to-end via the `test/test_FillPDF.ps1`
       smoke harness — see `.vibe/references/testing-patterns.md`)
-- [ ] Existing tests still pass; no regressions (`Invoke-Pester -Path ./test`)
+- [ ] Existing tests still pass; no regressions (`Invoke-Pester -Path ./test` using the project's supported Pester 5.x version; see .vibe/references/testing-patterns.md)
 - [ ] Edge cases and error paths are handled: missing files, PDF without AcroForm, unknown
       field names, malformed CSV, empty data rows, unsupported data file extensions, missing
       `ImportExcel` module — clean stderr message + exit 1

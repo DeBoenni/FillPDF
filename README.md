@@ -363,42 +363,18 @@ ist.
 
 ## Tests
 
-Smoke-Test des Einstiegspunkts — startet `FillPdf.ps1` als Kindprozess, prüft Exitcodes,
-geschriebene Dateien, beide Ausgabemodi, zwei Fehlerpfade, liest die Feldwerte zurück und
-vergleicht die Prüfsumme der Vorlage:
+Änderungen an FillPDF werden auf zwei Ebenen geprüft:
 
-```powershell
+Pester-Tests unter test/*.Tests.ps1 für Funktionen, Integrationspunkte und Regressionen
+Smoke-Test über test/test_FillPDF.ps1 für den vollständigen CLI-Ablauf von FillPdf.ps1 【1-55ec73】
+Vollständige Prüfung:
+
+Invoke-Pester -Path ./test -Output Detailed
 pwsh -File test/test_FillPDF.ps1
-```
 
-Unit-Tests (Pester 5 oder neuer, geprüft mit 6.2):
+Beide Testläufe müssen vor dem Abschluss einer Verhaltensänderung erfolgreich sein.
 
-```powershell
-Invoke-Pester -Path ./test
-```
-
-Beide Läufe kommen ohne Netzwerk aus: sie verwenden die Assemblies aus `lib/` und schreiben in
-temporäre Verzeichnisse, nie nach `out/`. Fehlt Pester, lässt es sich mit
-`Install-Module Pester -Scope CurrentUser` nachinstallieren. `Read-ExcelData.Tests.ps1` setzt
-zusätzlich das Modul `ImportExcel` voraus, weil es seine Testarbeitsmappen damit schreibt und
-liest; ohne dieses Modul scheitern die vier XLSX-Tests, der übrige Lauf bleibt davon unberührt.
-
-Fixtures:
-
-- `test/pdf-templates/test.pdf` mit `test/test-data/data.csv` und `test/test-mapping/mapping.json`
-  — Felder `Textfeld 1`/`2`, `Markierfeld 1`/`2`, `Kombinationsfeld 1`; Grundlage des
-  Smoke-Tests.
-- `test/pdf-templates/test1.pdf` mit `test/test-data/data1.csv` und
-  `test/test-mapping/mapping1.json` — zweite Vorlage mit Comic-Sans- und Langtextfeldern für
-  manuelle Läufe; nicht Teil des automatisierten Harness.
-- `test/pdf-templates/test_Notenzeugnis.pdf` mit `test/test-data/test_Notenzeugnis.xlsx` und
-  `test/test-mapping/mapping_Notenzeugnis.json` — größere Vorlage als Beispiel für den
-  XLSX-Import; nicht Teil des automatisierten Harness.
-- `test/test-mapping/template_mapping_extended.json` — erweitertes Mapping (Objekt-Einträge mit
-  `concat`, `value` und `map`) für `test.pdf` + `test/test-data/data.csv`; Teil des
-  Smoke-Harness (als Datei und als JSON-Zeichenkette).
-
-Alle Fixtures sind synthetisch und enthalten keine echten Personendaten.
+**Die vollständige Anleitung zum Schreiben und Ausführen von Tests befindet sich unter docs/testing.md.**
 
 ## Dokumentation
 

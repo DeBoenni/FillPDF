@@ -1,19 +1,20 @@
 ﻿#Requires -Version 7.0
 
-BeforeAll {
-    . (Join-Path $PSScriptRoot '..' 'functions' 'Read-ExcelData.ps1')
-
-    $script:TempDir = Join-Path ([System.IO.Path]::GetTempPath()) `
-    ("Read-ExcelData.Tests_" + [System.IO.Path]::GetRandomFileName())
-
-    New-Item -ItemType Directory -Path $script:TempDir -Force | Out-Null
-}
-
-AfterAll {
-    Remove-Item -LiteralPath $script:TempDir -Recurse -Force -ErrorAction SilentlyContinue
-}
-
 Describe 'Read-ExcelData' {
+
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Read-ExcelData.ps1')
+
+        $script:TempDir = Join-Path ([System.IO.Path]::GetTempPath()) `
+        ("Read-ExcelData.Tests_" + [System.IO.Path]::GetRandomFileName())
+
+        New-Item -ItemType Directory -Path $script:TempDir -Force | Out-Null
+    }
+
+    AfterAll {
+        Remove-Item -LiteralPath $script:TempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
     It 'returns one object per data row from an Excel workbook' {
         $excel = Join-Path $script:TempDir 'daten.xlsx'
 

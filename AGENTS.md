@@ -179,9 +179,9 @@ error messages without stack traces or row data; inputs are not size-capped — 
 
 - Smoke harness: `pwsh -File test/test_FillPDF.ps1` (runs the entry point in a temp dir;
   asserts exit codes, written PDFs and the field values read back).
-- Unit tests: Pester 5 or newer, files `test/*.Tests.ps1`, run with `Invoke-Pester -Path ./test`.
-  Patterns and examples: `.vibe/references/testing-patterns.md`. Tests use the real iText
-  from `lib/` and temp output dirs — never mock iText, never write into `out/`.
+- Unit tests: Pester 5.x is required; Pester 6 is not supported. The test suite uses Pester 5 assertion
+  syntax (Should -Be, Should -Throw, etc.). Run with Invoke-Pester -Path ./test. See .vibe/references/testing-patterns.md.
+  Tests use the real iText from `lib/` and temp output dirs — never mock iText, never write into `out/`.
 - Fixtures live in `test/pdf-templates/`, `test/test-data/` and `test/test-mapping/`; tests
   reference them relative to `$PSScriptRoot`. Never add real PII — fixtures stay synthetic.
 - XLSX coverage needs the `ImportExcel` module (both to write and to read the temporary

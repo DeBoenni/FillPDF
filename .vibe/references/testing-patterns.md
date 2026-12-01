@@ -26,13 +26,16 @@ transfer to any ecosystem.
   `test_Notenzeugnis.pdf` with `test_Notenzeugnis.xlsx` and `mapping_Notenzeugnis.json` is the
   XLSX example; `test1.pdf` with `data1.csv` and `mapping1.json` is for manual runs.
 
-- **Unit tests (Pester 5 or newer):** add `*.Tests.ps1` files under `test/` and run:
+- **Unit tests (Pester 5.x only):** add `*.Tests.ps1` files under `test/` and run:
+
+  This repository currently targets Pester 5. Pester 6 is not supported because the test suite uses the Pester 5 assertion syntax (Should -Be, Should -Throw, etc.).
+  The verified/recommended version is Pester 5.7.1.
 
   ```powershell
-  Install-Module Pester -Scope CurrentUser -Force       # once, requires pwsh 7
-  Invoke-Pester -Path ./test -Output Detailed           # full suite
-  Invoke-Pester -Path ./test/Set-PdfFormFields.Tests.ps1 # single file
-  Invoke-Pester -Path ./test -TestName 'loads assemblies' # single It block
+  Install-Module Pester -Scope CurrentUser -Force -RequiredVersion 5.7.1    # once, requires pwsh 7
+  Invoke-Pester -Path ./test -Output Detailed                               # full suite
+  Invoke-Pester -Path ./test/Set-PdfFormFields.Tests.ps1                    # single file
+  Invoke-Pester -Path ./test -TestName 'loads assemblies'                   # single It block
   ```
 
   Every test file starts with `#Requires -Version 7.0`.
@@ -45,14 +48,17 @@ transfer to any ecosystem.
 
 ```powershell
 #Requires -Version 7.0
-BeforeAll {
-    # Arrange once per file: load the code under test, iText and the fixture path
-    . (Join-Path $PSScriptRoot '..' 'functions' 'Import-iText.ps1')
-    Import-iText | Out-Null
-    $script:template = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
-}
 
 Describe 'Set-PdfFormFields' {
+
+    BeforeAll {
+        # Arrange once per file: load the code under test, iText and the fixture path
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Import-iText.ps1')
+        Import-iText | Out-Null
+        $script:template = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
+    }
+
+
     BeforeEach {
         # Arrange per test: fresh temp output dir
         $script:outDir = Join-Path ([System.IO.Path]::GetTempPath()) "fillpdf-test-$([guid]::NewGuid())"
@@ -153,3 +159,29 @@ system (temp output dirs) so tests are repeatable and never touch `out/`.
 | Overly broad assertions (`Should -Not -BeNullOrEmpty` on everything) | Doesn't catch regressions | Assert the specific expected value |
 | No error-path tests | Swallowed errors, false confidence | Every `throw` in the code has a `Should -Throw` test |
 | Manual-only verification | Doesn't persist | Anything verified by hand once goes into a Pester test |
+
+
+## Test Evidence
+
+Never claim that tests pass unless the command was actually executed.
+
+For every recorded Pester verification, capture at least:
+
+- PowerShell version
+- loaded Pester version
+- exact command executed
+- Passed / Failed / Skipped counts
+- whether the command completed successfully
+
+Example:
+
+Verification (2026-12-01):
+- PowerShell: 7.x.x
+- Pester: 5.x.x
+- Command: `Invoke-Pester -Path ./test -Output Detailed`
+- Result: 52 passed / 0 failed / 0 skipped
+
+Do not infer test results from code inspection or from previous runs.
+Do not copy test counts from an earlier implementation plan.
+If the test suite cannot be executed, record that explicitly instead of
+reporting it as green.
