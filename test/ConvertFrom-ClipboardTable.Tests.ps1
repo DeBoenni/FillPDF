@@ -1,11 +1,11 @@
 #Requires -Version 7.0
 
-BeforeAll {
-    # GUI-Helfer (PoC, ADR 0008): TSV-Zwischenablage -> Spalten + Zeilen. Läuft ohne WPF.
-    . (Join-Path $PSScriptRoot '..' 'gui' 'functions' 'ConvertFrom-ClipboardTable.ps1')
-}
-
 Describe 'ConvertFrom-ClipboardTable' {
+
+    BeforeAll {
+        # GUI-Helfer (PoC, ADR 0008): TSV-Zwischenablage -> Spalten + Zeilen. Läuft ohne WPF.
+        . (Join-Path $PSScriptRoot '..' 'gui' 'functions' 'ConvertFrom-ClipboardTable.ps1')
+    }
 
     It 'parst Kopfzeile und Datenzeilen aus TSV (LF)' {
         $table = ConvertFrom-ClipboardTable -Text "Name`tAlter`nAnna`t30`nBen`t25"

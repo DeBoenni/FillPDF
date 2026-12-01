@@ -1,18 +1,19 @@
 #Requires -Version 7.0
 
-BeforeAll {
-    . (Join-Path $PSScriptRoot '..' 'functions' 'Import-SemicolonCsv.ps1')
-
-    $script:TempDir = Join-Path ([System.IO.Path]::GetTempPath()) `
-        ("Import-SemicolonCsv.Tests_" + [System.IO.Path]::GetRandomFileName())
-    New-Item -ItemType Directory -Path $script:TempDir -Force | Out-Null
-}
-
-AfterAll {
-    Remove-Item -LiteralPath $script:TempDir -Recurse -Force -ErrorAction SilentlyContinue
-}
-
 Describe 'Import-SemicolonCsv' {
+
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Import-SemicolonCsv.ps1')
+
+        $script:TempDir = Join-Path ([System.IO.Path]::GetTempPath()) `
+        ("Import-SemicolonCsv.Tests_" + [System.IO.Path]::GetRandomFileName())
+        New-Item -ItemType Directory -Path $script:TempDir -Force | Out-Null
+    }
+
+    AfterAll {
+        Remove-Item -LiteralPath $script:TempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
     It 'returns one object per data row with semicolon-separated columns' {
         $csv = Join-Path $script:TempDir 'daten.csv'
         Set-Content -LiteralPath $csv -Value "Spalte1;Spalte2`nAlpha;1`nBeta;2" -Encoding utf8
@@ -60,5 +61,24 @@ Describe 'Import-SemicolonCsv' {
 
         { Import-SemicolonCsv -Path $csv } |
             Should -Throw -ExpectedMessage '*no data rows*'
+    }
+
+    It 'preserves multiline quoted fields containing semicolons and blank lines' {
+        $csv = Join-Path $script:TempDir 'mehrzeiliges_feld.csv'
+        $csvContent = "Name;Bemerkung`nMueller;`"Erste Zeile; mit Semikolon`n`nDritte Zeile`"`nSchmidt;Einzeilig"
+        [System.IO.File]::WriteAllText(
+            $csv,
+            $csvContent,
+            [System.Text.UTF8Encoding]::new($false)
+        )
+
+        $rows = @(Import-SemicolonCsv -Path $csv)
+
+        $rows.Count | Should -Be 2
+        $rows[0].Name | Should -Be 'Mueller'
+        $rows[0].Bemerkung |
+        Should -Be "Erste Zeile; mit Semikolon`n`nDritte Zeile"
+        $rows[1].Name | Should -Be 'Schmidt'
+        $rows[1].Bemerkung | Should -Be 'Einzeilig'
     }
 }

@@ -1,17 +1,18 @@
 #Requires -Version 7.0
 
-BeforeAll {
-    . (Join-Path $PSScriptRoot '..' 'functions' 'Import-iText.ps1')
-    [void](Import-iText)
-    . (Join-Path $PSScriptRoot '..' 'functions' 'Get-PdfFieldNames.ps1')
-    . (Join-Path $PSScriptRoot '..' 'functions' 'Set-PdfFormFields.ps1')
-    . (Join-Path $PSScriptRoot '..' 'functions' 'Import-SemicolonCsv.ps1')
-    . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-DateString.ps1')
-    . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-FieldMap.ps1')
-    . (Join-Path $PSScriptRoot '..' 'functions' 'Update-ChoiceFieldAppearances.ps1')
-}
-
 Describe 'Set-PdfFormFields' {
+
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Import-iText.ps1')
+        [void](Import-iText)
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Get-PdfFieldNames.ps1')
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Set-PdfFormFields.ps1')
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Import-SemicolonCsv.ps1')
+        . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-DateString.ps1')
+        . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-FieldMap.ps1')
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Update-ChoiceFieldAppearances.ps1')
+    }
+
     BeforeAll {
         $script:tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("FillPDF_Test_" + [System.IO.Path]::GetRandomFileName())
         New-Item -ItemType Directory -Path $script:tempDir -Force | Out-Null
