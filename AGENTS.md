@@ -69,6 +69,13 @@ test/
     mapping_Notenzeugnis.json # field mapping for test_Notenzeugnis.pdf + test_Notenzeugnis.xlsx
     mapping_CombinationFields.json # field mapping for test_CombinationFields.pdf + test_CombinationFields.csv
   *.Tests.ps1                # Pester unit tests (add these; see testing-patterns.md)
+gui/
+  FillPdfGui.ps1             # GUI proof of concept (ADR 0008): WPF thin shell, start with
+                             # `pwsh -STA -File gui/FillPdfGui.ps1` on Windows; never loads iText in
+                             # its own process — all PDF work runs in child pwsh processes (ADR 0004)
+  FillPdfGui.xaml            # WPF layout: drop zones, editable DataGrid, mapping box, log, output list
+  functions/
+    ConvertFrom-ClipboardTable.ps1 # TSV clipboard text -> columns + row objects (unit-tested in test/)
 docs/adr/
   0001-....md                # architecture decision records, numbered; 0003 records the XLSX import,
                              # 0004 the per-run process isolation, 0005 the choice-field baseline repair
@@ -115,6 +122,11 @@ out/                         # generated PDFs (gitignored)
   `Update-ChoiceFieldAppearances`, which rewrites negative first-`Td` baselines in `/Ch`
   appearance streams to the metric-centered position (guarded by `y < 0` and
   corrected-`y` > current-`y`, so it is idempotent and self-disabling) — see ADR 0005.
+- **GUI (PoC, ADR 0008)**: `gui/FillPdfGui.ps1` is a thin WPF shell around the CLI — it never loads
+  iText in its own long-lived process (ADR 0004); field-name reads, data-file reads and the fill
+  run all go to child pwsh processes, and the core (`FillPdf.ps1`/`functions/`) stays unchanged.
+  Start on Windows with `pwsh -STA -File gui/FillPdfGui.ps1`. Design:
+  `docs/adr/0008-gui-design-and-wpf-poc.md`, plan: `docs/plans/gui-poc/plan.md`.
 - **Process isolation**: `FillPdf.ps1` relaunches itself once in a child pwsh per run
   (ADR 0004) so a .NET 11 JIT miscompilation inside iText cannot poison later runs
   (analysis: `docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`). Recursion
@@ -167,9 +179,9 @@ error messages without stack traces or row data; inputs are not size-capped — 
 
 - Smoke harness: `pwsh -File test/test_FillPDF.ps1` (runs the entry point in a temp dir;
   asserts exit codes, written PDFs and the field values read back).
-- Unit tests: Pester 5 or newer, files `test/*.Tests.ps1`, run with `Invoke-Pester -Path ./test`.
-  Patterns and examples: `.vibe/references/testing-patterns.md`. Tests use the real iText
-  from `lib/` and temp output dirs — never mock iText, never write into `out/`.
+- Unit tests: Pester 5.x is required; Pester 6 is not supported. The test suite uses Pester 5 assertion
+  syntax (Should -Be, Should -Throw, etc.). Run with Invoke-Pester -Path ./test. See .vibe/references/testing-patterns.md.
+  Tests use the real iText from `lib/` and temp output dirs — never mock iText, never write into `out/`.
 - Fixtures live in `test/pdf-templates/`, `test/test-data/` and `test/test-mapping/`; tests
   reference them relative to `$PSScriptRoot`. Never add real PII — fixtures stay synthetic.
 - XLSX coverage needs the `ImportExcel` module (both to write and to read the temporary

@@ -1,11 +1,11 @@
 #Requires -Version 7.0
 
-BeforeAll {
-    . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-JsonArgument.ps1')
-    $script:createdFiles = @()
-}
-
 Describe 'ConvertTo-JsonArgument' {
+
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-JsonArgument.ps1')
+        $script:createdFiles = @()
+    }
 
     AfterEach {
         foreach ($file in $script:createdFiles) {
