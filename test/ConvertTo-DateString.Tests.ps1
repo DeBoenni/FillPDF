@@ -5,11 +5,11 @@
 # branch there is no global -DateFormat — the per-field dateFormat in the mapping is the
 # only date mechanism (ADR 0007).
 
-BeforeAll {
-    . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-DateString.ps1')
-}
-
 Describe 'ConvertTo-DateString' {
+
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-DateString.ps1')
+    }
 
     It 'converts a null value to an empty string' {
 

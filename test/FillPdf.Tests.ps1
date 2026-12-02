@@ -1,71 +1,71 @@
 #Requires -Version 7.0
 
-BeforeAll {
-
-    $script:repoRoot    = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
-    $script:fillPdfPath = Join-Path $script:repoRoot 'FillPdf.ps1'
-    $script:pwshExe     = [Environment]::ProcessPath
-    $script:template    = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
-    $script:dataPath    = Join-Path $PSScriptRoot 'test-data' 'data.csv'
-    $script:mappingPath = Join-Path $PSScriptRoot 'test-mapping' 'mapping.json'
-
-    $script:templateNoten = Join-Path $PSScriptRoot 'pdf-templates' 'test_Notenzeugnis.pdf'
-    $script:dataNoten     = Join-Path $PSScriptRoot 'test-data' 'test_Notenzeugnis.xlsx'
-
-    # iText laden, damit die Feldwerte der Ausgabedateien zurückgelesen werden können.
-    . (Join-Path $script:repoRoot 'functions' 'Import-iText.ps1')
-    [void](Import-iText)
-    . (Join-Path $script:repoRoot 'functions' 'Get-PdfFieldNames.ps1')
-
-    # Startet FillPdf.ps1 als untergeordneten pwsh-Prozess (wie der Smoke-Test) und liefert
-    # Exitcode und konsolidierte Ausgabe zurück.
-    function Invoke-FillPdfProcess {
-
-        param(
-            [string]$OutDir,
-            [switch]$NoFlatten,
-            [switch]$VerboseOutput
-        )
-        $arguments = @(
-            '-NoProfile', '-File', $script:fillPdfPath,
-            '-Template', $script:template,
-            '-Data', $script:dataPath,
-            '-Mapping', $script:mappingPath,
-            '-OutputDir', $OutDir
-        )
-        if ($NoFlatten) { $arguments += '-NoFlatten' }
-        if ($VerboseOutput) { $arguments += '-Verbose' }
-        $text = @(& $script:pwshExe @arguments 2>&1 | ForEach-Object { [string]$_ })
-        return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Text = $text }
-    }
-
-    # Startet FillPdf.ps1 mit beliebigen Argumenten als untergeordneten pwsh-Prozess.
-    function Invoke-FillPdfRaw {
-
-        param([string[]]$Arguments)
-        $text = @(& $script:pwshExe @Arguments 2>&1 | ForEach-Object { [string]$_ })
-        return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Text = $text }
-    }
-
-    # Liest den Wert eines AcroForm-Feldes aus einer PDF (wie im Smoke-Harness).
-    function Get-PdfFieldValue {
-
-        param([string]$Path, [string]$Field)
-        $document = [iText.Kernel.Pdf.PdfDocument]::new([iText.Kernel.Pdf.PdfReader]::new($Path))
-        try {
-            $form = [iText.Forms.PdfAcroForm]::GetAcroForm($document, $false)
-            if ($null -eq $form) { return $null }
-            $formField = $form.GetField($Field)
-            if ($null -eq $formField) { return $null }
-            return $formField.GetValueAsString()
-        }
-        finally {
-            $document.Close()
-        }
-    }
-}
-
 Describe 'FillPdf.ps1 entry point (process isolation)' {
+
+    BeforeAll {
+
+        $script:repoRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
+        $script:fillPdfPath = Join-Path $script:repoRoot 'FillPdf.ps1'
+        $script:pwshExe = [Environment]::ProcessPath
+        $script:template = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
+        $script:dataPath = Join-Path $PSScriptRoot 'test-data' 'data.csv'
+        $script:mappingPath = Join-Path $PSScriptRoot 'test-mapping' 'mapping.json'
+
+        $script:templateNoten = Join-Path $PSScriptRoot 'pdf-templates' 'test_Notenzeugnis.pdf'
+        $script:dataNoten = Join-Path $PSScriptRoot 'test-data' 'test_Notenzeugnis.xlsx'
+
+        # iText laden, damit die Feldwerte der Ausgabedateien zurückgelesen werden können.
+        . (Join-Path $script:repoRoot 'functions' 'Import-iText.ps1')
+        [void](Import-iText)
+        . (Join-Path $script:repoRoot 'functions' 'Get-PdfFieldNames.ps1')
+
+        # Startet FillPdf.ps1 als untergeordneten pwsh-Prozess (wie der Smoke-Test) und liefert
+        # Exitcode und konsolidierte Ausgabe zurück.
+        function Invoke-FillPdfProcess {
+
+            param(
+                [string]$OutDir,
+                [switch]$NoFlatten,
+                [switch]$VerboseOutput
+            )
+            $arguments = @(
+                '-NoProfile', '-File', $script:fillPdfPath,
+                '-Template', $script:template,
+                '-Data', $script:dataPath,
+                '-Mapping', $script:mappingPath,
+                '-OutputDir', $OutDir
+            )
+            if ($NoFlatten) { $arguments += '-NoFlatten' }
+            if ($VerboseOutput) { $arguments += '-Verbose' }
+            $text = @(& $script:pwshExe @arguments 2>&1 | ForEach-Object { [string]$_ })
+            return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Text = $text }
+        }
+
+        # Startet FillPdf.ps1 mit beliebigen Argumenten als untergeordneten pwsh-Prozess.
+        function Invoke-FillPdfRaw {
+
+            param([string[]]$Arguments)
+            $text = @(& $script:pwshExe @Arguments 2>&1 | ForEach-Object { [string]$_ })
+            return [pscustomobject]@{ ExitCode = $LASTEXITCODE; Text = $text }
+        }
+
+        # Liest den Wert eines AcroForm-Feldes aus einer PDF (wie im Smoke-Harness).
+        function Get-PdfFieldValue {
+
+            param([string]$Path, [string]$Field)
+            $document = [iText.Kernel.Pdf.PdfDocument]::new([iText.Kernel.Pdf.PdfReader]::new($Path))
+            try {
+                $form = [iText.Forms.PdfAcroForm]::GetAcroForm($document, $false)
+                if ($null -eq $form) { return $null }
+                $formField = $form.GetField($Field)
+                if ($null -eq $formField) { return $null }
+                return $formField.GetValueAsString()
+            }
+            finally {
+                $document.Close()
+            }
+        }
+    }
 
     BeforeEach {
 

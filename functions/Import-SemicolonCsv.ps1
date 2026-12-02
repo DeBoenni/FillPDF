@@ -4,8 +4,8 @@ function Import-SemicolonCsv {
         Liest eine semikolongetrennte CSV-Datei und gibt ihre Datenzeilen zurück.
 
     .DESCRIPTION
-        Öffnet die CSV-Datei in der angegebenen Codierung und übergibt alle
-        nicht leeren Zeilen an ConvertFrom-Csv (Trennzeichen Semikolon).
+        Öffnet die CSV-Datei in der angegebenen Codierung und übergibt den gesamten
+        Dateiinhalt an ConvertFrom-Csv (Trennzeichen Semikolon).
         Fehlt die Datei oder enthält sie keine Datenzeilen, wird ein Fehler
         ausgelöst. Bei Bedarf wird der CodePagesEncodingProvider registriert,
         damit neben Unicode auch Codierungen wie windows-1252 nutzbar sind.
@@ -28,15 +28,30 @@ function Import-SemicolonCsv {
     if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
         throw "file not found: '$Path'"
     }
+
+    # Windows Encoding-Provider muss Encoding der csv-Datei unterstützen können
+    # Hintergrund: bestimmte alte Encodings können nicht zum standardmäßigen Encoding-Satz unter Powershell 7
+    [System.Text.Encoding]::RegisterProvider(
+        [System.Text.CodePagesEncodingProvider]::Instance
+    )
+
     try {
-        [void][System.Text.Encoding]::GetEncoding(1252)
+        $encoding = [System.Text.Encoding]::GetEncoding($EncodingName)
     }
     catch {
-        [System.Text.Encoding]::RegisterProvider([System.Text.CodePagesEncodingProvider]::Instance)
+        throw "Unsupported encoding '$EncodingName'."
     }
-    $encoding = [System.Text.Encoding]::GetEncoding($EncodingName)
-    $lines = [System.IO.File]::ReadAllLines($Path, $encoding)
-    $rows = @($lines | Where-Object { $_ -and $_.Trim() } | ConvertFrom-Csv -Delimiter ';')
+
+    # gesamte Datei einlesen
+    $content = [System.IO.File]::ReadAllText($Path, $encoding)
+
+    if ([string]::IsNullOrWhiteSpace($content)) {
+        throw "no data found in '$Path'"
+    }
+
+    # Daten mit ConvertFrom-Csv interpretieren und in ein Array schreiben
+    $rows = @($content | ConvertFrom-Csv -Delimiter ';')
+
     if ($rows.Count -eq 0) {
         throw "no data rows found in '$Path'"
     }

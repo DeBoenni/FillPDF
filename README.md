@@ -243,6 +243,30 @@ Get-PdfFieldNames -Path ./test/pdf-templates/test.pdf
 Für `test/pdf-templates/test.pdf` sind das `Kombinationsfeld 1`, `Markierfeld 1`, `Markierfeld 2`,
 `Textfeld 1` und `Textfeld 2`.
 
+## GUI (Proof of Concept)
+
+Für erste Tests mit grafischer Oberfläche gibt es einen PoC auf WPF-Basis — eine dünne Schale um
+die CLI, die den Kern unverändert lässt (Design: [ADR 0008](docs/adr/0008-gui-design-and-wpf-poc.md),
+Plan: [docs/plans/gui-poc/plan.md](docs/plans/gui-poc/plan.md)):
+
+```powershell
+pwsh -STA -File gui\FillPdfGui.ps1
+```
+
+- Drag & Drop oder Dateidialog für PDF-Vorlage, Datendatei (`.csv`/`.xlsx`) und Mapping-JSON; die
+  AcroForm-Feldnamen der Vorlage lassen sich direkt auslesen und per Auto-Mapping übernehmen.
+- Bearbeitbare Datentabelle: Zellen direkt editieren, Zeilen hinzufügen/löschen, TSV aus der
+  Zwischenablage (z. B. aus Excel) einfügen. Eine unbearbeitete Datendatei wird 1:1 an `-Data`
+  durchgereicht; eine bearbeitete Tabelle wird als temporäre semikolongetrennte CSV übergeben.
+- Ausgabeverzeichnis frei wählbar (Standard `out\`); der Lauf geht als pwsh-Kindprozess an
+  `FillPdf.ps1`, Protokoll und Exitcode erscheinen in der GUI.
+- Ergebnisliste der geschriebenen PDFs mit Öffnen im System-Viewer.
+
+Voraussetzung: Windows mit pwsh 7 und dem Windows-Desktop-Runtime (WPF; auf Windows 11 in-box).
+Die GUI lädt iText nie in ihrem eigenen Prozess ([ADR 0004](docs/adr/0004-isolate-fill-run-in-child-process.md)) —
+alle PDF-Arbeit läuft in pwsh-Kindprozessen. Der PoC ist nicht Teil des automatisierten Testlaufs;
+die manuelle Prüfung auf Windows ist im Plan beschrieben.
+
 ## Ablauf eines Laufs
 
 ```text
@@ -313,6 +337,7 @@ Feldwerte.
 | `functions/`  | eine Datei je Funktion, siehe unten                                                     |
 | `lib/`        | iText 9.8.1.1 samt transitiver Abhängigkeiten — 53 entpackte NuGet-Pakete               |
 | `test/`       | Smoke-Test-Harness, Pester-Tests und synthetische Fixtures unter `test/pdf-templates/`, `test/test-data/` und `test/test-mapping/` |
+| `gui/`        | GUI-Proof-of-Concept (WPF, [ADR 0008](docs/adr/0008-gui-design-and-wpf-poc.md)): `FillPdfGui.ps1` + `FillPdfGui.xaml` — nicht Teil der CLI-Laufzeit |
 | `docs/adr/`   | Architektur-Entscheidungen (ADRs)                                                        |
 | `out/`        | Standard-Ausgabeverzeichnis, per `.gitignore` ausgeschlossen                            |
 | `.vibe/`      | Skills, Referenzen und Personas für die Arbeit mit KI-Agenten; nicht Teil der Laufzeit   |
@@ -338,42 +363,18 @@ ist.
 
 ## Tests
 
-Smoke-Test des Einstiegspunkts — startet `FillPdf.ps1` als Kindprozess, prüft Exitcodes,
-geschriebene Dateien, beide Ausgabemodi, zwei Fehlerpfade, liest die Feldwerte zurück und
-vergleicht die Prüfsumme der Vorlage:
+Änderungen an FillPDF werden auf zwei Ebenen geprüft:
 
-```powershell
+Pester-Tests unter test/*.Tests.ps1 für Funktionen, Integrationspunkte und Regressionen
+Smoke-Test über test/test_FillPDF.ps1 für den vollständigen CLI-Ablauf von FillPdf.ps1 【1-55ec73】
+Vollständige Prüfung:
+
+Invoke-Pester -Path ./test -Output Detailed
 pwsh -File test/test_FillPDF.ps1
-```
 
-Unit-Tests (Pester 5 oder neuer, geprüft mit 6.2):
+Beide Testläufe müssen vor dem Abschluss einer Verhaltensänderung erfolgreich sein.
 
-```powershell
-Invoke-Pester -Path ./test
-```
-
-Beide Läufe kommen ohne Netzwerk aus: sie verwenden die Assemblies aus `lib/` und schreiben in
-temporäre Verzeichnisse, nie nach `out/`. Fehlt Pester, lässt es sich mit
-`Install-Module Pester -Scope CurrentUser` nachinstallieren. `Read-ExcelData.Tests.ps1` setzt
-zusätzlich das Modul `ImportExcel` voraus, weil es seine Testarbeitsmappen damit schreibt und
-liest; ohne dieses Modul scheitern die vier XLSX-Tests, der übrige Lauf bleibt davon unberührt.
-
-Fixtures:
-
-- `test/pdf-templates/test.pdf` mit `test/test-data/data.csv` und `test/test-mapping/mapping.json`
-  — Felder `Textfeld 1`/`2`, `Markierfeld 1`/`2`, `Kombinationsfeld 1`; Grundlage des
-  Smoke-Tests.
-- `test/pdf-templates/test1.pdf` mit `test/test-data/data1.csv` und
-  `test/test-mapping/mapping1.json` — zweite Vorlage mit Comic-Sans- und Langtextfeldern für
-  manuelle Läufe; nicht Teil des automatisierten Harness.
-- `test/pdf-templates/test_Notenzeugnis.pdf` mit `test/test-data/test_Notenzeugnis.xlsx` und
-  `test/test-mapping/mapping_Notenzeugnis.json` — größere Vorlage als Beispiel für den
-  XLSX-Import; nicht Teil des automatisierten Harness.
-- `test/test-mapping/template_mapping_extended.json` — erweitertes Mapping (Objekt-Einträge mit
-  `concat`, `value` und `map`) für `test.pdf` + `test/test-data/data.csv`; Teil des
-  Smoke-Harness (als Datei und als JSON-Zeichenkette).
-
-Alle Fixtures sind synthetisch und enthalten keine echten Personendaten.
+**Die vollständige Anleitung zum Schreiben und Ausführen von Tests befindet sich unter docs/testing.md.**
 
 ## Dokumentation
 

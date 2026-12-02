@@ -1,12 +1,13 @@
 #Requires -Version 7.0
 
-BeforeAll {
-    . (Join-Path $PSScriptRoot '..' 'functions' 'Import-iText.ps1')
-    [void](Import-iText)
-    . (Join-Path $PSScriptRoot '..' 'functions' 'Get-PdfFieldNames.ps1')
-}
-
 Describe 'Get-PdfFieldNames' {
+
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Import-iText.ps1')
+        [void](Import-iText)
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Get-PdfFieldNames.ps1')
+    }
+
     It 'returns all field names of a PDF with an AcroForm, sorted alphabetically' {
         $names = @(Get-PdfFieldNames -Path (Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'))
 

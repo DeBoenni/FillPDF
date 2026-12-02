@@ -1,23 +1,24 @@
 #Requires -Version 7.0
 
-# Task 1 of docs/plans/extended-mapping/plan.md wrote this file without dot-sourcing the
-# then-missing function (RED state: every It failed with "command not found"). Task 2 added
-# the dot-sources below (Resolve-Mapping needs Resolve-JsonInput and ConvertTo-DateString).
-
-BeforeAll {
-    . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-DateString.ps1')
-    . (Join-Path $PSScriptRoot '..' 'functions' 'Resolve-JsonInput.ps1')
-    . (Join-Path $PSScriptRoot '..' 'functions' 'Resolve-Mapping.ps1')
-
-    $script:tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("fillpdf-resolve-mapping-test-" + [guid]::NewGuid().ToString('N'))
-    New-Item -ItemType Directory -Path $script:tempDir -Force | Out-Null
-}
-
-AfterAll {
-    Remove-Item -LiteralPath $script:tempDir -Recurse -Force -ErrorAction SilentlyContinue
-}
-
 Describe 'Resolve-Mapping' {
+
+    # Task 1 of docs/plans/extended-mapping/plan.md wrote this file without dot-sourcing the
+    # then-missing function (RED state: every It failed with "command not found"). Task 2 added
+    # the dot-sources below (Resolve-Mapping needs Resolve-JsonInput and ConvertTo-DateString).
+
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-DateString.ps1')
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Resolve-JsonInput.ps1')
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Resolve-Mapping.ps1')
+
+        $script:tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("fillpdf-resolve-mapping-test-" + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $script:tempDir -Force | Out-Null
+    }
+
+    AfterAll {
+        Remove-Item -LiteralPath $script:tempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
 
     It 'accepts a path to a JSON mapping file and preserves the field keys' {
 

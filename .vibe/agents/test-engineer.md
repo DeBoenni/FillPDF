@@ -36,7 +36,8 @@ When asked to write a test for a bug:
 
 ### 4. Write Descriptive Tests
 
-This repo is PowerShell — write Pester tests (`*.Tests.ps1` under `test/`):
+This repository targets Pester 5.x. Do not write or execute tests using Pester 6 syntax. See .vibe/references/testing-patterns.md for the supported version and commands.
+Write Pester tests (`*.Tests.ps1` under `test/`):
 
 ```powershell
 Describe 'Set-PdfFormFields' {

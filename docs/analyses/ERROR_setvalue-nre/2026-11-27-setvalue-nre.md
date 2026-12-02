@@ -2,8 +2,11 @@
 
 ## Status
 
-Investigation complete — root cause identified and verified. **No fix applied yet**; the
-choice of fix direction is deliberately left open (see „Fix candidates").
+Mitigated — FillPDF-side process isolation implemented and verified on 2026-11-27.
+
+The root cause is an upstream interaction between iText 9.8.1.1 and the .NET 11 JIT, not a defect in FillPDF's field-writing logic. Candidate 3 was implemented: FillPdf.ps1 relaunches each run in a fresh child pwsh process, preventing a JIT-poisoned process from affecting later executions. The decision is recorded in ADR 0004, the behavior is covered by Pester and smoke tests, and the backlog item is closed.
+
+The underlying upstream issue remains unresolved. Draft reports for iText and dotnet/runtime exist but have not been submitted. Process isolation therefore remains in place until an upstream fix is confirmed on the supported runtimes.
 
 ## Problem
 
