@@ -243,30 +243,6 @@ Get-PdfFieldNames -Path ./test/pdf-templates/test.pdf
 Für `test/pdf-templates/test.pdf` sind das `Kombinationsfeld 1`, `Markierfeld 1`, `Markierfeld 2`,
 `Textfeld 1` und `Textfeld 2`.
 
-## GUI (Proof of Concept)
-
-Für erste Tests mit grafischer Oberfläche gibt es einen PoC auf WPF-Basis — eine dünne Schale um
-die CLI, die den Kern unverändert lässt (Design: [ADR 0008](docs/adr/0008-gui-design-and-wpf-poc.md),
-Plan: [docs/plans/gui-poc/plan.md](docs/plans/gui-poc/plan.md)):
-
-```powershell
-pwsh -STA -File gui\FillPdfGui.ps1
-```
-
-- Drag & Drop oder Dateidialog für PDF-Vorlage, Datendatei (`.csv`/`.xlsx`) und Mapping-JSON; die
-  AcroForm-Feldnamen der Vorlage lassen sich direkt auslesen und per Auto-Mapping übernehmen.
-- Bearbeitbare Datentabelle: Zellen direkt editieren, Zeilen hinzufügen/löschen, TSV aus der
-  Zwischenablage (z. B. aus Excel) einfügen. Eine unbearbeitete Datendatei wird 1:1 an `-Data`
-  durchgereicht; eine bearbeitete Tabelle wird als temporäre semikolongetrennte CSV übergeben.
-- Ausgabeverzeichnis frei wählbar (Standard `out\`); der Lauf geht als pwsh-Kindprozess an
-  `FillPdf.ps1`, Protokoll und Exitcode erscheinen in der GUI.
-- Ergebnisliste der geschriebenen PDFs mit Öffnen im System-Viewer.
-
-Voraussetzung: Windows mit pwsh 7 und dem Windows-Desktop-Runtime (WPF; auf Windows 11 in-box).
-Die GUI lädt iText nie in ihrem eigenen Prozess ([ADR 0004](docs/adr/0004-isolate-fill-run-in-child-process.md)) —
-alle PDF-Arbeit läuft in pwsh-Kindprozessen. Der PoC ist nicht Teil des automatisierten Testlaufs;
-die manuelle Prüfung auf Windows ist im Plan beschrieben.
-
 ## Ablauf eines Laufs
 
 ```text
@@ -337,7 +313,6 @@ Feldwerte.
 | `functions/`  | eine Datei je Funktion, siehe unten                                                     |
 | `lib/`        | iText 9.8.1.1 samt transitiver Abhängigkeiten — 53 entpackte NuGet-Pakete               |
 | `test/`       | Smoke-Test-Harness, Pester-Tests und synthetische Fixtures unter `test/pdf-templates/`, `test/test-data/` und `test/test-mapping/` |
-| `gui/`        | GUI-Proof-of-Concept (WPF, [ADR 0008](docs/adr/0008-gui-design-and-wpf-poc.md)): `FillPdfGui.ps1` + `FillPdfGui.xaml` — nicht Teil der CLI-Laufzeit |
 | `docs/adr/`   | Architektur-Entscheidungen (ADRs)                                                        |
 | `out/`        | Standard-Ausgabeverzeichnis, per `.gitignore` ausgeschlossen                            |
 | `.vibe/`      | Skills, Referenzen und Personas für die Arbeit mit KI-Agenten; nicht Teil der Laufzeit   |
