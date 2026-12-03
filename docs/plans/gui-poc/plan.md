@@ -2,11 +2,13 @@
 
 ## Status
 
-**In progress — 2026-11-30.** Branch `vibe/gui-poc-1e271f` cut off `master` @ `71e192e`.
-Design locked in [ADR 0008](../adr/0008-gui-design-and-wpf-poc.md) (Proposed until the manual
-Windows verification below passes). This file is plan and task tracker in one: the checkboxes
-below are the only progress record. To resume after a session break: read this section, find
-the first unchecked task.
+**In progress — 2026-12-03.** Branch `vibe/gui-poc-1e271f` cut off `master` @ `71e192e` and was
+merged; the PoC continues on branch `feature/gui` (currently @ `2075d10`). Design locked in
+[ADR 0008](../adr/0008-gui-design-and-wpf-poc.md) (Proposed until the manual Windows
+verification below passes) and extended by [ADR 0009](../adr/0009-gui-extension-manual-table-mapping-editor-themes.md)
+(manual table creation, structured mapping editor, menu bar with themes/About, missing wiring).
+This file is plan and task tracker in one: the checkboxes below are the only progress record.
+To resume after a session break: read this section, find the first unchecked task.
 
 ## Overview
 
@@ -55,10 +57,43 @@ Locked decisions (ADR 0008 — do not re-open while implementing):
   project-structure row, `AGENTS.md` layout + conventions bullet
 - [ ] Verification (manual, on Windows — see below), then ADR 0008 → Accepted
 
+## Extension 2026-12-03 — feature/gui, decisions in ADR 0009
+
+User request: manual table creation in the table view, manual mapping support in step with it
+(design discussed, options in ADR 0009), title-bar area with About + Themes, and wiring of the
+buttons/events still missing in the PoC (incl. the cell-edit dirty-flag bug: a cell edit after
+loading a file never set `DataDirty`, so the edit was silently dropped at run time).\r
+
+- [x] ADR 0009 — extension decisions (dialog + column toolbar, mapping grid + JSON raw view with\r
+  explicit sync, menu bar under the title bar, Hell/Dunkel themes not persisted, wiring fixes)\r
+- [ ] Pure helpers in `gui/functions/` + Pester tests (red-green):\r
+  - `ConvertFrom-ColumnList.ps1` — column names one per line → sanitized unique names\r
+    (empty → `Spalte_N`, duplicates → `_2`; optional `-ExistingColumns`)\r
+  - `ConvertTo-TableRows.ps1` — re-key row objects to a new column set (keep/drop/add)\r
+  - `ConvertFrom-MappingJson.ps1` / `ConvertTo-MappingJson.ps1` — JSON box ↔ grid entries;\r
+    extended (object) specs are preserved aside by the GUI, grid wins on conflicts\r
+- [ ] `test/FillPdfGui.Tests.ps1` — static guard, runs without WPF: XAML well-formed, every\r
+  `x:Name` referenced in the ps1, FindName list == x:Name set, every named Button/MenuItem has\r
+  an `Add_*` handler in the ps1\r
+- [ ] XAML `gui/FillPdfGui.xaml` — menu bar (Ansicht → Thema → Hell/Dunkel; Hilfe → Über),\r
+  colors as window resource keys with `{DynamicResource}`, table toolbar (Neue Tabelle …,\r
+  Spalte +/umbenennen/löschen + column combo, Tabelle als CSV speichern …), mapping grid +\r
+  JSON → Grid / Grid → JSON + Mapping als JSON speichern …\r
+- [ ] Dialogs `gui/dialogs/` — `NewTableDialog.xaml`, `InputDialog.xaml`, `AboutDialog.xaml`\r
+- [ ] `gui/FillPdfGui.ps1` — Apply-Theme + menu wiring, About, new-table/column ops,\r
+  mapping grid ↔ JSON sync (auto-mapping fills the grid), save buttons, missing wiring\r
+  (`CellEditEnding` → DataDirty, TxtRunStatus, Ctrl+V / Delete shortcuts)\r
+- [ ] Verification: Pester 5.7.1 suite in a fresh process, smoke harness `test/test_FillPDF.ps1`,\r
+  static XAML/ps1 checks; then the manual Windows steps below extended for the new UI\r
+  (Neue Tabelle → Spalten definieren → Zeile + → Zellen editieren → Auto-Mapping → Grid → JSON\r
+  → Lauf; Spalte umbenennen/löschen; JSON → Grid mit erweiterten Einträgen; Thema wechseln;\r
+  Über-Dialog)\r
+
 ## Out of scope (recorded in ADR 0008, needs its own ADR when picked up)
 
 - embedded own PDF viewer (WebView2/PDF.js or vendored renderer like ADR 0001)
-- structured mapping editor (field → column grid) instead of the JSON text box
+- structured mapping editor (field → column grid) instead of the JSON text box — partially picked
+  up by ADR 0009 (grid as primary editor, JSON box remains as raw/advanced view with explicit sync)
 - passing edited rows as `-Data` JSON object / `FILLPDF_JSON_DATA` spill instead of temp CSV
 - cell values with embedded line breaks (TSV paste and temp CSV both don't support them)
 - automated UI tests
