@@ -21,7 +21,8 @@ network access at runtime.
   `pwsh -File FillPdf.ps1 -Template t.pdf -Data $rows -Mapping @{ 'Schulname' = @{ variable = 'SchoolName' }; 'Datum' = @{ column = 'AusgDatum'; dateFormat = 'dd.MM.yyyy' } } -Variables @{ SchoolName = 'Grundschule' } -OutputDir out`.
 - Run the main script's smoke test: `pwsh -File test/test_FillPDF.ps1` — runs `FillPdf.ps1`
   in a temp dir and asserts exit codes, written PDFs and the field values read back.
-- Run unit tests (Pester 5 or newer): `Invoke-Pester -Path ./test` — see
+- Run unit tests (Pester 5.7.1; Pester 6 is not supported): pin the version and run the suite in a
+  fresh process — `pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test"` — see
   `.vibe/references/testing-patterns.md`.
 - PowerShell 7+ is required everywhere (`#Requires -Version 7.0`).
 
@@ -180,7 +181,12 @@ error messages without stack traces or row data; inputs are not size-capped — 
 - Smoke harness: `pwsh -File test/test_FillPDF.ps1` (runs the entry point in a temp dir;
   asserts exit codes, written PDFs and the field values read back).
 - Unit tests: Pester 5.x is required; Pester 6 is not supported. The test suite uses Pester 5 assertion
-  syntax (Should -Be, Should -Throw, etc.). Run with Invoke-Pester -Path ./test. See .vibe/references/testing-patterns.md.
+  syntax (Should -Be, Should -Throw, etc.). A bare `Invoke-Pester` loads the newest installed Pester, so
+  always pin first (`Import-Module Pester -RequiredVersion 5.7.1`) and run each suite pass in a fresh
+  pwsh process — a long-lived session can fail process-wide with iText `SetValue` NREs (ADR 0004, see
+  `docs/analyses/ERROR_setvalue-nre/`). In test files, dot-source shared functions in one top-level
+  `BeforeAll` and use a single `BeforeAll` per `Describe` (Pester 5 runs only one `BeforeAll` per block).
+  See .vibe/references/testing-patterns.md.
   Tests use the real iText from `lib/` and temp output dirs — never mock iText, never write into `out/`.
 - Fixtures live in `test/pdf-templates/`, `test/test-data/` and `test/test-mapping/`; tests
   reference them relative to `$PSScriptRoot`. Never add real PII — fixtures stay synthetic.

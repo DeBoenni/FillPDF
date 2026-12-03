@@ -25,10 +25,10 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 | Stufe | Offene Einträge |
 | ----- | --------------: |
-| P0 | 1 |
-| P1 | 1 |
-| P2 | 5 |
-| P3 | 1 |
+| P0 | 3 |
+| P1 | 0 |
+| P2 | 2 |
+| P3 | 4 |
 | P4 | 0 |
 
 ---
@@ -63,21 +63,10 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
     vollständige Option-A-Implementierung (globales `-DateFormat` an `FillPdf.ps1`
     und `ConvertTo-FieldMap`) liegt auf dem Branch `feature/date-format-parameter`
     @ `7665628` — Plan: `docs/plans/date-format-parameter/plan.md`, ADR 0006
-- 🟠 [P1] Übersetze Daten aus Tabellen zu spezifische Werte für Buttons etc.?
-  - iText erfordert bei Buttons (Radiobuttons, Checkboxes uvm.) bestimmte Werte
-  - soll der Anwender gezwungen sein, in seinen Tabellen genau diese Werte schreiben zu müssen?
-  - soll das Programm nach dem Lesen der Daten aus einer Tabelle und dem vor dem Übertragen in die pdf-Felder bestimmte Werte als eine Art Platzhalter sehen und dann "/Yes" stattdessen eintragen?
-  - oder soll es unterstützt werden, dass man nicht unbedingt einen Pfad zu einer Datei angibt aus der die Daten gelesen werden, sondern auch direkt ein passendes Objekt mit den Daten übergeben kann?
-  - Beleg (2026-11-27), dass auch Auswahlfelder von einer Übersetzungsschicht betroffen wären: in
-    /Ch-Felder wird der Rohwert aus der Tabelle geschrieben (HJ = „2"), nicht der Optionstext
-    („2."); iText rendert den Rohwert – siehe
-    `docs/analyses/ERROR_choice-field-appearance-shift/2026-11-27-choice-field-appearance-shift.md`,
-    Abschnitt „Side observations"
-- 🟢 [P2] Soll für den Excel-Import im Hauptskript schon die Verfügbarkeit des Moduls "ImportExcel" geprüft werden und ein Import-Versuch unternommen werden?
 
 ## Protokollierung & Diagnose
 
-- 🟢 [P2|M] Strukturierte Protokollierung
+- 🟣 [P3|M] Strukturierte Protokollierung
   - Persistente Protokollierung für FillPDF-Läufe hinzufügen.
   - Ziel:
     - Genügend Informationen aufzeichnen, um Batch-Läufe nachvollziehen und Fehler analysieren zu können, ohne sensible Quelldaten offenzulegen.
@@ -131,7 +120,7 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 ## Fehlerbehandlung
 
-- 🟢 [P2|L] Exception-Handling, anstatt Fehler nur in die Konsole zu schreiben
+- 🟣 [P3|L] Exception-Handling, anstatt Fehler nur in die Konsole zu schreiben
 
 ---
 

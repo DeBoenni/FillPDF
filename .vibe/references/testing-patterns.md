@@ -30,6 +30,10 @@ transfer to any ecosystem.
 
   This repository currently targets Pester 5. Pester 6 is not supported because the test suite uses the Pester 5 assertion syntax (Should -Be, Should -Throw, etc.).
   The verified/recommended version is Pester 5.7.1.
+  A bare `Invoke-Pester` loads the newest installed Pester (6.x if present), so pin the version first with
+  `Import-Module Pester -RequiredVersion 5.7.1`. Run each suite pass in a fresh pwsh process: a long-lived
+  session can fail process-wide with iText `SetValue` NREs after a few runs (known iText/.NET 11 JIT issue,
+  ADR 0004, see docs/testing.md and docs/analyses/ERROR_setvalue-nre/).
 
   ```powershell
   Install-Module Pester -Scope CurrentUser -Force -RequiredVersion 5.7.1    # once, requires pwsh 7
@@ -49,14 +53,17 @@ transfer to any ecosystem.
 ```powershell
 #Requires -Version 7.0
 
-Describe 'Set-PdfFormFields' {
+# One top-level BeforeAll per file: dot-source the code under test here so every
+# Describe block in the file sees it (a BeforeAll inside a Describe is visible
+# only within that Describe).
+BeforeAll {
+    # Arrange once per file: load the code under test, iText and the fixture path
+    . (Join-Path $PSScriptRoot '..' 'functions' 'Import-iText.ps1')
+    Import-iText | Out-Null
+    $script:template = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
+}
 
-    BeforeAll {
-        # Arrange once per file: load the code under test, iText and the fixture path
-        . (Join-Path $PSScriptRoot '..' 'functions' 'Import-iText.ps1')
-        Import-iText | Out-Null
-        $script:template = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
-    }
+Describe 'Set-PdfFormFields' {
 
 
     BeforeEach {
@@ -88,6 +95,16 @@ Describe 'Set-PdfFormFields' {
     }
 }
 ```
+
+`BeforeAll` placement rules (Pester 5 is the supported target):
+
+- One `BeforeAll` at file top level (outside all `Describe` blocks) applies to the whole file — use it for
+  shared dot-sourcing, so every `Describe` in the file sees the functions.
+- A `BeforeAll` inside a `Describe` is visible only within that block; sibling `Describe` blocks do not
+  see it.
+- Never put two `BeforeAll` blocks in one `Describe`: Pester 5 runs only the last one (Pester 6 runs all of
+  them — which is why tests written against Pester 6 semantics fail under Pester 5). Merge multiple setup
+  steps into a single block.
 
 ## Test Naming Conventions
 
