@@ -3,10 +3,22 @@
 ## Status
 
 **In progress — 2026-12-03.** Branch `vibe/gui-poc-1e271f` cut off `master` @ `71e192e` and was
-merged; the PoC continues on branch `feature/gui` (currently @ `2075d10`). Design locked in
-[ADR 0008](../adr/0008-gui-design-and-wpf-poc.md) (Proposed until the manual Windows
-verification below passes) and extended by [ADR 0009](../adr/0009-gui-extension-manual-table-mapping-editor-themes.md)
-(manual table creation, structured mapping editor, menu bar with themes/About, missing wiring).
+merged; the PoC continues on branch `feature/gui`. Design locked in
+[ADR 0008](../adr/0008-gui-design-and-wpf-poc.md) and extended by
+[ADR 0009](../adr/0009-gui-extension-manual-table-mapping-editor-themes.md) (manual table creation,
+structured mapping editor, menu bar with themes/About, missing wiring) and
+[ADR 0010](../adr/0010-gui-layout-variants-via-layout-parameter.md) (layout variants via `-Layout`;
+**v3 is the default** — mapping in the right column, flow 1 Vorlage / 2 Daten / 3 Tabelle /
+4 Mapping / 5–6 Output+Run).
+
+**Stand 2026-12-03 (feature/gui):** PoC + extension + layout are implemented and headless-verified —
+Pester 5.7.1 full suite green (148 passed / 0 failed incl. the WPF-free wiring/contract test
+`test/FillPdfGui.Tests.ps1`), smoke harness `test/test_FillPDF.ps1` exit 0, every `gui/*.xaml`
+parses via `XamlReader` in an STA process with the full 49-control `FindName` contract resolving.
+First manual run on Windows confirmed the window starts. Still open: the manual verification of
+the operating logic on Windows (section "Verification" + the unchecked tasks below), then
+ADR 0008/0009/0010 move from Proposed to Accepted.
+
 This file is plan and task tracker in one: the checkboxes below are the only progress record.
 To resume after a session break: read this section, find the first unchecked task.
 
@@ -110,9 +122,12 @@ Buttons zu gedrängt; mehrere Versionen zum Vergleich)\r
   Resource-Keys, ps1 AST-clean, -Layout-Parameter vorhanden/validiert/weitergereicht\r
 - [x] Headless (2026-12-03): alle 3 Layouts parsen via XamlReader (STA), je alle 49 FindName-\r
   Treffer und 11 Theme-Keys; Pester 5.7.1 Gesamtsuite grün\r
-- [ ] Manual auf Windows: die drei Layouts per `-Layout` starten und vergleichen\r
-  (`pwsh -STA -File gui\\FillPdfGui.ps1 -Layout FillPdfGui.v2.xaml` bzw. `v3`), dann eine\r
-  Variante als Default behalten, die anderen löschen; danach die restliche manuelle Verifikation\r
+- [x] Layout-Vergleich entschieden (2026-12-03, User): **v3 gewinnt** — v3-Inhalt ist jetzt der\r
+  Default in `gui/FillPdfGui.xaml` (Titel ohne Varianten-Zusatz), `FillPdfGui.v2.xaml`/`v3.xaml`\r
+  sind entfernt (in der Git-Historie), `-Layout` + Vertragstest (`test/FillPdfGui.Tests.ps1`)\r
+  bleiben für künftige Varianten; ADR 0010 auf Accepted\r
+- [ ] Restliche manuelle Verifikation auf Windows (Abschnitt „Verification" + die neuen Schritte\r
+  in der Erweiterung oben), dann ADR 0008/0009/0010 → Accepted\r
 
 ## Out of scope (recorded in ADR 0008, needs its own ADR when picked up)
 

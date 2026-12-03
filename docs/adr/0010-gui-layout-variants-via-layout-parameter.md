@@ -2,7 +2,10 @@
 
 ## Status
 
-Proposed — 2026-12-03 (branch `feature/gui`).
+Accepted — 2026-12-03 (branch `feature/gui`). Outcome of the comparison: **layout v3 won** — its
+content is now the default `gui/FillPdfGui.xaml` (window title without the variant suffix), the
+variant files `gui/FillPdfGui.v2.xaml` / `gui/FillPdfGui.v3.xaml` were removed (they remain in git
+history), and the `-Layout` parameter plus the contract test stay in place for future variants.
 
 ## Context
 
