@@ -32,6 +32,8 @@ Die Tests sollten deshalb mit `pwsh` und nicht mit Windows PowerShell 5.1 ausgef
 Für die automatisierten Tests wird Pester 5 benötigt.
 Pester 6 wird derzeit nicht unterstützt. Die Tests verwenden die Pester-5-Assertion-Syntax (Should -Be, Should -Throw, Should -Contain usw.), die nicht mit der geänderten Assertion-Syntax von Pester 6 kompatibel ist.
 
+Ein nacktes `Invoke-Pester` lädt die neueste installierte Pester-Version (falls vorhanden 6.x) — deshalb vor jedem Lauf die Version festlegen (`Import-Module Pester -RequiredVersion 5.7.1`, siehe unten) oder direkt den Frischer-Prozess-One-Liner aus dem Hinweis in „Gesamte Pester-Suite" verwenden.
+
 Installierte Versionen anzeigen:
 
 ```powershell
@@ -90,6 +92,12 @@ Für eine ausführliche Ausgabe:
 
 ```powershell
 Invoke-Pester -Path ./test -Output Detailed
+```
+
+**Hinweis:** Die Suite in einem jeweils frischen pwsh-Prozess ausführen, nicht wiederholt in derselben interaktiven Session. Aufgrund eines bekannten iText-/NET-11-JIT-Fehlers (siehe `docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`, ADR 0004) kann ein langlebiger Prozess nach einigen Testläufen prozessweit mit `NullReferenceException` in `SetValue` ausfallen; ein neuer Prozess ist wieder fehlerfrei. Frischer Prozess pro Lauf:
+
+```powershell
+pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -Output Detailed"
 ```
 
 Pester sucht unter `test/` nach Dateien mit dem Namensschema:
@@ -179,7 +187,7 @@ test/test-mapping/mapping.json
 Vor einem Commit oder dem Abschluss einer Verhaltensänderung sind beide Testläufe auszuführen:
 
 ```powershell
-Invoke-Pester -Path ./test -Output Detailed
+pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -Output Detailed"
 pwsh -File test/test_FillPDF.ps1
 ```
 
@@ -423,6 +431,12 @@ It 'throws when a mapped column is missing from the data row' {
 - gemeinsame Hilfsfunktionen definieren.
 
 Veränderlicher Zustand, der von einem Test beeinflusst werden kann, gehört nicht in `BeforeAll`.
+
+Platzierung (gültig für Pester 5, das unterstützte Ziel):
+
+- Ein `BeforeAll` auf Datei-Ebene (außerhalb aller `Describe`) gilt für die ganze Datei — dort werden gemeinsame Funktionen per Dot-Sourcing geladen, damit jeder `Describe`-Block sie sieht.
+- Ein `BeforeAll` innerhalb eines `Describe` ist nur in diesem Block sichtbar; benachbarte `Describe`-Blöcke sehen ihn nicht.
+- Pro Block maximal ein `BeforeAll`: Pester 5 führt von mehreren `BeforeAll` in einem Block nur den letzten aus (Pester 6 führt alle aus — gegen Pester 6 geschriebene Tests schlagen deshalb unter Pester 5 fehl). Mehrere Setup-Schritte in einen Block zusammenführen.
 
 ### `BeforeEach`
 
@@ -749,7 +763,7 @@ Nach dem grünen Testlauf kann die Implementierung verbessert werden. Dabei müs
 Nach dem fokussierten Zyklus folgen immer:
 
 ```powershell
-Invoke-Pester -Path ./test -Output Detailed
+pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -Output Detailed"
 pwsh -File test/test_FillPDF.ps1
 ```
 
@@ -800,14 +814,16 @@ Beim Hinzufügen einer Testdatei:
 - [ ] Relevante Fehlerpfade sind automatisiert geprüft.
 - [ ] Es wurden keine unnötigen Mocks eingeführt.
 - [ ] Der fokussierte Test läuft erfolgreich.
-- [ ] `Invoke-Pester -Path ./test -Output Detailed` läuft erfolgreich.
+- [ ] Die Pester-Suite läuft in einem frischen pwsh-Prozess erfolgreich (One-Liner siehe Hinweis in „Gesamte Pester-Suite“).
 - [ ] `pwsh -File test/test_FillPDF.ps1` läuft erfolgreich.
 - [ ] Änderungen an Testkonventionen oder Projektstruktur sind dokumentiert.
 
 ## Kurzreferenz
 
 ```powershell
-# Gesamte Pester-Suite
+# Gesamte Pester-Suite — vorher Pester pinnen und in frischem Prozess laufen
+# (siehe Hinweis in „Gesamte Pester-Suite"):
+#   Import-Module Pester -RequiredVersion 5.7.1
 Invoke-Pester -Path ./test -Output Detailed
 
 # Einzelne Testdatei
@@ -824,7 +840,7 @@ Invoke-Pester `
 # Smoke-Test
 pwsh -File test/test_FillPDF.ps1
 
-# Vollständige Verifikation
-Invoke-Pester -Path ./test -Output Detailed
+# Vollständige Verifikation (frischer Prozess, Pester 5.7.1 gepinnt)
+pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -Output Detailed"
 pwsh -File test/test_FillPDF.ps1
 ```

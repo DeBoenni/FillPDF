@@ -38,7 +38,7 @@ function ConvertFrom-ClipboardTable {
         return [pscustomobject]@{ Columns = [string[]]@(); Rows = @() }
     }
 
-    $columns = @($lines[0] -split "`t", -1)
+    $columns = @($lines[0] -split "`t", 0)
     $used = @{}
     for ($i = 0; $i -lt $columns.Count; $i++) {
         $name = $columns[$i]
@@ -54,7 +54,7 @@ function ConvertFrom-ClipboardTable {
     if ($lines.Count -gt 1) { $dataLines = @($lines[1..($lines.Count - 1)]) }
 
     $rows = @(foreach ($line in $dataLines) {
-        $cells = @($line -split "`t", -1)
+        $cells = @($line -split "`t", 0)
         $hash = [ordered]@{}
         for ($i = 0; $i -lt $columns.Count; $i++) {
             $hash[$columns[$i]] = if ($i -lt $cells.Count) { $cells[$i] } else { '' }

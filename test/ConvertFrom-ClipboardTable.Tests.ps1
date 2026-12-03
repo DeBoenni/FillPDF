@@ -54,7 +54,7 @@ Describe 'ConvertFrom-ClipboardTable' {
     }
 
     It 'behält Zellen mit Semikolon und Anführungszeichen unverändert' {
-        $table = ConvertFrom-ClipboardTable -Text "A`tB`n\"x;y\"`t\"z\""
+        $table = ConvertFrom-ClipboardTable -Text "A`tB`n`"x;y`"`t`"z`""
 
         $table.Rows[0].A | Should -Be '"x;y"'
         $table.Rows[0].B | Should -Be '"z"'

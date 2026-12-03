@@ -1,12 +1,12 @@
 #Requires -Version 7.0
 
-Describe 'ConvertTo-FieldMap' {
+BeforeAll {
+    # ConvertTo-DateString seit Task 2 des extended-mapping-Plans: pro-Feld-dateFormat.
+    . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-DateString.ps1')
+    . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-FieldMap.ps1')
+}
 
-    BeforeAll {
-        # ConvertTo-DateString seit Task 2 des extended-mapping-Plans: pro-Feld-dateFormat.
-        . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-DateString.ps1')
-        . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-FieldMap.ps1')
-    }
+Describe 'ConvertTo-FieldMap' {
 
     It 'maps PDF field names to the values of the mapped CSV columns' {
         $row = [pscustomobject]@{ LangerText = 'Ein langer Text'; ComicText = 'Pff!' }
