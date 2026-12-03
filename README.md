@@ -247,6 +247,7 @@ Für `test/pdf-templates/test.pdf` sind das `Kombinationsfeld 1`, `Markierfeld 1
 
 Für erste Tests mit grafischer Oberfläche gibt es einen PoC auf WPF-Basis — eine dünne Schale um
 die CLI, die den Kern unverändert lässt (Design: [ADR 0008](docs/adr/0008-gui-design-and-wpf-poc.md),
+Erweiterung: [ADR 0009](docs/adr/0009-gui-extension-manual-table-mapping-editor-themes.md),
 Plan: [docs/plans/gui-poc/plan.md](docs/plans/gui-poc/plan.md)):
 
 ```powershell
@@ -255,9 +256,15 @@ pwsh -STA -File gui\FillPdfGui.ps1
 
 - Drag & Drop oder Dateidialog für PDF-Vorlage, Datendatei (`.csv`/`.xlsx`) und Mapping-JSON; die
   AcroForm-Feldnamen der Vorlage lassen sich direkt auslesen und per Auto-Mapping übernehmen.
-- Bearbeitbare Datentabelle: Zellen direkt editieren, Zeilen hinzufügen/löschen, TSV aus der
-  Zwischenablage (z. B. aus Excel) einfügen. Eine unbearbeitete Datendatei wird 1:1 an `-Data`
-  durchgereicht; eine bearbeitete Tabelle wird als temporäre semikolongetrennte CSV übergeben.
+- Bearbeitbare Datentabelle: manuell über „Neue Tabelle …“ mit eigenen Spalten erstellen (Spalten
+  danach hinzufügen/umbenennen/löschen), Zellen direkt editieren, Zeilen hinzufügen/löschen
+  (auch Entf), TSV aus der Zwischenablage einfügen (auch Strg+V), Tabelle als CSV speichern.
+  Eine unbearbeitete Datendatei wird 1:1 an `-Data` durchgereicht; eine bearbeitete Tabelle wird
+  als temporäre semikolongetrennte CSV übergeben.
+- Mapping-Editor: strukturiertes Grid (PDF-Feld → Spalte als ComboBoxen) plus JSON-Rohansicht mit
+  expliziter Sync-Richtung („Grid → JSON“ / „JSON → Grid“); erweiterte Specs (`variable`/`env`/
+  `value`/`concat` + `dateFormat`, ADR 0007) bleiben im JSON bearbeitbar; Mapping als JSON speichern.
+- Menüleiste unter der Titelleiste: Thema wechseln (Hell/Dunkel) und Über-Dialog.
 - Ausgabeverzeichnis frei wählbar (Standard `out\`); der Lauf geht als pwsh-Kindprozess an
   `FillPdf.ps1`, Protokoll und Exitcode erscheinen in der GUI.
 - Ergebnisliste der geschriebenen PDFs mit Öffnen im System-Viewer.

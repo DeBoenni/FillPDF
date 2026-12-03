@@ -66,28 +66,31 @@ loading a file never set `DataDirty`, so the edit was silently dropped at run ti
 
 - [x] ADR 0009 — extension decisions (dialog + column toolbar, mapping grid + JSON raw view with\r
   explicit sync, menu bar under the title bar, Hell/Dunkel themes not persisted, wiring fixes)\r
-- [ ] Pure helpers in `gui/functions/` + Pester tests (red-green):\r
+- [x] Pure helpers in `gui/functions/` + Pester tests (red-green):\r
   - `ConvertFrom-ColumnList.ps1` — column names one per line → sanitized unique names\r
-    (empty → `Spalte_N`, duplicates → `_2`; optional `-ExistingColumns`)\r
-  - `ConvertTo-TableRows.ps1` — re-key row objects to a new column set (keep/drop/add)\r
+    (blank lines dropped, duplicates → `_2`; optional `-ExistingColumns`)\r
+  - `ConvertTo-TableRows.ps1` — re-key row objects to a new column set (keep/drop/add,\r
+    `-Rename` keeps values on rename)\r
   - `ConvertFrom-MappingJson.ps1` / `ConvertTo-MappingJson.ps1` — JSON box ↔ grid entries;\r
     extended (object) specs are preserved aside by the GUI, grid wins on conflicts\r
-- [ ] `test/FillPdfGui.Tests.ps1` — static guard, runs without WPF: XAML well-formed, every\r
+- [x] `test/FillPdfGui.Tests.ps1` — static guard, runs without WPF: XAML well-formed, every\r
   `x:Name` referenced in the ps1, FindName list == x:Name set, every named Button/MenuItem has\r
-  an `Add_*` handler in the ps1\r
-- [ ] XAML `gui/FillPdfGui.xaml` — menu bar (Ansicht → Thema → Hell/Dunkel; Hilfe → Über),\r
+  an `Add_*` handler in the ps1, theme keys == XAML resource keys, ps1 parses clean (AST)\r
+- [x] XAML `gui/FillPdfGui.xaml` — menu bar (Ansicht → Thema → Hell/Dunkel; Hilfe → Über),\r
   colors as window resource keys with `{DynamicResource}`, table toolbar (Neue Tabelle …,\r
   Spalte +/umbenennen/löschen + column combo, Tabelle als CSV speichern …), mapping grid +\r
   JSON → Grid / Grid → JSON + Mapping als JSON speichern …\r
-- [ ] Dialogs `gui/dialogs/` — `NewTableDialog.xaml`, `InputDialog.xaml`, `AboutDialog.xaml`\r
-- [ ] `gui/FillPdfGui.ps1` — Apply-Theme + menu wiring, About, new-table/column ops,\r
-  mapping grid ↔ JSON sync (auto-mapping fills the grid), save buttons, missing wiring\r
-  (`CellEditEnding` → DataDirty, TxtRunStatus, Ctrl+V / Delete shortcuts)\r
-- [ ] Verification: Pester 5.7.1 suite in a fresh process, smoke harness `test/test_FillPDF.ps1`,\r
-  static XAML/ps1 checks; then the manual Windows steps below extended for the new UI\r
-  (Neue Tabelle → Spalten definieren → Zeile + → Zellen editieren → Auto-Mapping → Grid → JSON\r
+- [x] Dialogs `gui/dialogs/` — `NewTableDialog.xaml`, `InputDialog.xaml`, `AboutDialog.xaml`\r
+- [x] `gui/FillPdfGui.ps1` — Apply-Theme + menu wiring, About, new-table/column ops,\r
+  mapping grid ↔ JSON sync (auto-mapping fills the grid, mapping file load syncs to grid),\r
+  save buttons, missing wiring (`CellEditEnding` → DataDirty, TxtRunStatus, Ctrl+V / Entf)\r
+- [x] Headless verification (2026-12-03): Pester 5.7.1 full suite in a fresh process\r
+  (147 passed / 0 failed), smoke harness `test/test_FillPDF.ps1` exit 0, all 4 XAML files\r
+  parse via `XamlReader` in an STA process and every FindName lookup succeeds, ps1 AST clean\r
+- [ ] Manual Windows verification of the new UI (see below), then ADR 0008/0009 → Accepted:\r
+  Neue Tabelle → Spalten definieren → Zeile + → Zellen editieren → Auto-Mapping → Grid → JSON\r
   → Lauf; Spalte umbenennen/löschen; JSON → Grid mit erweiterten Einträgen; Thema wechseln;\r
-  Über-Dialog)\r
+  Über-Dialog; Tabelle/Mapping speichern\r
 
 ## Out of scope (recorded in ADR 0008, needs its own ADR when picked up)
 

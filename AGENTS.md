@@ -71,12 +71,19 @@ test/
     mapping_CombinationFields.json # field mapping for test_CombinationFields.pdf + test_CombinationFields.csv
   *.Tests.ps1                # Pester unit tests (add these; see testing-patterns.md)
 gui/
-  FillPdfGui.ps1             # GUI proof of concept (ADR 0008): WPF thin shell, start with
-                             # `pwsh -STA -File gui/FillPdfGui.ps1` on Windows; never loads iText in
-                             # its own process — all PDF work runs in child pwsh processes (ADR 0004)
-  FillPdfGui.xaml            # WPF layout: drop zones, editable DataGrid, mapping box, log, output list
+  FillPdfGui.ps1             # GUI proof of concept (ADR 0008, extension ADR 0009): WPF thin shell,
+                             # start with `pwsh -STA -File gui/FillPdfGui.ps1` on Windows; never loads
+                             # iText in its own process — all PDF work runs in child pwsh processes (ADR 0004)
+  FillPdfGui.xaml            # WPF layout: menu bar (theme/About), drop zones, editable DataGrids
+                             # (data table + mapping grid), mapping JSON box, log, output list;
+                             # colors are window resource keys (DynamicResource) for Hell/Dunkel themes
+  dialogs/                   # small dialog XAML parsed at runtime: NewTableDialog, InputDialog, AboutDialog
   functions/
     ConvertFrom-ClipboardTable.ps1 # TSV clipboard text -> columns + row objects (unit-tested in test/)
+    ConvertFrom-ColumnList.ps1     # column names one per line -> unique column list (unit-tested)
+    ConvertTo-TableRows.ps1        # re-key row objects to a new column set, optional -Rename (unit-tested)
+    ConvertFrom-MappingJson.ps1    # mapping JSON -> simple grid entries + preserved extended specs
+    ConvertTo-MappingJson.ps1      # grid entries + extended specs -> mapping JSON (both unit-tested)
 docs/adr/
   0001-....md                # architecture decision records, numbered; 0003 records the XLSX import,
                              # 0004 the per-run process isolation, 0005 the choice-field baseline repair
@@ -123,11 +130,17 @@ out/                         # generated PDFs (gitignored)
   `Update-ChoiceFieldAppearances`, which rewrites negative first-`Td` baselines in `/Ch`
   appearance streams to the metric-centered position (guarded by `y < 0` and
   corrected-`y` > current-`y`, so it is idempotent and self-disabling) — see ADR 0005.
-- **GUI (PoC, ADR 0008)**: `gui/FillPdfGui.ps1` is a thin WPF shell around the CLI — it never loads
-  iText in its own long-lived process (ADR 0004); field-name reads, data-file reads and the fill
-  run all go to child pwsh processes, and the core (`FillPdf.ps1`/`functions/`) stays unchanged.
+- **GUI (PoC, ADR 0008 + ADR 0009)**: `gui/FillPdfGui.ps1` is a thin WPF shell around the CLI — it
+  never loads iText in its own long-lived process (ADR 0004); field-name reads, data-file reads and
+  the fill run all go to child pwsh processes, and the core (`FillPdf.ps1`/`functions/`) stays
+  unchanged. Features: drag & drop/dialogs for template/data/mapping, manual table creation
+  ("Neue Tabelle …" + column toolbar), TSV paste, structured mapping grid with JSON raw view and
+  explicit sync buttons, menu bar with Hell/Dunkel themes (not persisted) and About dialog.
   Start on Windows with `pwsh -STA -File gui/FillPdfGui.ps1`. Design:
-  `docs/adr/0008-gui-design-and-wpf-poc.md`, plan: `docs/plans/gui-poc/plan.md`.
+  `docs/adr/0008-gui-design-and-wpf-poc.md`, `docs/adr/0009-gui-extension-manual-table-mapping-editor-themes.md`,
+  plan: `docs/plans/gui-poc/plan.md`. Pure GUI helpers live in `gui/functions/` and are unit-tested
+  in `test/` (incl. the WPF-free static wiring check `test/FillPdfGui.Tests.ps1`); the window itself
+  is verified manually on Windows per the plan.
 - **Process isolation**: `FillPdf.ps1` relaunches itself once in a child pwsh per run
   (ADR 0004) so a .NET 11 JIT miscompilation inside iText cannot poison later runs
   (analysis: `docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`). Recursion
