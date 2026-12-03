@@ -1,0 +1,28 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Name="Dialog"
+        Title="Neue Tabelle" Width="440" Height="340"
+        WindowStartupLocation="CenterOwner" FontSize="13"
+        Background="{DynamicResource WindowBackground}">
+  <Grid Margin="10">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
+    </Grid.RowDefinitions>
+    <TextBlock Grid.Row="0" TextWrapping="Wrap" Margin="0,0,0,6"
+               Text="Spaltennamen der neuen Tabelle — einer pro Zeile (leer/doppelt wird automatisch eindeutig gemacht):"
+               Foreground="{DynamicResource TextBrush}"/>
+    <TextBox Grid.Row="1" x:Name="TxtColumns" AcceptsReturn="True" TextWrapping="NoWrap"
+             VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+             FontFamily="Consolas"
+             Background="{DynamicResource InputBackground}" Foreground="{DynamicResource InputForeground}"/>
+    <CheckBox Grid.Row="2" x:Name="ChkEmptyRow" Content="mit einer leeren Zeile starten"
+              IsChecked="True" Margin="0,8,0,8" Foreground="{DynamicResource TextBrush}"/>
+    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+      <Button x:Name="BtnOk" Content="Tabelle erstellen" Width="140" Margin="0,0,6,0" IsDefault="True"/>
+      <Button x:Name="BtnCancel" Content="Abbrechen" Width="100" IsCancel="True"/>
+    </StackPanel>
+  </Grid>
+</Window>

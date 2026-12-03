@@ -5,12 +5,17 @@
     Startet die FillPDF-GUI (Proof of Concept).
 
 .DESCRIPTION
-    WPF-Oberfläche als dünne Schale um die CLI (Design: docs/adr/0008-gui-design-and-wpf-poc.md):
+    WPF-Oberfläche als dünne Schale um die CLI (Design: docs/adr/0008-gui-design-and-wpf-poc.md,
+    Erweiterung: docs/adr/0009-gui-extension-manual-table-mapping-editor-themes.md):
     Drag & Drop oder Dateidialog für PDF-Vorlage, Datendatei (CSV/XLSX) und Mapping-JSON;
     AcroForm-Feldnamen der Vorlage auslesen und per Auto-Mapping übernehmen; bearbeitbare
-    Datentabelle (Zellen editieren, Zeilen hinzufügen/löschen, TSV aus der Zwischenablage
-    einfügen); wählbares Ausgabeverzeichnis; Lauf als pwsh-Kindprozess an FillPdf.ps1 mit
-    Protokoll und Exitcode; Ergebnisliste der geschriebenen PDFs mit Öffnen im System-Viewer.
+    Datentabelle (manuell über 'Neue Tabelle …' mit eigenen Spalten erstellen, Datei laden,
+    TSV aus der Zwischenablage einfügen, Zellen editieren, Zeilen und Spalten
+    hinzufügen/löschen/umbenennen, Tabelle als CSV speichern); strukturierter Mapping-Editor
+    (Grid: PDF-Feld → Spalte) mit JSON-Rohansicht und expliziter Sync-Richtung; Menüleiste mit
+    Thema (Hell/Dunkel) und Über-Dialog; wählbares Ausgabeverzeichnis; Lauf als
+    pwsh-Kindprozess an FillPdf.ps1 mit Protokoll und Exitcode; Ergebnisliste der
+    geschriebenen PDFs mit Öffnen im System-Viewer.
 
     Die GUI lädt iText nie in ihrem eigenen langlebigen Prozess (ADR 0004): Feldnamen lesen,
     Datendateien lesen und der Fülllauf laufen alle in pwsh-Kindprozessen. Der Kern
@@ -26,8 +31,10 @@
     JSON-Datei übergeben. Temp-Dateien werden nach dem Lauf gelöscht.
 
 .NOTES
-    PoC-Grenzen (ADR 0008): kein eingebetteter PDF-Viewer (System-Viewer via Start-Process),
-    kein strukturierter Mapping-Editor (JSON-Textbox), keine Zeilenumbrüche in Zellwerten.
+    PoC-Grenzen (ADR 0008/0009): kein eingebetteter PDF-Viewer (System-Viewer via
+    Start-Process); erweiterte Mapping-Specs (variable/env/value/concat + dateFormat) bleiben
+    in der JSON-Rohansicht editierbar, das Grid zeigt nur einfache Feld→Spalte-Einträge;
+    keine Zeilenumbrüche in Zellwerten; Themen werden nicht persistiert (bewusst, ADR 0009).
 #>
 [CmdletBinding()]
 param()
@@ -57,25 +64,61 @@ catch {
     exit 1
 }
 
-# Reiner GUI-Helfer (TSV-Zwischenablage -> Spalten + Zeilen), ohne WPF testbar.
+# Reine GUI-Helfer (ohne WPF testbar, siehe test/*.Tests.ps1).
 . (Join-Path $PSScriptRoot 'functions' 'ConvertFrom-ClipboardTable.ps1')
+. (Join-Path $PSScriptRoot 'functions' 'ConvertFrom-ColumnList.ps1')
+. (Join-Path $PSScriptRoot 'functions' 'ConvertTo-TableRows.ps1')
+. (Join-Path $PSScriptRoot 'functions' 'ConvertFrom-MappingJson.ps1')
+. (Join-Path $PSScriptRoot 'functions' 'ConvertTo-MappingJson.ps1')
 
 # ---------------------------------------------------------------------------------------------------------------- #
 # Zustand
 
 $script:RepoRoot = Split-Path -Parent $PSScriptRoot
 $script:TemplatePath = ''
+$script:TemplateFields = [string[]]@()
 $script:DataPath = ''
 $script:DataDirty = $false
 $script:Columns = [string[]]@()
 $script:Rows = [System.Collections.ObjectModel.ObservableCollection[object]]::new()
+$script:MappingSimple = [System.Collections.ObjectModel.ObservableCollection[object]]::new()
+$script:MappingExtended = [ordered]@{}
+$script:MapFieldColumn = $null
+$script:MapColumnColumn = $null
 $script:RunProcess = $null
 $script:TempDir = $null
 $script:ButtonNames = @(
     'BtnBrowseTemplate', 'BtnFields', 'BtnBrowseData', 'BtnLoadData',
     'BtnBrowseMapping', 'BtnAutoMap', 'BtnPaste', 'BtnAddRow', 'BtnDelRow', 'BtnClear',
+    'BtnNewTable', 'BtnAddCol', 'BtnRenameCol', 'BtnDelCol', 'BtnSaveTable',
+    'BtnMapAddRow', 'BtnMapDelRow', 'BtnGridToJson', 'BtnJsonToGrid', 'BtnSaveMapping',
     'BtnBrowseOutput', 'BtnRun', 'BtnRefresh', 'BtnOpen', 'BtnOpenFolder'
 )
+
+# Themes (ADR 0009): Schlüssel der Window.Resources, Hell ist Default, nichts wird persistiert.
+$script:ThemeKeys = @(
+    'WindowBackground', 'PanelBackground', 'TextBrush', 'MutedBrush',
+    'DropBackground', 'DropBorderBrush', 'InputBackground', 'InputForeground',
+    'LogBackground', 'LogForeground', 'StatusBackground'
+)
+$script:Themes = @{
+    Hell = @{
+        WindowBackground = '#FFFFFFFF'; PanelBackground = '#FFF3F3F3'
+        TextBrush = '#FF222222'; MutedBrush = '#FF666666'
+        DropBackground = '#FFF6F6F6'; DropBorderBrush = '#FF999999'
+        InputBackground = '#FFFFFFFF'; InputForeground = '#FF222222'
+        LogBackground = '#FFFFFFFF'; LogForeground = '#FF222222'
+        StatusBackground = '#FFE8E8E8'
+    }
+    Dunkel = @{
+        WindowBackground = '#FF1E1E1E'; PanelBackground = '#FF2D2D30'
+        TextBrush = '#FFEDEDED'; MutedBrush = '#FF9A9A9A'
+        DropBackground = '#FF252526'; DropBorderBrush = '#FF555555'
+        InputBackground = '#FF1E1E1E'; InputForeground = '#FFEDEDED'
+        LogBackground = '#FF1E1E1E'; LogForeground = '#FFD4D4D4'
+        StatusBackground = '#FF252526'
+    }
+}
 
 # ---------------------------------------------------------------------------------------------------------------- #
 # Hilfsfunktionen (UI)
@@ -88,6 +131,16 @@ function Set-Status {
     [CmdletBinding()]
     param([string]$Text)
     $script:Ui.TxtStatus.Text = $Text
+}
+
+function Set-RunStatus {
+    <#
+    .SYNOPSIS
+        Setzt den Text der Lauf-Anzeige im Ausführen-Bereich (TxtRunStatus).
+    #>
+    [CmdletBinding()]
+    param([string]$Text)
+    $script:Ui.TxtRunStatus.Text = $Text
 }
 
 function Add-Log {
@@ -132,6 +185,110 @@ function Update-TableInfo {
     $script:Ui.TxtTableInfo.Text = '{0} Zeile(n) x {1} Spalte(n)' -f $script:Rows.Count, $script:Columns.Count
 }
 
+function Update-TableModel {
+    <#
+    .SYNOPSIS
+        Setzt Spalten + Zeilen der Datentabelle atomar und aktualisiert alle abhängigen
+        Anzeigen (DataGrid-Spalten, Spalten-ComboBox, Mapping-Spalten-ComboBox, Infozeile).
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)][AllowEmptyCollection()][string[]]$Columns,
+        [AllowEmptyCollection()][object[]]$Rows = @()
+    )
+    $script:Columns = [string[]]$Columns
+    $script:Rows.Clear()
+    foreach ($row in $Rows) { $script:Rows.Add($row) }
+    Rebuild-GridColumns
+    $script:Ui.CmbColumn.ItemsSource = $script:Columns
+    if ($script:Columns.Count -gt 0) { $script:Ui.CmbColumn.SelectedIndex = 0 }
+    else { $script:Ui.CmbColumn.SelectedIndex = -1 }
+    Update-MappingComboSources
+    Update-TableInfo
+}
+
+function Rebuild-MappingColumns {
+    <#
+    .SYNOPSIS
+        Baut die Spalten des Mapping-Grids (PDF-Feld → Spalte als ComboBoxen) neu auf.
+    #>
+    [CmdletBinding()]
+    param()
+    $grid = $script:Ui.GridMapping
+    $grid.Columns.Clear()
+
+    $colField = [System.Windows.Controls.DataGridComboBoxColumn]::new()
+    $colField.Header = 'PDF-Feld'
+    $bindField = [System.Windows.Data.Binding]::new('Field')
+    $bindField.Mode = [System.Windows.Data.BindingMode]::TwoWay
+    $colField.SelectedItemBinding = $bindField
+    $colField.Width = [System.Windows.Controls.DataGridLength]::new(1, [System.Windows.Controls.DataGridLengthUnitType]::Star)
+    $null = $grid.Columns.Add($colField)
+
+    $colColumn = [System.Windows.Controls.DataGridComboBoxColumn]::new()
+    $colColumn.Header = 'Spalte'
+    $bindColumn = [System.Windows.Data.Binding]::new('Column')
+    $bindColumn.Mode = [System.Windows.Data.BindingMode]::TwoWay
+    $colColumn.SelectedItemBinding = $bindColumn
+    $colColumn.Width = [System.Windows.Controls.DataGridLength]::new(1, [System.Windows.Controls.DataGridLengthUnitType]::Star)
+    $null = $grid.Columns.Add($colColumn)
+
+    $script:MapFieldColumn = $colField
+    $script:MapColumnColumn = $colColumn
+    Update-MappingComboSources
+}
+
+function Update-MappingComboSources {
+    <#
+    .SYNOPSIS
+        Aktualisiert die Auswahllisten der Mapping-ComboBoxen (Vorlagen-Felder, Spalten).
+    #>
+    [CmdletBinding()]
+    param()
+    if ($script:MapFieldColumn) { $script:MapFieldColumn.ItemsSource = @($script:TemplateFields) }
+    if ($script:MapColumnColumn) { $script:MapColumnColumn.ItemsSource = @('') + @($script:Columns) }
+}
+
+function Update-MappingInfo {
+    <#
+    .SYNOPSIS
+        Aktualisiert die Infozeile unter dem Mapping-Grid (einfache/erweiterte Einträge).
+    #>
+    [CmdletBinding()]
+    param()
+    $extCount = @($script:MappingExtended.Keys).Count
+    $text = '{0} einfache Einträge im Grid' -f $script:MappingSimple.Count
+    if ($extCount -gt 0) { $text += (', {0} erweiterte Einträge (nur im JSON bearbeitbar)' -f $extCount) }
+    $script:Ui.TxtMappingInfo.Text = $text
+}
+
+function Apply-Theme {
+    <#
+    .SYNOPSIS
+        Wendet ein Theme an, indem die Window-Resource-Schlüssel neu belegt werden
+        (ADR 0009: Hell/Dunkel, nicht persistiert).
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory = $true)][ValidateSet('Hell', 'Dunkel')][string]$Name)
+    $converter = [System.Windows.Media.BrushConverter]::new()
+    foreach ($key in $script:ThemeKeys) {
+        $script:Ui.Window.Resources[$key] = $converter.ConvertFromString($script:Themes[$Name][$key])
+    }
+    $script:Ui.MenuThemeLight.IsChecked = ($Name -eq 'Hell')
+    $script:Ui.MenuThemeDark.IsChecked = ($Name -eq 'Dunkel')
+}
+
+function Copy-ThemeTo {
+    <#
+    .SYNOPSIS
+        Kopiert die aktuellen Theme-Ressourcen in ein Dialogfenster (damit Dialoge
+        im gewählten Thema erscheinen).
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory = $true)][System.Windows.Window]$Target)
+    foreach ($key in $script:ThemeKeys) { $Target.Resources[$key] = $script:Ui.Window.Resources[$key] }
+}
+
 function Rebuild-GridColumns {
     <#
     .SYNOPSIS
@@ -165,6 +322,94 @@ function Refresh-OutputList {
         $files = @(Get-ChildItem -LiteralPath $dir -Filter '*.pdf' -File | Sort-Object LastWriteTime -Descending)
         foreach ($f in $files) { $null = $script:Ui.LstOutput.Items.Add($f) }
     }
+}
+
+# ---------------------------------------------------------------------------------------------------------------- #
+# Dialoge (gui/dialogs/*.xaml, zur Laufzeit geparst wie das Hauptfenster)
+
+function New-DialogWindow {
+    <#
+    .SYNOPSIS
+        Lädt ein Dialog-XAML aus gui/dialogs/, setzt den Owner, kopiert das aktuelle Theme
+        und gibt Fenster + FindName-Zuordnung zurück.
+    #>
+    [CmdletBinding()]
+    param([Parameter(Mandatory = $true)][string]$File)
+    $path = Join-Path $PSScriptRoot 'dialogs' $File
+    $xaml = Get-Content -LiteralPath $path -Raw
+    $win = [System.Windows.Window][Windows.Markup.XamlReader]::Parse($xaml)
+    $win.Owner = $script:Ui.Window
+    Copy-ThemeTo -Target $win
+    $ui = @{}
+    foreach ($m in [regex]::Matches($xaml, 'x:Name="([^"]+)"')) { $ui[$m.Groups[1].Value] = $win.FindName($m.Groups[1].Value) }
+    return @{ Window = $win; Ui = $ui }
+}
+
+function Show-InputDialog {
+    <#
+    .SYNOPSIS
+        Zeigt den allgemeinen Eingabedialog (ein Textfeld) und gibt den Text oder $null (Abbruch).
+    #>
+    [CmdletBinding()]
+    param(
+        [Parameter(Mandatory = $true)][string]$Title,
+        [Parameter(Mandatory = $true)][string]$Label,
+        [string]$DefaultText = ''
+    )
+    $d = New-DialogWindow -File 'InputDialog.xaml'
+    $d.Window.Title = $Title
+    $d.Ui.TxtLabel.Text = $Label
+    $d.Ui.TxtValue.Text = $DefaultText
+    $d.Ui.BtnOk.Add_Click({ $d.Window.DialogResult = $true })
+    $null = $d.Ui.TxtValue.Focus()
+    $d.Ui.TxtValue.SelectAll()
+    if ($d.Window.ShowDialog() -eq $true) { return $d.Ui.TxtValue.Text }
+    return $null
+}
+
+function Show-NewTableDialog {
+    <#
+    .SYNOPSIS
+        Zeigt den 'Neue Tabelle …'-Dialog und gibt @{ ColumnsText; EmptyRow } oder $null (Abbruch).
+    #>
+    [CmdletBinding()]
+    param()
+    $d = New-DialogWindow -File 'NewTableDialog.xaml'
+    $d.Ui.BtnOk.Add_Click({ $d.Window.DialogResult = $true })
+    if ($d.Window.ShowDialog() -eq $true) {
+        return [pscustomobject]@{ ColumnsText = $d.Ui.TxtColumns.Text; EmptyRow = [bool]$d.Ui.ChkEmptyRow.IsChecked }
+    }
+    return $null
+}
+
+function Show-AboutDialog {
+    <#
+    .SYNOPSIS
+        Zeigt den Über-Dialog (PoC-Status, Architektur-Hinweise, Lizenz).
+    #>
+    [CmdletBinding()]
+    param()
+    $d = New-DialogWindow -File 'AboutDialog.xaml'
+    $d.Ui.TxtAbout.Text = @"
+FillPDF-GUI — Proof of Concept (PowerShell 7 + WPF)
+
+Start:  pwsh -STA -File gui\FillPdfGui.ps1
+
+Die GUI ist eine dünne Schale um die CLI (ADR 0008, Erweiterung ADR 0009): Sie lädt iText nie
+in ihrem eigenen Prozess (ADR 0004) — Feldnamen lesen, Datendateien lesen und der Fülllauf
+laufen alle in pwsh-Kindprozessen. Der Kern (FillPdf.ps1, functions/) bleibt unverändert.
+
+Design: docs\adr\0008-gui-design-and-wpf-poc.md, docs\adr\0009-gui-extension-manual-table-mapping-editor-themes.md
+Plan:   docs\plans\gui-poc\plan.md
+
+PowerShell: $($PSVersionTable.PSVersion)
+
+iText (lib\) steht unter der AGPL v3 — bei Weitergabe die Lizenzbedingungen beachten.
+Keine Netzwerkzugriffe, keine Telemetrie; Eingaben (PDF, CSV/XLSX, Mapping) werden als
+untrusted behandelt.
+"@
+    $d.Ui.BtnOk.Add_Click({ $d.Window.DialogResult = $true })
+    $null = $d.Window.ShowDialog()
 }
 
 # ---------------------------------------------------------------------------------------------------------------- #
@@ -208,8 +453,10 @@ function Read-TemplateFields {
         'ConvertTo-Json -Compress -InputObject @(Get-PdfFieldNames -Path $env:FILLPDF_GUI_TEMPLATE)'
     )
     $fields = @($json | ConvertFrom-Json)
+    $script:TemplateFields = [string[]]$fields
     $script:Ui.LstFields.Items.Clear()
     foreach ($f in $fields) { $null = $script:Ui.LstFields.Items.Add($f) }
+    Update-MappingComboSources
     return $fields
 }
 
@@ -245,39 +492,280 @@ function Import-DataFile {
     $json = Invoke-CoreCommand -CommandText $cmd
     $parsed = @($json | ConvertFrom-Json)
     if ($parsed.Count -eq 0) { throw "no data rows found in '$Path'" }
-    $script:Columns = [string[]]@($parsed[0].PSObject.Properties.Name)
-    $script:Rows.Clear()
-    foreach ($row in $parsed) { $script:Rows.Add($row) }
-    Rebuild-GridColumns
+    Update-TableModel -Columns ([string[]]@($parsed[0].PSObject.Properties.Name)) -Rows $parsed
     $script:DataDirty = $false
-    Update-TableInfo
 }
 
 function Load-MappingFile {
     <#
     .SYNOPSIS
-        Lädt eine Mapping-JSON-Datei in das Bearbeitungsfeld.
+        Lädt eine Mapping-JSON-Datei in das Bearbeitungsfeld und übernimmt sie ins Grid
+        (JSON → Grid; erweiterte Specs bleiben im JSON erhalten).
     #>
     [CmdletBinding()]
     param([Parameter(Mandatory = $true)][string]$Path)
     $script:Ui.TxtMappingJson.Text = Get-Content -LiteralPath $Path -Raw
     Set-FileLabel -Path $Path -ControlName 'TxtMapping'
+    Sync-JsonToGrid
     Set-Status ('Mapping geladen: ' + [System.IO.Path]::GetFileName($Path))
 }
 
 function New-AutoMapping {
     <#
     .SYNOPSIS
-        Erzeugt ein Mapping, das jedes Vorlagenfeld auf die gleichnamige Spalte abbildet.
+        Erzeugt ein Mapping, das jedes Vorlagenfeld auf die gleichnamige Spalte abbildet —
+        als Grid-Einträge (ADR 0009), die anschließend per Grid → JSON ins JSON-Feld wandern.
     #>
     [CmdletBinding()]
     param()
     $fields = @(Read-TemplateFields)
     if ($fields.Count -eq 0) { throw 'the template has no AcroForm fields' }
-    $map = [ordered]@{}
-    foreach ($f in $fields) { $map[$f] = $f }
-    $script:Ui.TxtMappingJson.Text = $map | ConvertTo-Json -Depth 3
-    Set-Status ('Auto-Mapping mit ' + $fields.Count + ' Feld(er) erzeugt. Spaltennamen in der Tabelle anpassen, falls nötig.')
+    $script:MappingSimple.Clear()
+    foreach ($f in $fields) { $script:MappingSimple.Add([pscustomobject]@{ Field = $f; Column = $f }) }
+    Update-MappingInfo
+    Sync-GridToJson
+    Set-Status ('Auto-Mapping mit ' + $fields.Count + ' Feld(er) im Grid erzeugt. Spaltennamen in der Tabelle anpassen, falls nötig.')
+}
+
+function Sync-GridToJson {
+    <#
+    .SYNOPSIS
+        Übernimmt die einfachen Grid-Einträge (+ die erhaltenen erweiterten Specs) ins
+        Mapping-JSON-Feld (Richtung 'Grid → JSON').
+    #>
+    [CmdletBinding()]
+    param()
+    try {
+        $script:Ui.TxtMappingJson.Text = ConvertTo-MappingJson -Simple @($script:MappingSimple) -Extended $script:MappingExtended
+        Set-Status 'Grid ins JSON übernommen.'
+    }
+    catch {
+        Add-Log ('Fehler: ' + $_.Exception.Message)
+        Set-Status 'Grid → JSON fehlgeschlagen — siehe Protokoll.'
+    }
+}
+
+function Sync-JsonToGrid {
+    <#
+    .SYNOPSIS
+        Parst das Mapping-JSON-Feld und füllt das Grid (Richtung 'JSON → Grid'). Erweiterte
+    .DESCRIPTION
+        String-Werte landen als Grid-Zeilen; Objekt-Werte (erweiterte Specs, ADR 0007) werden
+        in $script:MappingExtended aufbewahrt und bleiben im JSON bearbeitbar (Anzeige in
+        TxtMappingInfo).
+    #>
+    [CmdletBinding()]
+    param()
+    $text = $script:Ui.TxtMappingJson.Text.Trim()
+    if (-not $text) { Set-Status 'Das JSON-Feld ist leer — nichts zu übernehmen.'; return }
+    try {
+        $parsed = ConvertFrom-MappingJson -JsonText $text
+    }
+    catch {
+        Add-Log ('Fehler: ' + $_.Exception.Message)
+        Set-Status 'JSON → Grid fehlgeschlagen — siehe Protokoll.'
+        return
+    }
+    $script:MappingExtended = $parsed.Extended
+    $script:MappingSimple.Clear()
+    foreach ($e in $parsed.Simple) { $script:MappingSimple.Add([pscustomobject]@{ Field = $e.Field; Column = $e.Column }) }
+    Update-MappingInfo
+    Set-Status ('JSON ins Grid übernommen: {0} einfache Einträge.' -f $parsed.Simple.Count)
+}
+
+# ---------------------------------------------------------------------------------------------------------------- #
+# Tabellen-Operationen (manuelles Erstellen/Erweitern, ADR 0009)
+
+function New-TableFromDialog {
+    <#
+    .SYNOPSIS
+        "Neue Tabelle …": Spaltennamen aus dem Dialog übernehmen und eine leere Tabelle aufbauen.
+    #>
+    [CmdletBinding()]
+    param()
+    $dlg = Show-NewTableDialog
+    if ($null -eq $dlg) { return }
+    $cols = ConvertFrom-ColumnList -Text $dlg.ColumnsText
+    if ($cols.Count -eq 0) { Set-Status 'Keine Spaltennamen angegeben — Tabelle nicht erstellt.'; return }
+    $rows = @()
+    if ($dlg.EmptyRow) {
+        $hash = [ordered]@{}
+        foreach ($c in $cols) { $hash[$c] = '' }
+        $rows = @([pscustomobject]$hash)
+    }
+    $script:DataPath = ''
+    $script:Ui.TxtData.Text = '(manuell erstellte Tabelle)'
+    Update-TableModel -Columns $cols -Rows $rows
+    $script:DataDirty = $true
+    Set-Status ("Neue Tabelle mit {0} Spalte(n) erstellt — Zeilen über 'Zeile +' anlegen." -f $cols.Count)
+}
+
+function Add-TableColumn {
+    <#
+    .SYNOPSIS
+        Fügt der aktuellen Tabelle eine neue (leere) Spalte hinzu.
+    #>
+    [CmdletBinding()]
+    param()
+    if ($script:Columns.Count -eq 0 -and $script:Rows.Count -eq 0) {
+        Set-Status "Lege zuerst über 'Neue Tabelle …' oder eine Datendatei Spalten an."
+        return
+    }
+    $name = Show-InputDialog -Title 'Spalte hinzufügen' -Label 'Name der neuen Spalte:'
+    if ($null -eq $name) { return }
+    $cols = ConvertFrom-ColumnList -Text $name -ExistingColumns $script:Columns
+    if ($cols.Count -eq 0) { Set-Status 'Der Spaltenname darf nicht leer sein.'; return }
+    $newColumns = @($script:Columns) + $cols
+    $newRows = @(ConvertTo-TableRows -Columns $newColumns -Rows @($script:Rows))
+    Update-TableModel -Columns $newColumns -Rows $newRows
+    $script:DataDirty = $true
+    Set-Status ("Spalte '{0}' hinzugefügt." -f $cols[0])
+}
+
+function Rename-TableColumn {
+    <#
+    .SYNOPSIS
+        Benennt die in der Spalten-ComboBox gewählte Spalte um (Zellwerte bleiben erhalten,
+        Mapping-Einträge auf die alte Spalte werden mitgezogen).
+    #>
+    [CmdletBinding()]
+    param()
+    $old = [string]$script:Ui.CmbColumn.SelectedItem
+    if (-not $old) { Set-Status 'Bitte zuerst eine Spalte in der Liste wählen.'; return }
+    $name = Show-InputDialog -Title 'Spalte umbenennen' -Label "Neuer Name für Spalte '$old':" -DefaultText $old
+    if ($null -eq $name) { return }
+    $others = @($script:Columns | Where-Object { $_ -ne $old })
+    $cols = ConvertFrom-ColumnList -Text $name -ExistingColumns $others
+    if ($cols.Count -eq 0) { Set-Status 'Der Spaltenname darf nicht leer sein.'; return }
+    $new = $cols[0]
+    if ($new -eq $old) { Set-Status 'Der Name hat sich nicht geändert.'; return }
+    $newColumns = [string[]]@($script:Columns | ForEach-Object { if ($_ -eq $old) { $new } else { $_ } })
+    $newRows = @(ConvertTo-TableRows -Columns $newColumns -Rows @($script:Rows) -Rename @{ $new = $old })
+    Update-TableModel -Columns $newColumns -Rows $newRows
+    foreach ($e in $script:MappingSimple) { if ($e.Column -eq $old) { $e.Column = $new } }
+    $script:DataDirty = $true
+    Set-Status ("Spalte '{0}' in '{1}' umbenannt." -f $old, $new)
+}
+
+function Delete-TableColumn {
+    <#
+    .SYNOPSIS
+        Löscht die in der Spalten-ComboBox gewählte Spalte samt Zellwerten (mit Bestätigung);
+        Mapping-Einträge auf die Spalte werden entfernt.
+    #>
+    [CmdletBinding()]
+    param()
+    $old = [string]$script:Ui.CmbColumn.SelectedItem
+    if (-not $old) { Set-Status 'Bitte zuerst eine Spalte in der Liste wählen.'; return }
+    $answer = [System.Windows.MessageBox]::Show(
+        $script:Ui.Window,
+        "Spalte '$old' inklusive aller Zellwerte löschen?",
+        'Spalte löschen',
+        [System.Windows.MessageBoxButton]::YesNo,
+        [System.Windows.MessageBoxImage]::Question)
+    if ($answer -ne [System.Windows.MessageBoxResult]::Yes) { return }
+    $newColumns = [string[]]@($script:Columns | Where-Object { $_ -ne $old })
+    $newRows = @(ConvertTo-TableRows -Columns $newColumns -Rows @($script:Rows))
+    $removed = @($script:MappingSimple | Where-Object { $_.Column -eq $old })
+    foreach ($e in $removed) { $null = $script:MappingSimple.Remove($e) }
+    Update-TableModel -Columns $newColumns -Rows $newRows
+    Update-MappingInfo
+    $script:DataDirty = $true
+    Set-Status ("Spalte '{0}' gelöscht{1}." -f $old, $(if ($removed.Count -gt 0) { ", {0} Mapping-Eintrag(e) entfernt" -f $removed.Count } else { '' }))
+}
+
+function Save-TableAsCsv {
+    <#
+    .SYNOPSIS
+        Speichert die aktuelle Tabelle als semikolongetrennte CSV (UTF-8) und macht die
+        Datei anschließend zur unbearbeiteten Datendatei (1:1 als -Data durchgereicht).
+    #>
+    [CmdletBinding()]
+    param()
+    if ($script:Rows.Count -eq 0 -or $script:Columns.Count -eq 0) {
+        Set-Status 'Die Tabelle ist leer — nichts zu speichern.'
+        return
+    }
+    $dlg = [Microsoft.Win32.SaveFileDialog]::new()
+    $dlg.Filter = 'Semikolon-CSV (*.csv)|*.csv'
+    $dlg.FileName = 'data.csv'
+    if ($dlg.ShowDialog($script:Ui.Window) -eq $true) {
+        $script:Rows | Select-Object -Property $script:Columns |
+            ConvertTo-Csv -Delimiter ';' -NoTypeInformation |
+            Set-Content -LiteralPath $dlg.FileName -Encoding utf8
+        $script:DataPath = $dlg.FileName
+        $script:DataDirty = $false
+        Set-FileLabel -Path $script:DataPath -ControlName 'TxtData'
+        Set-Status ('Tabelle gespeichert: ' + $dlg.FileName)
+    }
+}
+
+function Save-MappingAsJson {
+    <#
+    .SYNOPSIS
+        Speichert den Inhalt des Mapping-JSON-Felds als .json-Datei (nach Validierung).
+    #>
+    [CmdletBinding()]
+    param()
+    $text = $script:Ui.TxtMappingJson.Text.Trim()
+    if (-not $text) { Set-Status 'Das Mapping-JSON ist leer — nichts zu speichern.'; return }
+    try { [void]($text | ConvertFrom-Json) }
+    catch { Set-Status 'Das Mapping ist kein gültiges JSON — nicht gespeichert.'; return }
+    $dlg = [Microsoft.Win32.SaveFileDialog]::new()
+    $dlg.Filter = 'Mapping (*.json)|*.json'
+    $dlg.FileName = 'mapping.json'
+    if ($dlg.ShowDialog($script:Ui.Window) -eq $true) {
+        Set-Content -LiteralPath $dlg.FileName -Value $text -Encoding utf8
+        Set-FileLabel -Path $dlg.FileName -ControlName 'TxtMapping'
+        Set-Status ('Mapping gespeichert: ' + $dlg.FileName)
+    }
+}
+
+function Invoke-PasteFromClipboard {
+    <#
+    .SYNOPSIS
+        TSV aus der Zwischenablage in die Tabelle übernehmen (gleiche Kopfzeile → anhängen,
+        sonst ersetzen). Wird vom Button und vom Ctrl+V-Shortcut gerufen.
+    #>
+    [CmdletBinding()]
+    param()
+    try {
+        $text = [System.Windows.Clipboard]::GetText()
+        if ([string]::IsNullOrWhiteSpace($text)) { Set-Status 'Die Zwischenablage enthält keinen Text.'; return }
+        $table = ConvertFrom-ClipboardTable -Text $text
+        if ($table.Columns.Count -eq 0) { Set-Status 'Kein Tabellen-Inhalt in der Zwischenablage.'; return }
+        $sameHeader = ($script:Columns.Count -gt 0) -and (($table.Columns -join "`t") -eq ($script:Columns -join "`t"))
+        if ($sameHeader) {
+            foreach ($row in $table.Rows) { $script:Rows.Add($row) }
+            Set-Status ('{0} Zeile(n) angehängt.' -f $table.Rows.Count)
+        }
+        else {
+            Update-TableModel -Columns ([string[]]@($table.Columns)) -Rows @($table.Rows)
+            Set-Status ('Tabelle ersetzt: {0} Zeile(n), {1} Spalte(n).' -f $table.Rows.Count, $script:Columns.Count)
+        }
+        $script:DataDirty = $true
+        Update-TableInfo
+    }
+    catch {
+        Add-Log ('Fehler beim Einfügen: ' + $_.Exception.Message)
+        Set-Status 'Einfügen fehlgeschlagen — siehe Protokoll.'
+    }
+}
+
+function Invoke-DeleteSelectedRows {
+    <#
+    .SYNOPSIS
+        Löscht die ausgewählten Zeilen der Datentabelle. Wird vom Button und vom
+        Entf-Shortcut gerufen.
+    #>
+    [CmdletBinding()]
+    param()
+    $selected = @($script:Ui.GridData.SelectedItems)
+    if ($selected.Count -eq 0) { Set-Status 'Keine Zeile ausgewählt.'; return }
+    foreach ($item in $selected) { $null = $script:Rows.Remove($item) }
+    $script:DataDirty = $true
+    Update-TableInfo
+    Set-Status ('{0} Zeile(n) gelöscht.' -f $selected.Count)
 }
 
 # ---------------------------------------------------------------------------------------------------------------- #
@@ -297,15 +785,17 @@ function Start-FillRun {
     param()
     if (-not $script:TemplatePath -or -not (Test-Path -LiteralPath $script:TemplatePath -PathType Leaf)) {
         Set-Status 'Bitte zuerst eine vorhandene PDF-Vorlage wählen.'
+        Set-RunStatus 'Keine Vorlage gewählt.'
         return
     }
     $mappingText = $script:Ui.TxtMappingJson.Text.Trim()
     if (-not $mappingText) {
         Set-Status 'Bitte zuerst ein Mapping laden oder Auto-Mapping erzeugen.'
+        Set-RunStatus 'Kein Mapping vorhanden.'
         return
     }
     try { [void]($mappingText | ConvertFrom-Json) }
-    catch { Set-Status 'Das Mapping ist kein gültiges JSON.'; return }
+    catch { Set-Status 'Das Mapping ist kein gültiges JSON.'; Set-RunStatus 'Mapping-JSON ungültig.'; return }
 
     $outputDir = $script:Ui.TxtOutputDir.Text.Trim()
     if (-not $outputDir) {
@@ -315,8 +805,8 @@ function Start-FillRun {
 
     $useTable = -not ($script:DataPath -and -not $script:DataDirty)
     if ($useTable) {
-        if ($script:Rows.Count -eq 0) { Set-Status 'Keine Daten: Datendatei laden oder Tabelle befüllen.'; return }
-        if ($script:Columns.Count -eq 0) { Set-Status 'Keine Spalten in der Tabelle.'; return }
+        if ($script:Rows.Count -eq 0) { Set-Status 'Keine Daten: Datendatei laden oder Tabelle befüllen.'; Set-RunStatus 'Keine Daten.'; return }
+        if ($script:Columns.Count -eq 0) { Set-Status 'Keine Spalten in der Tabelle.'; Set-RunStatus 'Keine Spalten.'; return }
     }
 
     $script:TempDir = Join-Path ([System.IO.Path]::GetTempPath()) ('FillPdfGui_' + [guid]::NewGuid().ToString('N'))
@@ -374,6 +864,7 @@ function Start-FillRun {
                 Set-ButtonsEnabled -Enabled $true
                 Add-Log ('--- Ende des Laufs, Exitcode: {0} ---' -f $code)
                 Set-Status ('Fertig — Exitcode {0}.' -f $code)
+                Set-RunStatus ('Fertig — Exitcode {0}.' -f $code)
                 Refresh-OutputList
             })
         })
@@ -389,6 +880,7 @@ function Start-FillRun {
         $proc.BeginErrorReadLine()
         Set-ButtonsEnabled -Enabled $false
         Set-Status 'Lauf gestartet …'
+        Set-RunStatus 'Lauf gestartet …'
     }
     catch {
         if ($script:TempDir -and (Test-Path -LiteralPath $script:TempDir)) {
@@ -446,7 +938,7 @@ function Register-DropZone {
     })
     $zone.Add_DragLeave({
         param($s, $e)
-        $s.Background = [System.Windows.Media.Brushes]::WhiteSmoke
+        $s.Background = $script:Ui.Window.Resources['DropBackground']
         $e.Handled = $true
     })
     $zone.Add_Drop({
@@ -460,7 +952,7 @@ function Register-DropZone {
                 }
             }
         }
-        $s.Background = [System.Windows.Media.Brushes]::WhiteSmoke
+        $s.Background = $script:Ui.Window.Resources['DropBackground']
         $e.Handled = $true
     })
 }
@@ -473,10 +965,14 @@ $window = [System.Windows.Window][Windows.Markup.XamlReader]::Parse($xaml)
 
 $script:Ui = @{ Window = $window }
 foreach ($name in @(
+    'MainMenu', 'MenuThemeLight', 'MenuThemeDark', 'MenuAbout',
     'DropTemplate', 'BtnBrowseTemplate', 'TxtTemplate', 'BtnFields', 'LstFields',
     'DropData', 'BtnBrowseData', 'TxtData', 'TxtEncoding', 'BtnLoadData',
     'DropMapping', 'BtnBrowseMapping', 'TxtMapping', 'BtnAutoMap', 'TxtMappingJson',
-    'GridData', 'BtnPaste', 'BtnAddRow', 'BtnDelRow', 'BtnClear', 'TxtTableInfo',
+    'GridMapping', 'BtnMapAddRow', 'BtnMapDelRow', 'BtnGridToJson', 'BtnJsonToGrid',
+    'BtnSaveMapping', 'TxtMappingInfo',
+    'GridData', 'BtnNewTable', 'BtnPaste', 'BtnAddRow', 'BtnDelRow', 'BtnClear', 'BtnSaveTable',
+    'CmbColumn', 'BtnAddCol', 'BtnRenameCol', 'BtnDelCol', 'TxtTableInfo',
     'TxtOutputDir', 'BtnBrowseOutput', 'ChkNoFlatten', 'BtnRun', 'TxtRunStatus', 'TxtLog',
     'LstOutput', 'BtnRefresh', 'BtnOpen', 'BtnOpenFolder', 'TxtStatus'
 )) {
@@ -590,36 +1086,11 @@ $script:Ui.BtnAutoMap.Add_Click({
     }
 })
 
-$script:Ui.BtnPaste.Add_Click({
-    try {
-        $text = [System.Windows.Clipboard]::GetText()
-        if ([string]::IsNullOrWhiteSpace($text)) { Set-Status 'Die Zwischenablage enthält keinen Text.'; return }
-        $table = ConvertFrom-ClipboardTable -Text $text
-        if ($table.Columns.Count -eq 0) { Set-Status 'Kein Tabellen-Inhalt in der Zwischenablage.'; return }
-        $sameHeader = ($script:Columns.Count -gt 0) -and (($table.Columns -join "`t") -eq ($script:Columns -join "`t"))
-        if ($sameHeader) {
-            foreach ($row in $table.Rows) { $script:Rows.Add($row) }
-            Set-Status ('{0} Zeile(n) angehängt.' -f $table.Rows.Count)
-        }
-        else {
-            $script:Columns = [string[]]@($table.Columns)
-            $script:Rows.Clear()
-            foreach ($row in $table.Rows) { $script:Rows.Add($row) }
-            Rebuild-GridColumns
-            Set-Status ('Tabelle ersetzt: {0} Zeile(n), {1} Spalte(n).' -f $table.Rows.Count, $script:Columns.Count)
-        }
-        $script:DataDirty = $true
-        Update-TableInfo
-    }
-    catch {
-        Add-Log ('Fehler beim Einfügen: ' + $_.Exception.Message)
-        Set-Status 'Einfügen fehlgeschlagen — siehe Protokoll.'
-    }
-})
+$script:Ui.BtnPaste.Add_Click({ Invoke-PasteFromClipboard })
 
 $script:Ui.BtnAddRow.Add_Click({
     if ($script:Columns.Count -eq 0) {
-        Set-Status 'Zuerst Daten laden oder aus der Zwischenablage einfügen (liefert die Spalten).'
+        Set-Status "Zuerst 'Neue Tabelle …' öffnen, eine Datendatei laden oder aus der Zwischenablage einfügen (liefert die Spalten)."
         return
     }
     $hash = [ordered]@{}
@@ -630,22 +1101,78 @@ $script:Ui.BtnAddRow.Add_Click({
     Set-Status 'Leere Zeile hinzugefügt.'
 })
 
-$script:Ui.BtnDelRow.Add_Click({
-    $selected = @($script:Ui.GridData.SelectedItems)
-    if ($selected.Count -eq 0) { Set-Status 'Keine Zeile ausgewählt.'; return }
-    foreach ($item in $selected) { $null = $script:Rows.Remove($item) }
-    $script:DataDirty = $true
-    Update-TableInfo
-    Set-Status ('{0} Zeile(n) gelöscht.' -f $selected.Count)
-})
+$script:Ui.BtnDelRow.Add_Click({ Invoke-DeleteSelectedRows })
 
 $script:Ui.BtnClear.Add_Click({
-    $script:Rows.Clear()
-    $script:Columns = [string[]]@()
-    Rebuild-GridColumns
+    Update-TableModel -Columns @() -Rows @()
     $script:DataDirty = $true
-    Update-TableInfo
     Set-Status 'Tabelle geleert.'
+})
+
+# --- Tabelle manuell erstellen / Spalten verwalten (ADR 0009) ---
+
+$script:Ui.BtnNewTable.Add_Click({ New-TableFromDialog })
+
+$script:Ui.BtnAddCol.Add_Click({ Add-TableColumn })
+
+$script:Ui.BtnRenameCol.Add_Click({ Rename-TableColumn })
+
+$script:Ui.BtnDelCol.Add_Click({ Delete-TableColumn })
+
+$script:Ui.BtnSaveTable.Add_Click({ Save-TableAsCsv })
+
+# --- Mapping-Grid ↔ JSON (ADR 0009) ---
+
+$script:Ui.BtnMapAddRow.Add_Click({
+    $used = @($script:MappingSimple | ForEach-Object { $_.Field })
+    $free = @($script:TemplateFields | Where-Object { $used -notcontains $_ })
+    $field = if ($free.Count -gt 0) { $free[0] } else { '' }
+    $script:MappingSimple.Add([pscustomobject]@{ Field = $field; Column = '' })
+    Update-MappingInfo
+    Set-Status 'Zeile im Mapping-Grid hinzugefügt.'
+})
+
+$script:Ui.BtnMapDelRow.Add_Click({
+    $selected = @($script:Ui.GridMapping.SelectedItems)
+    if ($selected.Count -eq 0) { Set-Status 'Keine Mapping-Zeile ausgewählt.'; return }
+    foreach ($item in $selected) { $null = $script:MappingSimple.Remove($item) }
+    Update-MappingInfo
+    Set-Status ('{0} Mapping-Zeile(n) gelöscht.' -f $selected.Count)
+})
+
+$script:Ui.BtnGridToJson.Add_Click({ Sync-GridToJson })
+$script:Ui.BtnJsonToGrid.Add_Click({ Sync-JsonToGrid })
+$script:Ui.BtnSaveMapping.Add_Click({ Save-MappingAsJson })
+
+# --- Menü: Thema + Über (ADR 0009) ---
+
+$script:Ui.MenuThemeLight.Add_Click({ Apply-Theme -Name 'Hell'; Set-Status 'Thema: Hell.' })
+$script:Ui.MenuThemeDark.Add_Click({ Apply-Theme -Name 'Dunkel'; Set-Status 'Thema: Dunkel.' })
+$script:Ui.MenuAbout.Add_Click({ Show-AboutDialog })
+
+# --- Fehlende PoC-Wiring: Zelleditierung markiert die Tabelle als dirty (sonst würde der
+# --- Lauf die unbearbeitete Datei statt der Tabelle übergeben), plus Shortcuts ---
+
+$script:Ui.GridData.Add_CellEditEnding({
+    if (-not $script:DataDirty) {
+        Set-Status 'Zelle bearbeitet — beim Lauf wird die Tabelle als CSV übergeben (nicht die Datendatei).'
+    }
+    $script:DataDirty = $true
+})
+
+$window.Add_KeyDown({
+    param($s, $e)
+    $focused = [System.Windows.Input.Keyboard]::FocusedElement
+    if ($e.Key -eq [System.Windows.Input.Key]::V -and
+        [System.Windows.Input.Keyboard]::Modifiers -eq [System.Windows.Input.ModifierKeys]::Control -and
+        $focused -isnot [System.Windows.Controls.Primitives.TextBoxBase]) {
+        $e.Handled = $true
+        Invoke-PasteFromClipboard
+    }
+    elseif ($e.Key -eq [System.Windows.Input.Key]::Delete -and $focused -is [System.Windows.Controls.DataGrid]) {
+        $e.Handled = $true
+        Invoke-DeleteSelectedRows
+    }
 })
 
 $script:Ui.BtnBrowseOutput.Add_Click({
@@ -701,10 +1228,14 @@ $window.add_Closing({
 # Start
 
 $script:Ui.GridData.ItemsSource = $script:Rows
+$script:Ui.GridMapping.ItemsSource = $script:MappingSimple
+Rebuild-MappingColumns
+Update-TableModel -Columns @() -Rows @()
+Update-MappingInfo
+Apply-Theme -Name 'Hell'
 $script:Ui.TxtOutputDir.Text = Join-Path $script:RepoRoot 'out'
 Set-FileLabel -Path '' -ControlName 'TxtTemplate'
 Set-FileLabel -Path '' -ControlName 'TxtData'
 $script:Ui.TxtMapping.Text = '(kein Mapping geladen)'
-Update-TableInfo
 Set-Status 'Bereit. Vorlage per Drag & Drop oder Dialog wählen.'
 $null = $window.ShowDialog()

@@ -54,6 +54,16 @@ Describe 'ConvertTo-TableRows' {
         @($out[0].PSObject.Properties).Count | Should -Be 0
     }
 
+    It 'nimmt beim Umbenennen (Rename) die Zellwerte mit' {
+
+        $rows = @([pscustomobject]@{ 'Textfeld 1' = 'Hallo'; B = 'x' })
+
+        $out = @(ConvertTo-TableRows -Columns @('Textfeld_1', 'B') -Rows $rows -Rename @{ 'Textfeld_1' = 'Textfeld 1' })
+
+        $out[0].Textfeld_1 | Should -Be 'Hallo'
+        $out[0].B | Should -Be 'x'
+    }
+
     It 'verwirft bei doppelten Spaltennamen den späteren Eintrag' {
         $rows = @([pscustomobject]@{ A = '1' })
 
