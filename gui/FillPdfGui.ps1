@@ -35,20 +35,38 @@
     Start-Process); erweiterte Mapping-Specs (variable/env/value/concat + dateFormat) bleiben
     in der JSON-Rohansicht editierbar, das Grid zeigt nur einfache Feld→Spalte-Einträge;
     keine Zeilenumbrüche in Zellwerten; Themen werden nicht persistiert (bewusst, ADR 0009).
+
+.PARAMETER Layout
+    Name einer XAML-Datei direkt in gui\ (z. B. 'FillPdfGui.v2.xaml'), die das Fensterlayout
+    bestimmt (ADR 0010: Layout-Varianten). Default: 'FillPdfGui.xaml'. Alle Layouts müssen
+    dieselbe x:Name-Steuerelementmenge liefern — das ist der Vertrag, den dieses Skript
+    verdrahtet (per test/FillPdfGui.Tests.ps1 geprüft).
 #>
 [CmdletBinding()]
-param()
+param(
+    [Parameter(Position = 0)]
+    [ValidatePattern('^[^\\/:*?"<>|]+\.xaml$')]
+    [string]$Layout = 'FillPdfGui.xaml'
+)
 
 $ErrorActionPreference = 'Stop'
 
+# Layout-Datei: nur ein nackter Dateiname in gui/ (ValidatePattern sperrt Pfad-Trenner),
+# zusätzlich explizit prüfen, bevor gelesen wird.
+$script:LayoutPath = Join-Path $PSScriptRoot $Layout
+if (-not (Test-Path -LiteralPath $script:LayoutPath -PathType Leaf)) {
+    [Console]::Error.WriteLine("Error: Layout '$Layout' not found — expected a .xaml file name directly in gui/")
+    exit 1
+}
+
 # ---------------------------------------------------------------------------------------------------------------- #
-# STA-Garantie: WPF braucht STA. Ohne -STA einmalig mit -STA neu starten.
+# STA-Garantie: WPF braucht STA. Ohne -STA einmalig mit -STA neu starten (-Layout wird mitgegeben).
 
 $apartment = [System.Threading.Thread]::CurrentThread.GetApartmentState()
 if ($apartment -ne [System.Threading.ApartmentState]::STA) {
     $pwshExe = [Environment]::ProcessPath
     if ($pwshExe) {
-        Start-Process -FilePath $pwshExe -ArgumentList @('-STA', '-NoProfile', '-File', $PSCommandPath) -Wait
+        Start-Process -FilePath $pwshExe -ArgumentList @('-STA', '-NoProfile', '-File', $PSCommandPath, '-Layout', $Layout) -Wait
         exit $LASTEXITCODE
     }
     [Console]::Error.WriteLine('Error: WPF requires an STA thread — start with: pwsh -STA -File gui\FillPdfGui.ps1')
@@ -960,7 +978,7 @@ function Register-DropZone {
 # ---------------------------------------------------------------------------------------------------------------- #
 # XAML laden und Steuerelemente verknüpfen
 
-$xaml = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'FillPdfGui.xaml') -Raw
+$xaml = Get-Content -LiteralPath $script:LayoutPath -Raw
 $window = [System.Windows.Window][Windows.Markup.XamlReader]::Parse($xaml)
 
 $script:Ui = @{ Window = $window }

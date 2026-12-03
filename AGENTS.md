@@ -74,9 +74,11 @@ gui/
   FillPdfGui.ps1             # GUI proof of concept (ADR 0008, extension ADR 0009): WPF thin shell,
                              # start with `pwsh -STA -File gui/FillPdfGui.ps1` on Windows; never loads
                              # iText in its own process — all PDF work runs in child pwsh processes (ADR 0004)
-  FillPdfGui.xaml            # WPF layout: menu bar (theme/About), drop zones, editable DataGrids
+  FillPdfGui.xaml            # WPF layout (default; variants FillPdfGui.v2/v3.xaml selectable via
+                             # -Layout, ADR 0010): menu bar (theme/About), drop zones, editable DataGrids
                              # (data table + mapping grid), mapping JSON box, log, output list;
-                             # colors are window resource keys (DynamicResource) for Hell/Dunkel themes
+                             # colors are window resource keys (DynamicResource) for Hell/Dunkel themes;
+                             # every gui/*.xaml must expose the same x:Name control set (test/FillPdfGui.Tests.ps1)
   dialogs/                   # small dialog XAML parsed at runtime: NewTableDialog, InputDialog, AboutDialog
   functions/
     ConvertFrom-ClipboardTable.ps1 # TSV clipboard text -> columns + row objects (unit-tested in test/)

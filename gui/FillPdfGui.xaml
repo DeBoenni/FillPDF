@@ -85,7 +85,7 @@
           </StackPanel>
         </GroupBox>
 
-        <GroupBox Header="3. Mapping (Grid + JSON-Rohansicht)" Background="{DynamicResource PanelBackground}">
+        <GroupBox Header="3. Mapping" Background="{DynamicResource PanelBackground}">
           <StackPanel Margin="6">
             <Border x:Name="DropMapping" AllowDrop="True" BorderBrush="{DynamicResource DropBorderBrush}" BorderThickness="1"
                     CornerRadius="4" Background="{DynamicResource DropBackground}" Padding="8" Margin="0,0,0,4">
@@ -98,11 +98,11 @@
             <Button x:Name="BtnAutoMap" Content="Auto-Mapping aus Feldnamen erzeugen" Margin="0,0,0,4"/>
 
             <WrapPanel Margin="0,0,0,4">
-              <Button x:Name="BtnMapAddRow" Content="Feld-Zeile +" Margin="0,0,4,0"/>
-              <Button x:Name="BtnMapDelRow" Content="Zeile löschen" Margin="0,0,4,0"/>
-              <Button x:Name="BtnGridToJson" Content="Grid → JSON" Margin="0,0,4,0"/>
-              <Button x:Name="BtnJsonToGrid" Content="JSON → Grid" Margin="0,0,4,0"/>
-              <Button x:Name="BtnSaveMapping" Content="Mapping als JSON speichern …"/>
+              <Button x:Name="BtnMapAddRow" Content="+ Feld" Margin="0,0,4,0" Padding="6,2"/>
+              <Button x:Name="BtnMapDelRow" Content="− Zeile" Margin="0,0,4,0" Padding="6,2"/>
+              <Button x:Name="BtnGridToJson" Content="Grid → JSON" Margin="0,0,4,0" Padding="6,2"/>
+              <Button x:Name="BtnJsonToGrid" Content="JSON → Grid" Margin="0,0,4,0" Padding="6,2"/>
+              <Button x:Name="BtnSaveMapping" Content="Speichern …" Padding="6,2"/>
             </WrapPanel>
             <DataGrid x:Name="GridMapping" Height="120" Margin="0,0,0,4"
                       AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
@@ -122,8 +122,14 @@
     </ScrollViewer>
 
     <!-- mittlere Spalte: Datentabelle -->
-    <GroupBox Grid.Row="1" Grid.Column="1" Margin="8,0" Background="{DynamicResource PanelBackground}"
-              Header="Datentabelle (manuell erstellen, laden, einfügen, Zellen direkt bearbeiten)">
+    <GroupBox Grid.Row="1" Grid.Column="1" Margin="8,0" Background="{DynamicResource PanelBackground}">
+      <GroupBox.Header>
+        <DockPanel LastChildFill="False">
+          <TextBlock DockPanel.Dock="Left" Text="3. Datentabelle (manuell erstellen, laden, einfügen, Zellen bearbeiten)"/>
+          <TextBlock DockPanel.Dock="Right" x:Name="TxtTableInfo" Text="0 Zeile(n) x 0 Spalte(n)"
+                     Foreground="{DynamicResource MutedBrush}"/>
+        </DockPanel>
+      </GroupBox.Header>
       <Grid Margin="6">
         <Grid.RowDefinitions>
           <RowDefinition Height="Auto"/>
@@ -132,21 +138,19 @@
         </Grid.RowDefinitions>
         <WrapPanel Grid.Row="0" Margin="0,0,0,4">
           <Button x:Name="BtnNewTable" Content="Neue Tabelle …" Margin="0,0,4,0"/>
-          <Button x:Name="BtnPaste" Content="Aus Zwischenablage einfügen (TSV)" Margin="0,0,4,0"/>
+          <Button x:Name="BtnPaste" Content="Einfügen (TSV)" Margin="0,0,4,0" ToolTip="TSV aus der Zwischenablage einfügen (Strg+V)"/>
           <Button x:Name="BtnAddRow" Content="Zeile +" Margin="0,0,4,0"/>
-          <Button x:Name="BtnDelRow" Content="Zeile löschen" Margin="0,0,4,0"/>
-          <Button x:Name="BtnClear" Content="Tabelle leeren" Margin="0,0,8,0"/>
-          <Button x:Name="BtnSaveTable" Content="Tabelle als CSV speichern …" Margin="0,0,8,0"/>
-          <TextBlock x:Name="TxtTableInfo" Text="0 Zeile(n) x 0 Spalte(n)" VerticalAlignment="Center"
-                     Foreground="{DynamicResource MutedBrush}"/>
+          <Button x:Name="BtnDelRow" Content="Zeile −" Margin="0,0,4,0" ToolTip="Ausgewählte Zeilen löschen (Entf)"/>
+          <Button x:Name="BtnClear" Content="Leeren" Margin="0,0,4,0"/>
+          <Button x:Name="BtnSaveTable" Content="Speichern …" ToolTip="Tabelle als semikolon-CSV speichern"/>
         </WrapPanel>
         <WrapPanel Grid.Row="1" Margin="0,0,0,4">
           <TextBlock Text="Spalte:" VerticalAlignment="Center" Margin="0,0,4,0"
                      Foreground="{DynamicResource TextBrush}"/>
           <ComboBox x:Name="CmbColumn" Width="180" Margin="0,0,4,0"/>
           <Button x:Name="BtnAddCol" Content="Spalte +" Margin="0,0,4,0"/>
-          <Button x:Name="BtnRenameCol" Content="Spalte umbenennen" Margin="0,0,4,0"/>
-          <Button x:Name="BtnDelCol" Content="Spalte löschen"/>
+          <Button x:Name="BtnRenameCol" Content="Umbenennen" Margin="0,0,4,0"/>
+          <Button x:Name="BtnDelCol" Content="Löschen"/>
         </WrapPanel>
         <DataGrid x:Name="GridData" Grid.Row="2"
                   AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"

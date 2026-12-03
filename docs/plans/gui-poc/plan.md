@@ -91,6 +91,28 @@ loading a file never set `DataDirty`, so the edit was silently dropped at run ti
   Neue Tabelle → Spalten definieren → Zeile + → Zellen editieren → Auto-Mapping → Grid → JSON\r
   → Lauf; Spalte umbenennen/löschen; JSON → Grid mit erweiterten Einträgen; Thema wechseln;\r
   Über-Dialog; Tabelle/Mapping speichern\r
+\r
+## Layout-Cleanup 2026-12-03 — feature/gui, ADR 0010 (User-Feedback nach dem ersten manuellen Start:\r
+Buttons zu gedrängt; mehrere Versionen zum Vergleich)\r
+\r
+- [x] ADR 0010 — Layout-Varianten über `-Layout`-Parameter; ein x:Name-Steuerelementvertrag\r
+  (49 Namen) für alle Layouts, per Test abgesichert\r
+- [x] `gui/FillPdfGui.ps1` — `-Layout` (Default `FillPdfGui.xaml`, ValidatePattern + Test-Path,\r
+  STA-Relaunch reicht es durch)\r
+- [x] drei Layouts, alle mit identischem Vertrag:\r
+  - `gui/FillPdfGui.xaml` (v1, Default): entschlackt — kürzere Buttonlabels, Tabellen-Info in\r
+    der GroupBox-Header, Tooltips\r
+  - `gui/FillPdfGui.v2.xaml` (v2): Mapping als Grid/JSON-Tabs in der linken Spalte\r
+  - `gui/FillPdfGui.v3.xaml` (v3): Mapping in der rechten Spalte (Ablauf 1/2/3/4/5/6 neu\r
+    nummeriert), Spalten-Operationen als „Spalte ▾“-Menü in der Tabellen-Toolbar\r
+- [x] `test/FillPdfGui.Tests.ps1` erweitert: iteriert alle `gui/*.xaml` — XML wohlgeformt,\r
+  x:Name-Menge je Layout == FindName-Liste, jeder Button/MenuItem mit Handler, Theme-Keys ==\r
+  Resource-Keys, ps1 AST-clean, -Layout-Parameter vorhanden/validiert/weitergereicht\r
+- [x] Headless (2026-12-03): alle 3 Layouts parsen via XamlReader (STA), je alle 49 FindName-\r
+  Treffer und 11 Theme-Keys; Pester 5.7.1 Gesamtsuite grün\r
+- [ ] Manual auf Windows: die drei Layouts per `-Layout` starten und vergleichen\r
+  (`pwsh -STA -File gui\\FillPdfGui.ps1 -Layout FillPdfGui.v2.xaml` bzw. `v3`), dann eine\r
+  Variante als Default behalten, die anderen löschen; danach die restliche manuelle Verifikation\r
 
 ## Out of scope (recorded in ADR 0008, needs its own ADR when picked up)
 

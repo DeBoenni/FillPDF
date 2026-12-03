@@ -251,8 +251,13 @@ Erweiterung: [ADR 0009](docs/adr/0009-gui-extension-manual-table-mapping-editor-
 Plan: [docs/plans/gui-poc/plan.md](docs/plans/gui-poc/plan.md)):
 
 ```powershell
-pwsh -STA -File gui\FillPdfGui.ps1
+pwsh -STA -File gui\FillPdfGui.ps1                                  # Standard-Layout
+pwsh -STA -File gui\FillPdfGui.ps1 -Layout FillPdfGui.v2.xaml      # Layout-Varianten (ADR 0010)
 ```
+
+Das Fensterlayout liegt in austauschbaren XAML-Dateien in `gui\` (`FillPdfGui.xaml` ist der Default,
+`FillPdfGui.v2.xaml`/`v3` sind Varianten zum Vergleich); alle Layouts müssen dieselbe Menge an
+`x:Name`-Steuerelementen liefern — das prüft `test/FillPdfGui.Tests.ps1`.
 
 - Drag & Drop oder Dateidialog für PDF-Vorlage, Datendatei (`.csv`/`.xlsx`) und Mapping-JSON; die
   AcroForm-Feldnamen der Vorlage lassen sich direkt auslesen und per Auto-Mapping übernehmen.
