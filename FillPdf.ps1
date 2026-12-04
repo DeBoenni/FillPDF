@@ -151,7 +151,12 @@ try {
     }
     # wenn es dieses Verzeichnis noch nicht gibt
     if (-not (Test-Path -LiteralPath $OutputDir)) {
-        New-Item -ItemType Directory -Path $OutputDir -Force | Out-Null
+        # New-Item kennt keinen -LiteralPath-Parameter und wertet -Path als Wildcard aus
+        # (CWE-73); CreateDirectory nimmt den Pfad wörtlich und legt fehlende
+        # Zwischenordner gleich mit an. GetFullPath macht den Pfad absolut bezogen auf
+        # $PWD, damit CreateDirectory (Prozess-CWD) und Resolve-Path ($PWD) dasselbe meinen.
+        [void][System.IO.Directory]::CreateDirectory(
+            [System.IO.Path]::GetFullPath($OutputDir, $PWD.ProviderPath))
     }
     # vollständiger Pfad
     $outputRoot = (Resolve-Path -LiteralPath $OutputDir).Path
