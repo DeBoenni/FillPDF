@@ -41,13 +41,20 @@ function Set-PdfFormFields {
         [bool]$FlattenFields = $true
     )
 
-    # Die Eingabedatei wird nie überschrieben: PdfWriter öffnet OutputPath bereits beim
-    # Konstruieren schreibend (anlegen/leeren). Dieselbe Datei wie Path -> sauberer Fehler,
-    # bevor irgendein Schreibzugriff passiert. GetFullPath ohne Basis löst relativ zur
-    # Prozess-CWD auf, genau wie die Dateizugriffe von PdfReader/PdfWriter.
+    # Die Eingabedatei wird nie überschrieben: 
+    # Die Pfade werden normalisiert, so wie PdfReader/PdfWriter file streams die Pfade nutzen würden.
+    # Anschließend wird getestet, ob die Pfade übereinstimen und ein sauberer Fehler geschmissen.
+    # GetFullPath ohne Basis löst relativ zur Prozess-CWD auf, genau wie die Dateizugriffe von PdfReader/PdfWriter.
     $resolvedPath = [System.IO.Path]::GetFullPath($Path)
     $resolvedOutputPath = [System.IO.Path]::GetFullPath($OutputPath)
-    $pathComparison = if ($IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+    $pathComparison = if ($IsWindows) { 
+        # kulturunabhängiger Zeichenfolgenvergleich ohne Beachtung der Groß-/Kleinschreibung unter Windows
+        [System.StringComparison]::OrdinalIgnoreCase 
+    }
+    else { 
+        [System.StringComparison]::Ordinal
+    }
+
     if ([string]::Equals($resolvedOutputPath, $resolvedPath, $pathComparison)) {
         throw "OutputPath must differ from Path: '$OutputPath' would overwrite the input PDF."
     }
