@@ -1,4 +1,4 @@
-#Requires -Version 7.0
+#Requires -Version 7.6
 
 <#
 .SYNOPSIS
@@ -8,15 +8,6 @@
     Einstiegspunkt von FillPDF: lädt die Funktionsbibliothek aus functions\,
     iText und dessen Abhängigkeiten aus lib\ und schreibt anschließend je
     Datenzeile eine gefüllte PDF in das Ausgabeverzeichnis.
-
-    Jeder Lauf wird automatisch in einem eigenen pwsh-Prozess ausgeführt
-    (Prozessisolation). Grund: iText löst in einem langlebigen Prozess nach
-    genügend Layout-Aufrufen reproduzierbar NullReferenceExceptions aus
-    (JIT-Problem der Laufzeit, siehe
-    docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md
-    und docs/adr/0004-isolate-fill-run-in-child-process.md). Aufruf, Ausgabe
-    und Exitcodes bleiben unverändert; die Isolation lässt sich über die
-    Umgebungsvariable FILLPDF_ISOLATED=1 umgehen.
 
     Als Datendateien werden semikolongetrennte CSV-Dateien und Excel-Dateien
     im XLSX-Format unterstützt.
@@ -90,10 +81,9 @@
     Exitcodes: 0, wenn jede Zeile geschrieben wurde, 1 bei ungültiger Eingabe oder einer
     fehlgeschlagenen Zeile. Fehlermeldungen gehen nach stderr und enthalten nie Feldwerte.
 
-    Prozessisolation (ADR 0004): Objekt-Parameter werden für den Kindprozess zu JSON
-    serialisiert und inline übergeben; zu lange Payloads (Kommandozeilen-Limit ~32k)
-    werden in eine temporäre JSON-Datei ausgelagert, deren Pfad über die Umgebungsvariable
-    FILLPDF_JSON_<PARAMETER> an den Kindprozess geht (Datei wird nach dem Lauf gelöscht).
+    Unterstützte Laufzeit: PowerShell 7.6 LTS (.NET 10). Auf .NET 11 (pwsh 7.7) kann iText
+    durch einen JIT-Fehler der Laufzeit nach genügend Layout-Aufrufen NullReferenceExceptions
+    auslösen (siehe docs/analyses/ERROR_setvalue-nre/ und ADR 0006).
 #>
 [CmdletBinding()]
 param(
@@ -108,140 +98,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-# Serialisier-Helper für die Prozessisolation vorab laden (der Relaunch-Block braucht ihn,
-# bevor die Funktionsbibliothek komplett geladen ist).
-. (Join-Path $PSScriptRoot 'functions' 'ConvertTo-JsonArgument.ps1')
-
-# ---------------------------------------------------------------------------------------------------------------- #
-<#
-Prozessisolation (ADR 0004): iText stürzt in langlebigen Prozessen nach genügend
-Layout-Aufrufen durch einen JIT-Fehler der .NET-Laufzeit ab (Analyse:
-docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md). Jeder Lauf wird deshalb
-an einen eigenen pwsh-Kindprozess delegiert.
-#>
-
-if ($env:FILLPDF_ISOLATED -ne '1') {
-
-    $pwshExe = [Environment]::ProcessPath
-    if (-not $pwshExe) {
-
-        # Ohne Prozesspfad keine Isolation möglich: Lauf in diesem Prozess fortsetzen.
-        Write-Verbose 'process path unavailable, continuing without isolation'
-
-    }
-    else {
-
-        Write-Verbose 'relaunching in an isolated child process'
-        # Gebundene Parameter 1:1 weiterreichen; Schalter nur als -Name bzw. -Name:$false.
-        # Zeichenketten (Pfade, inline-JSON) gehen unverändert durch; Objekt-Parameter werden
-        # zu JSON serialisiert (inline, bei Überlänge als Temp-Datei + Umgebungsvariable).
-        $childArguments = @('-NoProfile', '-File', $PSCommandPath)
-        $spillFiles = @()
-        $spillEnvVars = @()
-        foreach ($boundParameter in $PSBoundParameters.GetEnumerator()) {
-
-            if ($boundParameter.Value -is [System.Management.Automation.SwitchParameter]) {
-
-                if ($boundParameter.Value.IsPresent) {
-                    $childArguments += "-$($boundParameter.Key)"
-                }
-                else {
-                    $childArguments += "-$($boundParameter.Key):`$false"
-                }
-            }
-            elseif ($boundParameter.Value -is [bool]) {
-
-                if ($boundParameter.Value) {
-                    $childArguments += "-$($boundParameter.Key)"
-                }
-                else {
-                    $childArguments += "-$($boundParameter.Key):`$false"
-                }
-            }
-            elseif ($boundParameter.Value -is [string]) {
-
-                $childArguments += "-$($boundParameter.Key)"
-                $childArguments += $boundParameter.Value
-            }
-            else {
-
-                # Objekt-Parameter serialisieren: inline als JSON, bei Überlänge als
-                # Temp-Datei + Umgebungsvariable (dann wird der Parameter nicht gebunden).
-                $forwarded = ConvertTo-JsonArgument -Name $boundParameter.Key -Value $boundParameter.Value
-                if ($null -ne $forwarded.Text) {
-
-                    $childArguments += "-$($boundParameter.Key)"
-                    $childArguments += $forwarded.Text
-                }
-                else {
-
-                    # Payload zu lang für die Kommandozeile: nicht als Parameter übergeben,
-                    # sondern Temp-Datei-Pfad über die Umgebung (FILLPDF_JSON_<NAME>).
-                    $spillFiles += $forwarded.SpillFile
-                    $spillEnvVars += $forwarded.EnvVar
-                }
-            }
-        }
-
-        # Guard-Variable: verhindert, dass sich der Kindprozess erneut startet.
-        $previousIsolated = $env:FILLPDF_ISOLATED
-        $env:FILLPDF_ISOLATED = '1'
-        try {
-
-            & $pwshExe @childArguments
-            $childExitCode = $LASTEXITCODE
-        }
-        finally {
-
-            # Umgebung des Aufrufers unverändert lassen.
-            if ($null -eq $previousIsolated) {
-                Remove-Item Env:FILLPDF_ISOLATED -ErrorAction SilentlyContinue
-            }
-            else {
-                $env:FILLPDF_ISOLATED = $previousIsolated
-            }
-            # Tempäre Payload-Dateien des Kindprozesses nach dem Lauf löschen und die
-            # gesetzten Umgebungsvariablen wieder entfernen (Eltern-Umgebung unverändert lassen).
-            foreach ($spillFile in $spillFiles) {
-                Remove-Item -LiteralPath $spillFile -Force -ErrorAction SilentlyContinue
-            }
-            foreach ($spillEnvVar in $spillEnvVars) {
-                Remove-Item -Path "Env:$spillEnvVar" -ErrorAction SilentlyContinue
-            }
-        }
-        # Exitcode des isolierten Laufs propagieren.
-        exit $childExitCode
-    }
-}
-
 try {
-    # ---------------------------------------------------------------------------------------------------------------- #
-    # Objekt-Parameter, die der Aufrufer wegen der Kommandozeilen-Länge als Temp-Datei übergeben
-    # hat (Umgebungsvariable FILLPDF_JSON_<PARAMETER>), jetzt einlesen und aufräumen. Gilt nur
-    # für nicht gebundene Parameter — gebundene Parameter "gewinnen".
-
-    foreach ($payloadParam in @('Data', 'Mapping', 'Variables')) {
-
-        $payloadEnvName = 'FILLPDF_JSON_' + $payloadParam.ToUpperInvariant()
-        $payloadPath = [Environment]::GetEnvironmentVariable($payloadEnvName)
-        # Nur für nicht gebundene Parameter: gebundene Parameter "gewinnen", damit eine vererbte
-        # Umgebungsvariable nichts überschreibt.
-        if ($payloadPath -and -not $PSBoundParameters.ContainsKey($payloadParam)) {
-
-            if (-not (Test-Path -LiteralPath $payloadPath -PathType Leaf)) {
-                throw "$payloadEnvName points to a missing file: '$payloadPath'"
-            }
-            $resolvedPayload = (Resolve-Path -LiteralPath $payloadPath).Path
-            try {
-                Set-Variable -Name $payloadParam -Value (Get-Content -LiteralPath $resolvedPayload -Raw | ConvertFrom-Json -AsHashtable)
-            }
-            finally {
-                Remove-Item -LiteralPath $resolvedPayload -Force -ErrorAction SilentlyContinue
-                Remove-Item -Path "Env:$payloadEnvName" -ErrorAction SilentlyContinue
-            }
-        }
-    }
-
     # ---------------------------------------------------------------------------------------------------------------- #
     # Eingabevalidierung (Pfade und Dateien sind nicht vertrauenswürdig; siehe
     # .vibe/references/security-checklist.md)

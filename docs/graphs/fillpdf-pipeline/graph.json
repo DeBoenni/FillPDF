@@ -65,12 +65,12 @@
     },
     {
       "id": "fillpdf",
-      "label": "FillPdf.ps1 \u2014 entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); relaunches once in a child pwsh (FILLPDF_ISOLATED=1, ADR 0004)",
+      "label": "FillPdf.ps1 \u2014 entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); runs in-process on pwsh 7.6 LTS (ADR 0006)",
       "community": 0,
       "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
       "description": "Validates inputs, loads functions + iText, then writes one PDF per data row.",
       "file_type": "code",
-      "norm_label": "fillpdf.ps1 \u2014 entry point (-template -data -mapping -outputdir -encodingname -noflatten); relaunches once in a child pwsh (fillpdf_isolated=1, adr 0004)",
+      "norm_label": "fillpdf.ps1 \u2014 entry point (-template -data -mapping -outputdir -encodingname -noflatten); runs in-process on pwsh 7.6 lts (adr 0006)",
       "source_file": "FillPdf.ps1"
     },
     {

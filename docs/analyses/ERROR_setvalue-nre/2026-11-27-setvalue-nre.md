@@ -2,11 +2,11 @@
 
 ## Status
 
-Mitigated — FillPDF-side process isolation implemented and verified on 2026-11-27.
+Resolved for FillPDF — supported runtime pinned to PowerShell 7.6 LTS (.NET 10) on 2026-11-29 (ADR 0006); verified with pwsh 7.6.10, including repeated `Invoke-Pester ./test/` runs in one session.
 
-The root cause is an upstream interaction between iText 9.8.1.1 and the .NET 11 JIT, not a defect in FillPDF's field-writing logic. Candidate 3 was implemented: FillPdf.ps1 relaunches each run in a fresh child pwsh process, preventing a JIT-poisoned process from affecting later executions. The decision is recorded in ADR 0004, the behavior is covered by Pester and smoke tests, and the backlog item is closed.
+The root cause is an upstream interaction between iText 9.8.1.1 and the .NET 11 JIT, not a defect in FillPDF's field-writing logic. The .NET 11 runtime does not occur on the pinned runtime (.NET 10 works, see upstream dotnet/runtime #137974), so no in-process workaround is needed. The temporary process isolation from ADR 0004 was removed again on 2026-11-29 because it did not protect in-process callers (the Pester suite) and forced object-parameter serialization.
 
-The underlying upstream issue remains unresolved. Draft reports for iText and dotnet/runtime exist but have not been submitted. Process isolation therefore remains in place until an upstream fix is confirmed on the supported runtimes.
+The underlying upstream issue on .NET 11 remains unresolved. Draft reports for iText and dotnet/runtime exist but have not been submitted; the runtime fix is tracked upstream (dotnet/runtime #133826, backport #137392). FillPDF must not be run on .NET 11 (pwsh 7.7) until a fixed 11.0.x servicing runtime is confirmed.
 
 ## Problem
 
@@ -196,19 +196,21 @@ try {
 } catch { 'FAIL: ' + $_.Exception.InnerException.GetType().Name }
 ```
 
-## Resolution (2026-11-27)
+## Resolution (2026-11-27, updated 2026-11-29)
 
-Candidate 3 (FillPDF-side process isolation) was implemented and is recorded as
-ADR 0004 (`docs/adr/0004-isolate-fill-run-in-child-process.md`): `FillPdf.ps1`
-relaunches itself once in a child pwsh process per run, forwards all bound
-parameters, propagates the child's exit code and restores the `FILLPDF_ISOLATED`
-guard variable. Since every run now starts from a fresh process, a flipped
-process can no longer affect a later run; the backlog item is closed.
+Candidate 3 (FillPDF-side process isolation, ADR 0004) was implemented on
+2026-11-27 and **removed again on 2026-11-29**: it did not protect in-process
+callers such as the Pester suite (repeated `Invoke-Pester ./test/` in one
+pwsh 7.7 session still failed on the third run), and it forced serialization of
+all object parameters. The supported runtime is now pinned to PowerShell 7.6 LTS
+(.NET 10), where the miscompilation does not occur — recorded as ADR 0006
+(`docs/adr/0006-pin-supported-runtime-to-pwsh-7-6-lts.md`). `FillPdf.ps1`
+declares `#Requires -Version 7.6` and runs in-process.
 
 The upstream reports for iText (candidate 1) and dotnet/runtime (candidate 2)
 are drafted next to this document
 (`2026-11-27-setvalue-nre-upstream-itext.md`,
 `2026-11-27-setvalue-nre-upstream-dotnet.md`) and have **not** been submitted.
-The isolation guard in `FillPdf.ps1` stays in place until an upstream fix is
-confirmed on the affected runtimes.
+The runtime pin can be relaxed once a fixed .NET 11 servicing runtime
+(dotnet/runtime #137392) or a null-safe iText release is confirmed.
 

@@ -42,7 +42,7 @@ nodes = [
       "concept", "FillPdf.ps1", "Result file written by PdfWriter; AcroForm flattened unless -NoFlatten."),
 
     # ---- pipeline steps / functions ----
-    n("fillpdf", "FillPdf.ps1 — entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); relaunches once in a child pwsh (FILLPDF_ISOLATED=1, ADR 0004)",
+    n("fillpdf", "FillPdf.ps1 — entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); runs in-process on pwsh 7.6 LTS (ADR 0006)",
       "code", "FillPdf.ps1", "Validates inputs, loads functions + iText, then writes one PDF per data row."),
     n("validate_inputs", "input validation — Test-Path / Resolve-Path on -Template, -Data, -Mapping",
       "code", "FillPdf.ps1", "Untrusted paths resolved before use; missing files throw."),
