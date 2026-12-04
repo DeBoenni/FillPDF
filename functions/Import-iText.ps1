@@ -12,10 +12,14 @@ function Import-iText {
         Die itext.*-Assemblies werden explizit geladen (itext.commons zuerst). Jede andere
         Abhängigkeit, die die .NET-Laufzeit nicht selbst auflösen kann (z. B. die
         NuGet-Pakete unter lib\), wird von einem Fallback-AssemblyResolve-Handler geliefert.
-        Mehrfaches Aufrufen ist unbedenklich.
+        Der Handler löst dabei nur Abhängigkeiten von Assemblies auf, die selbst aus dem
+        über -LibPath validierten Stammordner geladen wurden, und nur DLL-Pfade unterhalb
+        dieses Ordners (CWE-427). Mehrfaches Aufrufen ist unbedenklich.
 
     .PARAMETER LibPath
         Stammordner mit den entpackten NuGet-Paketen. Standardwert: <repo>\lib.
+        Der Pfad wird wörtlich (-LiteralPath) interpretiert; Wildcard-Zeichen werden
+        nicht ausgewertet.
 
     .OUTPUTS
         Die einfachen Namen der geladenen iText-Assemblies.
@@ -28,10 +32,14 @@ function Import-iText {
     if (-not $LibPath) { 
         $LibPath = Join-Path $PSScriptRoot '..' 'lib' 
     }
-    if (-not (Test-Path $LibPath)) {
+    # -LiteralPath: -LibPath ist ein Aufrufer-Parameter (Trust Boundary, siehe
+    # .vibe/references/security-checklist.md) und darf keine Wildcard-Auswertung
+    # erfahren (CWE-427) - sonst wuerde ein Pfad mit '[', '*' oder ']' zu einem anderen
+    # Verzeichnis aufloesen als der Literalstring.
+    if (-not (Test-Path -LiteralPath $LibPath -PathType Container)) {
         throw "iText library folder not found: '$LibPath'. Restore the NuGet packages into lib\ first."
     }
-    $libRoot = (Resolve-Path $LibPath).Path
+    $libRoot = (Resolve-Path -LiteralPath $LibPath).Path
     $runtime = [Environment]::Version
 
     # Bewertet einen TFM-Ordnername (TFM = Target Framework Moniker, Zielplattform-Bezeichner),
@@ -56,12 +64,12 @@ function Import-iText {
     # Abbildung Assembly-Dateiname (klein geschrieben) -> DLL-Pfad (DLL = Dynamic Link Library,
     # dynamische Programmbibliothek); pro Paket gewinnt der beste TFM-Ordner.
     $map = @{}
-    foreach ($pkg in Get-ChildItem $libRoot -Directory) {
+    foreach ($pkg in Get-ChildItem -LiteralPath $libRoot -Directory) {
         $pkgLib = Join-Path $pkg.FullName 'lib'
-        if (-not (Test-Path $pkgLib)) { 
-            continue 
+        if (-not (Test-Path -LiteralPath $pkgLib -PathType Container)) {
+            continue
         }
-        $best = Get-ChildItem $pkgLib -Directory |
+        $best = Get-ChildItem -LiteralPath $pkgLib -Directory |
             ForEach-Object { [pscustomobject]@{ Dir = $_.FullName; Score = (& $scoreTfm $_.Name) } } |
             Where-Object { $_.Score -ge 0 } |
             Sort-Object Score -Descending |
@@ -69,7 +77,7 @@ function Import-iText {
         if (-not $best) { 
             continue 
         }
-        foreach ($dll in Get-ChildItem (Join-Path $best.Dir '*.dll') -File) {
+        foreach ($dll in Get-ChildItem -LiteralPath $best.Dir -Filter '*.dll' -File) {
             $key = $dll.Name.ToLowerInvariant()
             if (-not $map.ContainsKey($key)) { 
                 $map[$key] = $dll.FullName 
@@ -78,10 +86,11 @@ function Import-iText {
     }
 
     # Fallback-Resolver, wird nur ausgelöst, wenn die Laufzeit eine Assembly nicht selbst
-    # auflösen kann. Die Abbildung wird über AppDomain.SetData gespeichert, damit der
-    # Event-Handler (der außerhalb eines PowerShell-Gültigkeitsbereichs aufgerufen wird)
-    # jederzeit darauf zugreifen kann.
+    # auflösen kann. Die Abbildung und der validierte libRoot werden über AppDomain.SetData
+    # gespeichert, damit der Event-Handler (der außerhalb eines PowerShell-Gültigkeitsbereichs
+    # aufgerufen wird) jederzeit darauf zugreifen kann.
     [System.AppDomain]::CurrentDomain.SetData('FillPDF_AssemblyMap', $map)
+    [System.AppDomain]::CurrentDomain.SetData('FillPDF_AssemblyMapRoot', $libRoot)
     if (-not [System.AppDomain]::CurrentDomain.GetData('FillPDF_AssemblyResolveRegistered')) {
         [System.AppDomain]::CurrentDomain.add_AssemblyResolve({
             param($s, $e)
@@ -89,10 +98,22 @@ function Import-iText {
             try {
                 $displayName = if ($e) { $e.Name } else { $null }
                 if ($displayName -and $displayName -notmatch '\.resources$') {
-                    $simple = ([System.Reflection.AssemblyName]::new($displayName)).Name
-                    $map = [System.AppDomain]::CurrentDomain.GetData('FillPDF_AssemblyMap')
-                    if ($simple -and $map -and $map.ContainsKey($simple.ToLowerInvariant() + '.dll')) {
-                        $result = [System.Reflection.Assembly]::LoadFrom($map[$simple.ToLowerInvariant() + '.dll'])
+                    # CWE-427: Der Fallback löst nur noch Abhängigkeiten der Assemblies auf, die
+                    # selbst aus dem validierten libRoot geladen wurden, und nur DLL-Pfade
+                    # unterhalb dieses Roots. Eine in den gescannten Baum gepflanzte DLL, die
+                    # keine vendored Assembly referenziert, wird so nie per LoadFrom geladen.
+                    $root = [System.AppDomain]::CurrentDomain.GetData('FillPDF_AssemblyMapRoot')
+                    $prefix = if ($root) { "$root".TrimEnd('\', '/') + [System.IO.Path]::DirectorySeparatorChar } else { $null }
+                    $requesting = if ($e) { $e.RequestingAssembly } else { $null }
+                    $requestingLoc = if ($requesting) { $requesting.Location } else { $null }
+                    if ($prefix -and $requestingLoc -and
+                        $requestingLoc.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                        $simple = ([System.Reflection.AssemblyName]::new($displayName)).Name
+                        $map = [System.AppDomain]::CurrentDomain.GetData('FillPDF_AssemblyMap')
+                        $dll = if ($simple -and $map) { $map[$simple.ToLowerInvariant() + '.dll'] } else { $null }
+                        if ($dll -and $dll.StartsWith($prefix, [System.StringComparison]::OrdinalIgnoreCase)) {
+                            $result = [System.Reflection.Assembly]::LoadFrom($dll)
+                        }
                     }
                 }
             } catch { }
