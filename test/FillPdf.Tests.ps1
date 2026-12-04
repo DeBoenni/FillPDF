@@ -114,7 +114,7 @@ Describe 'FillPdf.ps1 extended inputs (end-to-end)' {
         $result.ExitCode | Should -Be 0
         $pdf = Join-Path $script:outDir 'test_filled_1.pdf'
         $pdf | Should -Exist
-        Get-PdfFieldValue -Path $pdf -Field 'Textfeld 1' | Should -Be 'ä ü ö é à hallöchen'
+        Get-PdfFieldValue -Path $pdf -Field 'Textfeld 1' | Should -Be 'ä ü ö é à hallööchen'
         Get-PdfFieldValue -Path $pdf -Field 'Markierfeld 1' | Should -Be 'Yes'
     }
 

@@ -293,6 +293,8 @@ try {
 }
 catch {
 
-    [Console]::Error.WriteLine("Error: $($_.Exception.Message)")
+    # Write-Error statt [Console]::Error: nur der PowerShell-Fehlerstrom landet auch bei
+    # in-process-Aufruf (2>&1) in der Ausgabe; als -File-Kindprozess geht er auf stderr.
+    Write-Error -Message "Error: $($_.Exception.Message)" -ErrorAction Continue
     exit 1
 }
