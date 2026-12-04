@@ -56,6 +56,38 @@ Describe 'Read-ExcelData' {
         } | Should -Throw -ExpectedMessage '*no data rows*'
     }
 
+    It 'reads a workbook whose file name contains wildcard characters literally, not a wildcard-matched sibling' {
+
+        $normal  = Join-Path $script:TempDir 'wildcard-normal.xlsx'
+        $bracket = Join-Path $script:TempDir 'mappe[1].xlsx'
+        # 'mappe[1].xlsx' interpreted as a wildcard matches this decoy file.
+        $decoy   = Join-Path $script:TempDir 'mappe1.xlsx'
+
+        @([PSCustomObject]@{ Spalte1 = 'Richtig' }) | Export-Excel -Path $normal
+        # Literal copy, so the bracketed name is preserved on disk.
+        [System.IO.File]::Copy($normal, $bracket)
+        @([PSCustomObject]@{ Spalte1 = 'Falsch'  }) | Export-Excel -Path $decoy
+
+        $rows = @(Read-ExcelData -Path $bracket)
+
+        $rows.Count | Should -Be 1
+        $rows[0].Spalte1 | Should -Be 'Richtig'
+    }
+
+    It 'reads a bracketed workbook even when no wildcard-matched file exists' {
+
+        $source  = Join-Path $script:TempDir 'wildcard-quelle.xlsx'
+        $bracket = Join-Path $script:TempDir 'mappe[2].xlsx'
+
+        @([PSCustomObject]@{ Spalte1 = 'Allein' }) | Export-Excel -Path $source
+        [System.IO.File]::Copy($source, $bracket)
+
+        $rows = @(Read-ExcelData -Path $bracket)
+
+        $rows.Count | Should -Be 1
+        $rows[0].Spalte1 | Should -Be 'Allein'
+    }
+
     It 'reads the first worksheet and ignores later ones' {
         $excel = Join-Path $script:TempDir 'zwei-arbeitsblaetter.xlsx'
 
