@@ -2,7 +2,11 @@
 
 ## Status
 
-Accepted — 2026-11-27
+Superseded — 2026-11-29 by [ADR 0006](0006-pin-supported-runtime-to-pwsh-7-6-lts.md).
+The isolation is removed again: the supported runtime is pinned to PowerShell 7.6 LTS
+(.NET 10), where the .NET 11 JIT miscompilation does not occur (verified with pwsh 7.6.10,
+including repeated `Invoke-Pester ./test/` runs in one session). This ADR remains as the
+historical record of the investigation and of the temporary mitigation.
 
 ## Context
 

@@ -20,7 +20,7 @@
 1. `Set-PdfFormFields() — PdfDocument(PdfReader(template), PdfWriter(output)); GetAcroForm; validate keys; per field GetField(name); strip leading '/' for /Btn; SetValue` - 8 edges
 2. `row object — one PSObject per data row; column name = property name` - 5 edges
 3. `ConvertTo-FieldMap() — per mapping entry: $row.<column> → [string] value; missing column throws, null → ''` - 5 edges
-4. `FillPdf.ps1 — entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); relaunches once in a child pwsh (FILLPDF_ISOLATED=1, ADR 0004)` - 4 edges
+4. `FillPdf.ps1 — entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); runs in-process on pwsh 7.6 LTS (ADR 0006)` - 4 edges
 5. `Get-PdfFieldNames() — sorted AcroForm field names of the template (read-only PdfDocument)` - 4 edges
 6. `iText: PdfFormField.SetValue(value) — value written into the AcroForm field of the open PdfDocument` - 4 edges
 7. `fieldValues — [ordered] map PDF field → value, e.g. 'Textfeld 1' → 'ä ü ö é à hallööchen'` - 3 edges
@@ -47,7 +47,7 @@
 
 ### Community 0 - "Data import #0 (CSV/XLSX → rows)"
 Cohesion: 0.29
-Nodes (7): test_Notenzeugnis.xlsx — Excel workbook (first worksheet only), format dispatch — switch on -Data extension: .csv → Import-SemicolonCsv, .xlsx → Read-ExcelData, else throw, dot-source functions/*.ps1 — load the function library, FillPdf.ps1 — entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); relaunches once in a child pwsh (FILLPDF_ISOLATED=1, ADR 0004), Import-iText() — loads all itext*.dll from lib/ (best TFM per runtime) + AssemblyResolve fallback, lib/ — vendored iText 9.8.1.1 assemblies (itext.kernel, itext.forms, ...), Read-ExcelData() — ImportExcel\Import-Excel -Path … → first worksheet rows
+Nodes (7): test_Notenzeugnis.xlsx — Excel workbook (first worksheet only), format dispatch — switch on -Data extension: .csv → Import-SemicolonCsv, .xlsx → Read-ExcelData, else throw, dot-source functions/*.ps1 — load the function library, FillPdf.ps1 — entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); runs in-process on pwsh 7.6 LTS (ADR 0006), Import-iText() — loads all itext*.dll from lib/ (best TFM per runtime) + AssemblyResolve fallback, lib/ — vendored iText 9.8.1.1 assemblies (itext.kernel, itext.forms, ...), Read-ExcelData() — ImportExcel\Import-Excel -Path … → first worksheet rows
 
 ### Community 1 - "PDF write via iText #1"
 Cohesion: 0.47

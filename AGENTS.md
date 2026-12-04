@@ -40,7 +40,6 @@ functions/
   ConvertTo-DateString.ps1   # value -> string; DateTime/DateTimeOffset with invariant-culture format, rest [string]
   Resolve-JsonInput.ps1      # shared detection for -Mapping/-Data/-Variables: file path | raw JSON string | object
   Resolve-Mapping.ps1        # normalizes+validates the mapping (path | JSON | object) into field -> spec (ADR 0007)
-  ConvertTo-JsonArgument.ps1 # serializes object parameters for the isolated child (inline JSON, temp file + env var above the limit)
   ConvertTo-FieldMap.ps1     # maps a data row to PDF field name -> value via a field/column map or extended spec (column/variable/env/value/concat + dateFormat/separator/map), gains -Variables
   Set-PdfFormFields.ps1      # fills AcroForm fields of a PDF and writes the result to a new file
   Update-ChoiceFieldAppearances.ps1 # repairs negative first-Td baselines in /Ch appearance
@@ -108,20 +107,19 @@ out/                         # generated PDFs (gitignored)
   shorthand) or an object with exactly one source key (`column`/`variable`/`env`/`value`/`concat`)
   plus optional `dateFormat`/`separator`/`map`; `dateFormat`+`map` together throw. The mapping is
   declarative only — never evaluate it (no `"code"` property, no `Invoke-Expression`).
-- **Process isolation with objects (ADR 0004 + 0007)**: the relaunch forwards object parameters
-  as inline JSON; payloads above the inline limit go to a temp file + `FILLPDF_JSON_<PARAMETER>`
-  env var (child reads and deletes it, parent cleans up). `FILLPDF_ISOLATED=1` callers may pass
-  live objects directly. `-EncodingName` applies to CSV paths only.
+- **Supported runtime (ADR 0006)**: PowerShell 7.6 LTS (.NET 10), enforced via
+  `#Requires -Version 7.6`. On .NET 11 (pwsh 7.7) iText can throw
+  NullReferenceExceptions from a JIT miscompilation after enough layout calls
+  (analysis: `docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`), so
+  runs execute in-process and must not be moved to .NET 11 until the runtime fix
+  ships. `-EncodingName` applies to CSV paths only.
 - **Choice-field baselines**: after `SetValue`, `Set-PdfFormFields` calls
   `Update-ChoiceFieldAppearances`, which rewrites negative first-`Td` baselines in `/Ch`
   appearance streams to the metric-centered position (guarded by `y < 0` and
   corrected-`y` > current-`y`, so it is idempotent and self-disabling) — see ADR 0005.
-- **Process isolation**: `FillPdf.ps1` relaunches itself once in a child pwsh per run
-  (ADR 0004) so a .NET 11 JIT miscompilation inside iText cannot poison later runs
-  (analysis: `docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`). Recursion
-  guard: `FILLPDF_ISOLATED=1`. Consequence for tests and tooling: `FillPdf.ps1` always
-  exits with the isolated run's exit code, and no in-process state carries between
-  invocations.
+- **In-process execution (ADR 0006)**: `FillPdf.ps1` runs directly in the calling
+  process; object parameters (`-Data`/`-Mapping`/`-Variables`) are passed as live
+  objects, no JSON serialization or child process is involved.
 
 ## Dependencies (`lib/`)
 
