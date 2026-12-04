@@ -6,7 +6,7 @@ publish/
 [Pp]ublish/
 
 # Tools
-tools/
+tools/PowerShell-*/
 
 # NuGet packages (packages.config style restore)
 packages/
