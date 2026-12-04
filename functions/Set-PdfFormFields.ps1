@@ -7,7 +7,8 @@ function Set-PdfFormFields {
         Öffnet die PDF-Datei über iText, prüft zunächst, dass alle in Data
         übergebenen Feldnamen im AcroForm der Datei existieren (unbekannte
         Namen lösen einen Fehler aus), setzt dann die Werte und schreibt das
-        Ergebnis nach OutputPath. Die Eingabedatei wird nie überschrieben.
+        Ergebnis nach OutputPath. Die Eingabedatei wird nie überschrieben: Lösen Path und
+        OutputPath dieselbe Datei auf, wird vor jedem Schreibzugriff ein Fehler ausgelöst.
         Werte für Checkbox-/Radiofelder (/Btn) können in PDF-Namensnotation
         ("/Yes", "/Off") übergeben werden; der führende Schrägstrich wird für
         /Btn-Felder entfernt. Die Formularfelder werden nach dem Befüllen
@@ -39,6 +40,17 @@ function Set-PdfFormFields {
         [string]$OutputPath,
         [bool]$FlattenFields = $true
     )
+
+    # Die Eingabedatei wird nie überschrieben: PdfWriter öffnet OutputPath bereits beim
+    # Konstruieren schreibend (anlegen/leeren). Dieselbe Datei wie Path -> sauberer Fehler,
+    # bevor irgendein Schreibzugriff passiert. GetFullPath ohne Basis löst relativ zur
+    # Prozess-CWD auf, genau wie die Dateizugriffe von PdfReader/PdfWriter.
+    $resolvedPath = [System.IO.Path]::GetFullPath($Path)
+    $resolvedOutputPath = [System.IO.Path]::GetFullPath($OutputPath)
+    $pathComparison = if ($IsWindows) { [System.StringComparison]::OrdinalIgnoreCase } else { [System.StringComparison]::Ordinal }
+    if ([string]::Equals($resolvedOutputPath, $resolvedPath, $pathComparison)) {
+        throw "OutputPath must differ from Path: '$OutputPath' would overwrite the input PDF."
+    }
 
     $fieldNames = @(Get-PdfFieldNames -Path $Path)
     $unknown = @($Data.Keys | Where-Object { $fieldNames -notcontains $_ })

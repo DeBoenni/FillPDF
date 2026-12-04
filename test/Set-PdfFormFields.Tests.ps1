@@ -88,6 +88,53 @@ Describe 'Set-PdfFormFields' {
 
         (Get-FileHash -LiteralPath $pdfPath -Algorithm SHA256).Hash | Should -Be $inputHashBefore
     }
+
+    It 'throws and leaves the input untouched when OutputPath equals Path' {
+
+        $pdfPath = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
+        # Kopie im Temp-Dir: ein Regressionslauf darf niemals das Fixture zerstören
+        $inputCopy = Join-Path $script:tempDir 'input_copy.pdf'
+        Copy-Item -LiteralPath $pdfPath -Destination $inputCopy
+        $hashBefore = (Get-FileHash -LiteralPath $inputCopy -Algorithm SHA256).Hash
+        $data = [ordered]@{ 'Textfeld 1' = 'Kollision' }
+
+        { Set-PdfFormFields -Path $inputCopy -Data $data -OutputPath $inputCopy -FlattenFields:$false } |
+            Should -Throw -ErrorId "OutputPath must differ from Path: '$inputCopy' would overwrite the input PDF."
+
+        (Get-FileHash -LiteralPath $inputCopy -Algorithm SHA256).Hash | Should -Be $hashBefore
+        @(Get-PdfFieldNames -Path $inputCopy) | Should -Contain 'Textfeld 1'
+    }
+
+    It 'throws when OutputPath names the input PDF via a different spelling' {
+
+        $pdfPath = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
+        $inputCopy = Join-Path $script:tempDir 'input_spelling.pdf'
+        Copy-Item -LiteralPath $pdfPath -Destination $inputCopy
+        $hashBefore = (Get-FileHash -LiteralPath $inputCopy -Algorithm SHA256).Hash
+        # Dieselbe Datei über einen '..'-Umweg; GetFullPath normalisiert beide Pfade gleich
+        $sameFileOtherSpelling = Join-Path $script:tempDir 'sub' '..' 'input_spelling.pdf'
+        $data = [ordered]@{ 'Textfeld 1' = 'Kollision' }
+
+        { Set-PdfFormFields -Path $inputCopy -Data $data -OutputPath $sameFileOtherSpelling -FlattenFields:$false } |
+            Should -Throw -ErrorId "OutputPath must differ from Path: '$sameFileOtherSpelling' would overwrite the input PDF."
+
+        (Get-FileHash -LiteralPath $inputCopy -Algorithm SHA256).Hash | Should -Be $hashBefore
+    }
+
+    It 'throws when OutputPath differs from Path only by letter case on Windows' -Skip:(-not $IsWindows) {
+
+        $pdfPath = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
+        $inputCopy = Join-Path $script:tempDir 'input_case.pdf'
+        Copy-Item -LiteralPath $pdfPath -Destination $inputCopy
+        $hashBefore = (Get-FileHash -LiteralPath $inputCopy -Algorithm SHA256).Hash
+        $upperSpelling = $inputCopy.ToUpperInvariant()
+        $data = [ordered]@{ 'Textfeld 1' = 'Kollision' }
+
+        { Set-PdfFormFields -Path $inputCopy -Data $data -OutputPath $upperSpelling -FlattenFields:$false } |
+            Should -Throw -ErrorId "OutputPath must differ from Path: '$upperSpelling' would overwrite the input PDF."
+
+        (Get-FileHash -LiteralPath $inputCopy -Algorithm SHA256).Hash | Should -Be $hashBefore
+    }
 }
 
 Describe 'choice-field appearance baselines' {
