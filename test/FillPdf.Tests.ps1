@@ -90,6 +90,33 @@ Describe 'FillPdf.ps1 entry point (in-process)' {
         $result.ExitCode | Should -Be 1
         ($result.Text -join "`n") | Should -BeLike '*not found*'
     }
+
+    It 'creates a missing -OutputDir literally, even when the name contains wildcard characters' {
+
+        # CWE-73/Regression: -OutputDir ist ein CLI-Argument (Trust Boundary) und darf keine
+        # Wildcard-Auswertung erfahren. "w<guid>[d]" matcht als Wildcard das vorhandene
+        # "w<guid>d" - das Verzeichnis muss aber wörtlich als "w<guid>[d]" angelegt werden.
+        $tempRoot = Join-Path ([System.IO.Path]::GetTempPath()) ('fillpdf-wild-' + [guid]::NewGuid().ToString('N'))
+        $suffix = [guid]::NewGuid().ToString('N')
+        try {
+            New-Item -ItemType Directory -Path (Join-Path $tempRoot ('w' + $suffix + 'd')) -Force | Out-Null
+            $wildOut = Join-Path $tempRoot ('w' + $suffix + '[d]')
+
+            $result = Invoke-FillPdf -Template $script:template -Data $script:dataPath `
+                -Mapping $script:mappingPath -OutputDir $wildOut -NoFlatten
+
+            $result.ExitCode | Should -Be 0
+            # Should -Exist wertet Wildcards aus - hier bewusst -LiteralPath verwenden
+            (Test-Path -LiteralPath $wildOut -PathType Container) | Should -Be $true
+            (Test-Path -LiteralPath (Join-Path $wildOut 'test_filled_1.pdf') -PathType Leaf) | Should -Be $true
+            # das wildcard-gematchte Verzeichnis darf nicht als Ausgabewurzel verwendet werden
+            (Test-Path -LiteralPath (Join-Path $tempRoot ('w' + $suffix + 'd') 'test_filled_1.pdf')) |
+                Should -Be $false
+        }
+        finally {
+            Remove-Item -LiteralPath $tempRoot -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
 }
 
 Describe 'FillPdf.ps1 extended inputs (end-to-end)' {
