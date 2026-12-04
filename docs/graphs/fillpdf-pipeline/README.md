@@ -23,7 +23,7 @@ flowchart LR
 ```
 
 1. `FillPdf.ps1` startet — einmalig in einem eigenen Kindprozess
-   (`FILLPDF_ISOLATED=1`, siehe ADR 0004) — und prüft die Eingaben
+   (läuft in-process auf pwsh 7.6 LTS, siehe ADR 0006) — und prüft die Eingaben
    (`-Template`, `-Data`, `-Mapping`).
 2. Das Mapping wird geladen: JSON, PDF-Feldname → Spaltenname. Die Feldnamen
    werden gegen das AcroForm der Vorlage geprüft (`Get-PdfFieldNames`).

@@ -39,8 +39,10 @@ Nicht enthalten:
 
 ## Voraussetzungen
 
-- PowerShell 7 oder neuer (`#Requires -Version 7.0`). Geprüft ist der Lauf mit pwsh 7.7 unter
-  Windows; andere Plattformen sind nicht getestet.
+- PowerShell 7.6 LTS oder neuer (`#Requires -Version 7.6`). Geprüft ist der Lauf mit pwsh 7.6.10
+  unter Windows; andere Plattformen sind nicht getestet. Auf .NET 11 (pwsh 7.7) kann iText
+  durch einen JIT-Fehler der Laufzeit abstürzen (siehe `docs/analyses/ERROR_setvalue-nre/` und
+  ADR 0006), deshalb wird pwsh 7.6 LTS als Laufzeit festgehalten.
 - Für CSV-Datendateien sonst nichts: die iText-Assemblies und ihre Abhängigkeiten werden aus
   `lib/` geladen.
 - Für XLSX-Datendateien zusätzlich das PowerShell-Modul `ImportExcel`. Fehlt es, bricht der Lauf
@@ -329,7 +331,6 @@ Feldwerte.
 | `ConvertTo-DateString` | wandelt einen Wert in eine Zeichenkette um; `DateTime`/`DateTimeOffset` mit invariantem Kultur-Format, alles andere mit `[string]`                | Zeichenkette                                      |
 | `Resolve-JsonInput`    | gemeinsame Erkennung für `-Mapping`/`-Data`/`-Variables`: Pfad | JSON-Zeichenkette | Objekt                                                             | geparstes Objekt bzw. das Objekt selbst           |
 | `Resolve-Mapping`      | normalisiert und validiert das Mapping (Pfad | JSON | Objekt) zu Feld → Eintrag (ADR 0007); prüft `dateFormat` per Probe sofort                | `[ordered]`-Hashtabelle Feld → Eintrag            |
-| `ConvertTo-JsonArgument` | serialisiert Objekt-Parameter für den isolierten Kindprozess (inline JSON, bei Überlänge Temp-Datei + Umgebungsvariable)                        | Objekt mit `Text`/`SpillFile`/`EnvVar`            |
 | `ConvertTo-FieldMap`   | übersetzt eine Datenzeile über das Mapping in PDF-Feldname → Wert; Einträge als Spalten-Kurzform oder Quell-Objekt (`column`/`variable`/`env`/`value`/`concat` + `dateFormat`/`separator`/`map`), mit `-Variables` | `[ordered]`-Hashtabelle                          |
 | `Set-PdfFormFields`    | prüft die Feldnamen, setzt die Werte, glättet optional und schreibt die Ausgabe-PDF                                                              | keine; schreibt die Datei                        |
 
