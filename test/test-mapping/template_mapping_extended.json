@@ -1,4 +1,5 @@
 {
+    "_fileName": { "concat": [ { "column": "ComicText" }, { "value": "-" }, { "counter": { "start": 1, "pad": 3 } } ], "separator": "" },
     "Textfeld 1": { "concat": ["LangerText", "ComicText"], "separator": " | " },
     "Textfeld 2": { "value": "Festwert aus dem Mapping" },
     "Markierfeld 1": { "column": "MarkierungHier", "map": { "Yes": "/Yes", "Off": "/Off" } },
