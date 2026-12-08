@@ -95,7 +95,7 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
 
 ### Phase 0 — Branch, spec and plan commit (git practice)
 
-- [ ] **Task 0: Cut the feature branch and commit the approved spec + plan** —
+- [x] **Task 0: Cut the feature branch and commit the approved spec + plan** —
   skill: `git-workflow-and-versioning`
   - `git checkout -b feature/output-file-name-template` off `master` @
     `62670c1`; commit only `docs/specs/output-file-name-template.md` and
@@ -114,7 +114,7 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
 
 ### Phase 1 — RED (failing-first tests)
 
-- [ ] **Task 1: RED tests for the mapping schema** — skill:
+- [x] **Task 1: RED tests for the mapping schema** — skill:
   `test-driven-development`
   - `test/Resolve-Mapping.Tests.ps1` (extend): `_fileName` is extracted into
     the `[ref]` out parameter and absent from the returned field map; its entry
@@ -131,10 +131,16 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
     `_fileName` still in the map / counter not resolved); pre-existing suite
     green.
   - Verification: `pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test"` (fresh process per run — ADR 0004/0006 SetValue-NRE hazard in long-lived sessions) → RED only in the new `It`s; record counts inline.
+  - RED evidence (2026-12-08, pwsh 7.7.0, Pester 5.7.1, fresh process, full suite):
+    `Tests Passed: 103, Failed: 39, Skipped: 0` — all 39 failures are the new `It`s
+    (15 in `Resolve-Mapping (_fileName…)` with ParameterBindingException `-FileNameSpec`,
+    6 in `ConvertTo-FieldMap (counter…)` with ParameterBindingException `-RowIndex` /
+    "exactly one source key", 8 in the new FillPdf e2e Describe); the 100 pre-existing
+    tests stayed green (the 9th new e2e It, default naming, passes already).
   - Dependencies: Task 0. Files: `test/Resolve-Mapping.Tests.ps1`,
     `test/ConvertTo-FieldMap.Tests.ps1`. Scope: M.
 
-- [ ] **Task 2: RED tests for safe output paths** — skill:
+- [x] **Task 2: RED tests for safe output paths** — skill:
   `test-driven-development`
   - New `test/ConvertTo-SafeOutputPath.Tests.ps1` (dot-source the not-yet-existing
     function in one top-level `BeforeAll` — fails with „command not found“):
@@ -146,9 +152,12 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
     messages contain no resolved value.
   - Acceptance: RED for the right reason; suite otherwise green.
   - Verification: pinned-Pester run as above; counts inline.
+  - RED evidence (same run as Task 1): all 11 `ConvertTo-SafeOutputPath` Its fail with
+    `CommandNotFoundException: The term 'ConvertTo-SafeOutputPath' is not recognized`
+    (guarded dot-source in the top-level BeforeAll) — counted in the 39 above.
   - Dependencies: Task 0. Files: new `test/ConvertTo-SafeOutputPath.Tests.ps1`. Scope: S.
 
-- [ ] **Task 3: RED end-to-end tests in `test/FillPdf.Tests.ps1`** — skill:
+- [x] **Task 3: RED end-to-end tests in `test/FillPdf.Tests.ps1`** — skill:
   `test-driven-development`
   - Script run as a child process in a temp dir (existing harness pattern):
     mapping with `_fileName` (concat of column + value + `counter` with pad)
@@ -162,20 +171,26 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
     number.
   - Acceptance: RED (exit codes / missing files); pre-existing tests green.
   - Verification: pinned-Pester run as above + `pwsh -File test/test_FillPDF.ps1`.
+  - RED evidence (same run as Task 1): 8 of the 9 new e2e Its fail (missing files /
+    wrong exit codes because `_fileName` is not extracted and `counter` is unknown);
+    the default-naming It passes already — counted in the 39 above.
   - Dependencies: Tasks 1–2 (tests may land together; implementation not yet).
-    Files: `test/FillPdf.Tests.ps1`, new fixture
-    `test/test-mapping/mapping_filename.json` (+ synthetic data columns in
-    existing `test/test-data/data.csv` or a small new CSV — decide at
-    implementation, fixtures stay synthetic). Scope: M.
+    Files: `test/FillPdf.Tests.ps1`, new fixtures `test/test-mapping/mapping_filename.json`,
+    `test/test-data/data_filename.csv` (new small synthetic CSV with Nachname/Vorname —
+    decided at implementation: `data.csv` stays untouched so the smoke harness row count
+    and existing assertions are unaffected), `test/pdf-templates/test_filename_field.pdf`
+    (generated with the vendored iText via TextFormFieldBuilder; fields `_fileName`,
+    `Textfeld 1`). Scope: M.
 
 ### Checkpoint: RED confirmed
 
-- [ ] New tests fail for the right reasons only; full pre-existing suite green;
-  evidence counts recorded inline under Tasks 1–3.
+- [x] New tests fail for the right reasons only; full pre-existing suite green;
+  evidence counts recorded inline under Tasks 1–3 (103 passed / 39 failed / 0 skipped,
+  all 39 in the new Its, pwsh 7.7.0 + Pester 5.7.1, fresh process).
 
 ### Phase 2 — GREEN (implementation)
 
-- [ ] **Task 4: `Resolve-Mapping` — `_fileName` extraction + `counter` source** —
+- [x] **Task 4: `Resolve-Mapping` — `_fileName` extraction + `counter` source** —
   skill: `test-driven-development` (GREEN)
   - Add `'counter'` to `$sourceKeys`/`$concatElementSourceKeys`; validate its
     value (int, or object with subset of `start`/`pad`, both ints, `pad >= 0`);
@@ -183,26 +198,33 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
     it out of the result into `[ref]$FileNameSpec`; help text updated.
   - Acceptance: Task 1 tests green.
   - Verification: pinned-Pester run; counts inline.
+  - GREEN evidence (2026-12-08): `Resolve-Mapping.Tests.ps1` + `ConvertTo-FieldMap.Tests.ps1`
+    61 passed / 0 failed. Note: a [ref] out parameter unwraps after the call — the caller's
+    variable holds the assigned value directly (tests use `$fileNameSpec['value']`).
   - Dependencies: Task 1. Files: `functions/Resolve-Mapping.ps1`. Scope: S.
 
-- [ ] **Task 5: `ConvertTo-FieldMap` — `-RowIndex` + `counter` resolution** —
+- [x] **Task 5: `ConvertTo-FieldMap` — `-RowIndex` + `counter` resolution** —
   skill: `test-driven-development` (GREEN)
   - Optional `[int]$RowIndex = $null`; `Resolve-SourceValue` gains `'counter'`
     (throws naming the field when `-RowIndex` is `$null`; computes
     `start + RowIndex - 1`, zero-pads to `pad`); help text updated.
   - Acceptance: Task 1 ConvertTo-FieldMap tests green; existing tests untouched.
-  - Verification: pinned-Pester run.
+  - Verification: pinned-Pester run (61/0 in the two mapping files, see Task 4).
+    Implementation note: the parameter is `[object]$RowIndex = $null` (an `[int]` default
+    `$null` would silently become 0 in PowerShell); `counter` without `-RowIndex` throws
+    naming the field.
   - Dependencies: Task 4. Files: `functions/ConvertTo-FieldMap.ps1`. Scope: S.
 
-- [ ] **Task 6: New `functions/ConvertTo-SafeOutputPath.ps1`** — skill:
+- [x] **Task 6: New `functions/ConvertTo-SafeOutputPath.ps1`** — skill:
   `test-driven-development` (GREEN)
   - Implement sanitize → cap → extension normalize → join → containment as
     decided above; full German comment-based help; `[CmdletBinding()]`.
   - Acceptance: Task 2 tests green.
-  - Verification: pinned-Pester run.
+  - Verification: pinned-Pester run — `ConvertTo-SafeOutputPath.Tests.ps1` 12 passed /
+    0 failed (2026-12-08, Pester 5.7.1, fresh process).
   - Dependencies: Task 2. Files: `functions/ConvertTo-SafeOutputPath.ps1` (new). Scope: S.
 
-- [ ] **Task 7: `FillPdf.ps1` wiring** — skill: `test-driven-development` (GREEN)
+- [x] **Task 7: `FillPdf.ps1` wiring** — skill: `test-driven-development` (GREEN)
   - `[ref]` extraction, ambiguity check against `$pdfFields`, per-row name
     resolution (spec → `ConvertTo-FieldMap` single entry with `-RowIndex` →
     `ConvertTo-SafeOutputPath`; else the unchanged default format), per-row
@@ -211,13 +233,19 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
     `.OUTPUTS`/`.PARAMETER Mapping` help updated.
   - Acceptance: Task 3 e2e tests green; `Set-PdfFormFields` untouched.
   - Verification: pinned-Pester run + `pwsh -File test/test_FillPDF.ps1` (smoke).
+  - GREEN evidence (2026-12-08, pwsh 7.7.0, Pester 5.7.1, fresh process): full suite
+    `Tests Passed: 142, Failed: 0, Skipped: 0`; smoke harness exit 0, "All checks passed."
   - Dependencies: Tasks 4–6. Files: `FillPdf.ps1`. Scope: S.
 
 ### Checkpoint: GREEN confirmed
 
-- [ ] Full Pester suite green in a fresh process; smoke harness exit 0; manual
+- [x] Full Pester suite green in a fresh process; smoke harness exit 0; manual
   e2e run in a temp dir with a `_fileName` mapping lists the expected file
   names; evidence recorded inline under Tasks 4–7.
+  - 2026-12-08: Pester 5.7.1 fresh process, full suite 142/0/0; smoke exit 0;
+    manual run `pwsh -File FillPdf.ps1 -Template test/pdf-templates/test.pdf
+    -Data test/test-data/data_filename.csv -Mapping test/test-mapping/mapping_filename.json
+    -OutputDir <tmp>` writes Mustermann_Max-001.pdf, Musterfrau_Erika-002.pdf.
 
 ### Phase 3 — Hardening (smoke harness + edge cases)
 

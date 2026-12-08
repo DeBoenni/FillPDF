@@ -50,7 +50,13 @@
     Mapping-Quelle: Pfad zu einer JSON-Mapping-Datei, rohe JSON-Zeichenkette
     oder Mapping-Objekt. Schlüssel ist der PDF-Feldname, Wert entweder der
     Spaltenname (Kurzform) oder ein Objekt mit Quelle und Modifikatoren
-    (column/variable/env/value/concat, dateFormat, separator, map — ADR 0007).
+    (column/variable/env/value/concat/counter, dateFormat, separator, map —
+    ADR 0007). Zusätzlich gibt es den reservierten Schlüssel _fileName: Sein
+    Wert ist ein normaler Eintrag und legt den Namen der Ausgabedatei pro Zeile
+    fest (z. B. concat aus Spalte + counter mit pad); der aufgelöste Name wird
+    bereinigt, auf 200 Zeichen begrenzt, mit .pdf end-normalisiert und auf das
+    Ausgabeverzeichnis beschränkt, bevor geschrieben wird (ADR 0009). Ohne
+    _fileName bleibt die Benennung <Vorlagenname>_filled_<Zeilennummer>.pdf.
 
 .PARAMETER Variables
     Optionale pro-Lauf-Werte als Objekt (Hashtabelle/PSCustomObject), als
@@ -75,7 +81,10 @@
     Lässt das AcroForm in den Ausgabe-PDFs editierbar, statt es zu glätten.
 
 .OUTPUTS
-    Eine PDF je Datenzeile, benannt <Vorlagenname>_filled_<Zeilennummer>.pdf.
+    Eine PDF je Datenzeile, benannt <Vorlagenname>_filled_<Zeilennummer>.pdf — oder,
+    wenn das Mapping den reservierten Schlüssel _fileName enthält, mit dem dort
+    aufgelösten und abgesicherten Namen (immer mit der Endung .pdf). Eine
+    Namenkollision innerhalb eines Laufs beendet den Lauf mit Exitcode 1.
 
 .NOTES
     Exitcodes: 0, wenn jede Zeile geschrieben wurde, 1 bei ungültiger Eingabe oder einer
@@ -124,13 +133,23 @@ try {
 
     # Mapping normalisieren (Pfad | JSON-Zeichenkette | Objekt) und validieren — fehlerhafte
     # Einträge (z. B. ungültiges dateFormat) werfen hier, bevor eine PDF geschrieben wird.
-    $fieldToColumn = Resolve-Mapping -Mapping $Mapping
+    # Der reservierte Schlüssel _fileName (Name der Ausgabedatei, ADR 0009) wird dabei in
+    # $fileNameSpec ausgelagert und landet nicht in der Feldtabelle.
+    $fileNameSpec = $null
+    $fieldToColumn = Resolve-Mapping -Mapping $Mapping -FileNameSpec ([ref]$fileNameSpec)
 
     # Gemappte Namen müssen in der Vorlage existieren - einmal vorab scheitern statt pro Zeile.
     $pdfFields = @(Get-PdfFieldNames -Path $templatePath)
     if ($pdfFields.Count -eq 0) {
 
         throw "no AcroForm fields found in template: '$templatePath'"
+
+    }
+    # Mehrdeutigkeit: reservierter Mapping-Schlüssel _fileName UND ein PDF-Feld, das
+    # wörtlich _fileName heißt, lassen sich nicht unterscheiden.
+    if ($null -ne $fileNameSpec -and $pdfFields -contains '_fileName') {
+
+        throw "ambiguous mapping key '_fileName': the template has a PDF field with the same name"
 
     }
     $unknownFields = @($fieldToColumn.Keys | Where-Object { $pdfFields -notcontains $_ } | Sort-Object)
@@ -282,13 +301,35 @@ try {
     # PDF-Vorlage laden
     $templateFileName = [System.IO.Path]::GetFileNameWithoutExtension($templatePath)
     $rowIndex = 0
+    # Ausgabepfade dieses Laufs: eine Kollision innerhalb des Laufs ist ein harter Fehler
+    # (kein Überschreiben); Dateien früherer Läufe werden wie bisher überschrieben.
+    $seenOutputPaths = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::OrdinalIgnoreCase)
     foreach ($row in $rows) {
 
         $rowIndex++
         # Pro Zeile: Mapping-Einträge zu Feldwerten auflösen, dann die PDF schreiben.
-        $fieldValues = ConvertTo-FieldMap -Row $row -FieldToColumn $fieldToColumn -Variables $variablesTable
-        # Name der Output-Datei festlegen
-        $outputPath = Join-Path $outputRoot ('{0}_filled_{1}.pdf' -f $templateFileName, $rowIndex)
+        $fieldValues = ConvertTo-FieldMap -Row $row -FieldToColumn $fieldToColumn -Variables $variablesTable -RowIndex $rowIndex
+        # Name der Output-Datei festlegen: mit _fileName-Spezifikation den Namen über die
+        # gleiche Eintrags-Pipeline auflösen und absichern (ein Eintrag, Schlüssel _fileName);
+        # ohne Spezifikation bleibt das bisherige Format byte-identisch.
+        if ($null -ne $fileNameSpec) {
+
+            try {
+                $fileNameValues = ConvertTo-FieldMap -Row $row -FieldToColumn @{ '_fileName' = $fileNameSpec } -Variables $variablesTable -RowIndex $rowIndex
+                $outputPath = ConvertTo-SafeOutputPath -OutputRoot $outputRoot -Name ([string]$fileNameValues['_fileName'])
+            }
+            catch {
+                # Nur die Zeilennummer voranstellen — niemals den aufgelösten Namen (PII).
+                throw "row ${rowIndex}: $($_.Exception.Message)"
+            }
+        }
+        else {
+            $outputPath = Join-Path $outputRoot ('{0}_filled_{1}.pdf' -f $templateFileName, $rowIndex)
+        }
+        if (-not $seenOutputPaths.Add($outputPath)) {
+
+            throw "row ${rowIndex}: output file name collision - another row of this run resolves to the same output path (no overwrite within a run)"
+        }
         Set-PdfFormFields -Path $templatePath -Data $fieldValues -OutputPath $outputPath -FlattenFields:(-not $NoFlatten)
         Write-Host "Row ${rowIndex}: filled $($fieldValues.Count) field(s), saved to '$outputPath'"
     }
