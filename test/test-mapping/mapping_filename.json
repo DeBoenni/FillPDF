@@ -1,0 +1,14 @@
+{
+    "_fileName": {
+        "concat": [
+            { "column": "Nachname" },
+            { "value": "_" },
+            { "column": "Vorname" },
+            { "value": "-" },
+            { "counter": { "start": 1, "pad": 3 } }
+        ],
+        "separator": ""
+    },
+    "Textfeld 1": "Nachname",
+    "Textfeld 2": "Vorname"
+}
