@@ -144,8 +144,9 @@ Assert-That ($editable.ExitCode -eq 0) 'exits with 0'
 $editablePdf = Join-Path $editableDir 'test_filled_1.pdf'
 Assert-That (Test-Path -LiteralPath $editablePdf -PathType Leaf) "writes 'test_filled_1.pdf'"
 
-# Fall 2b: Erweitertes Mapping (Objekt-Einträge mit concat/value/map, ADR 0007) — einmal als
-# Datei, einmal als rohe JSON-Zeichenkette übergeben.
+# Fall 2b: Erweitertes Mapping (Objekt-Einträge mit concat/value/map, ADR 0007; _fileName mit
+# counter aus ADR 0009 benennt die Ausgabedatei) — einmal als Datei, einmal als rohe
+# JSON-Zeichenkette übergeben.
 Write-Host 'FillPdf.ps1 with extended mapping (file and JSON string):'
 $extendedDir = Join-Path $runRoot 'extended'
 $extendedFile = Invoke-FillPdf -OutDir $extendedDir -MappingFile $MappingExtendedPath -NoFlatten
@@ -155,8 +156,8 @@ $extendedJsonDir = Join-Path $runRoot 'extended-json'
 $extendedJson = Invoke-FillPdf -OutDir $extendedJsonDir -MappingFile (Get-Content -LiteralPath $MappingExtendedPath -Raw) -NoFlatten
 Show-Result $extendedJson
 Assert-That ($extendedJson.ExitCode -eq 0) 'extended mapping passed as raw JSON string exits with 0'
-$extendedPdf = Join-Path $extendedJsonDir 'test_filled_1.pdf'
-Assert-That (Test-Path -LiteralPath $extendedPdf -PathType Leaf) "writes 'test_filled_1.pdf' for the JSON-string mapping"
+$extendedPdf = Join-Path $extendedJsonDir 'Donald Duck-001.pdf'
+Assert-That (Test-Path -LiteralPath $extendedPdf -PathType Leaf) "writes 'Donald Duck-001.pdf' for the JSON-string mapping (_fileName + counter)"
 
 # Fall 2c: Eigene Ausgabedateinamen über den reservierten Mapping-Schlüssel _fileName —
 # concat aus Spalten + Literal + counter mit pad, separator '' (ADR 0009).
