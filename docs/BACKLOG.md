@@ -25,9 +25,9 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 | Stufe | Offene Einträge |
 | ----- | --------------: |
-| P0 | 3 |
+| P0 | 0 |
 | P1 | 0 |
-| P2 | 2 |
+| P2 | 1 |
 | P3 | 4 |
 | P4 | 0 |
 
@@ -35,34 +35,7 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 ## Daten & Eingabe
 
-- 🔴 [P0] Mapping Parameter sollte entweder einen Pfad zu einer JSON-Datei, oder eine  Variable mit JSON Inhalten akzeptieren
-  - **umgesetzt (2026-11-29)** auf `feature/extended-mapping`: `-Mapping`, `-Data` und `-Variables`
-    akzeptieren Pfad | JSON-Zeichenkette | Objekt — ADR 0007, Plan
-    `docs/plans/extended-mapping/plan.md` (Eintrag bleibt bis zur ausdrücklichen
-    Freigabe zum Entfernen stehen, inkl. P0-Zähler)
-- 🔴 [P0] Komplexeres Mapping supporten:
-  - im Prinzip soll mapping.json vorgeben, wie PDF Felder aussehen sollen
-    - mit welchen Werten aus der Tabelle es gefüllt werden soll
-    - Datumsformat des Inhaltes des Feldes soll vorgegeben werden können
-    - eröffnet die Möglichkeit in Zukunft, weitere Eigenschaften fürs PDF-Feld festzulegen
-    - es soll die Möglichkeit geben ein PDF-Feld auch mit Werten zu füllen, die nicht aus einer Tabelle kommen, sondern
-    aus Werten die aus der Laufzeitumgebung entstehen und dann als Variablen
-      - wie das genau unterstützt werden soll, muss noch disktiert werden
-  - **umgesetzt (2026-11-29)** auf `feature/extended-mapping`: pro Feld Quelle
-    `column`/`variable`/`env`/`value`/`concat` plus Modifikatoren `dateFormat`,
-    `separator`, `map` — ADR 0007, Plan `docs/plans/extended-mapping/plan.md`
-- 🔴 [P0|M] gelesene Datumswerte aus Excel-Tabellen müssen in folgendem Format in ein PDF-Feld geschrieben werden: dd.MM.yyyy
-  - **umgesetzt (2026-11-29)** auf `feature/extended-mapping` via pro-Feld-`dateFormat`
-    im Mapping (`{ "column": "AusgDatum", "dateFormat": "dd.MM.yyyy" }`) — ADR 0007
-  - bestätigt (2026-11-27): Datumswerte landen derzeit als kulturspezifische .NET-DateTime-Strings
-    in den Feldern, z. B. `11/27/2026 00:00:00` statt `27.11.2026` – Beleg in
-    `docs/analyses/ERROR_choice-field-appearance-shift/2026-11-27-choice-field-appearance-shift.md`,
-    Abschnitt „Side observations"
-  - Entscheidung (2026-11-28): Lösung über den P0-Eintrag „Komplexeres Mapping
-    supporten" (Option C: pro Feld eigenes Datumsformat im Mapping); eine
-    vollständige Option-A-Implementierung (globales `-DateFormat` an `FillPdf.ps1`
-    und `ConvertTo-FieldMap`) liegt auf dem Branch `feature/date-format-parameter`
-    @ `7665628` — Plan: `docs/plans/date-format-parameter/plan.md`, ADR 0006
+Nichts zu tun
 
 ## Protokollierung & Diagnose
 
