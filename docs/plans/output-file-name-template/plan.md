@@ -249,7 +249,7 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
 
 ### Phase 3 — Hardening (smoke harness + edge cases)
 
-- [ ] **Task 8: Smoke harness + edge cases** — skill: `test-driven-development`
+- [x] **Task 8: Smoke harness + edge cases** — skill: `test-driven-development`
   - `test/test_FillPDF.ps1`: one run with `mapping_filename.json` asserting the
     produced custom file names (and that the default run still writes
     `test_filled_<n>.pdf`); edge `It`s: `separator: ''`, `map` inside
@@ -258,6 +258,14 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
     with `_fileName`.
   - Acceptance: harness exit 0; no skipped tests.
   - Verification: `pwsh -File test/test_FillPDF.ps1` + pinned-Pester full run.
+  - Evidence (2026-12-08): harness exit 0, "All checks passed." — new falls 2c–2f assert
+    `Mustermann_Max-001.pdf`/`Musterfrau_Erika-002.pdf` (concat + counter pad, separator ''),
+    `Donald Duck.pdf` (string shorthand), `aktiv.pdf` (map inside `_fileName`),
+    `2026-11-27.pdf` (dateFormat on the XLSX AusgDatum column); default runs still write
+    `test_filled_1.pdf`. Full Pester suite after Task 8: 142 passed / 0 failed / 0 skipped
+    (Pester 5.7.1, fresh process). Deviation: the object `-Mapping` form cannot cross a
+    child-process boundary, so it is covered by the in-process Pester e2e It
+    'accepts _fileName via an object -Mapping' in `test/FillPdf.Tests.ps1`.
   - Dependencies: Task 7. Files: `test/test_FillPDF.ps1`,
     `test/test-mapping/mapping_filename.json` (+ data fixture if new). Scope: M.
 
