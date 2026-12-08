@@ -40,7 +40,8 @@ functions/
   ConvertTo-DateString.ps1   # value -> string; DateTime/DateTimeOffset with invariant-culture format, rest [string]
   Resolve-JsonInput.ps1      # shared detection for -Mapping/-Data/-Variables: file path | raw JSON string | object
   Resolve-Mapping.ps1        # normalizes+validates the mapping (path | JSON | object) into field -> spec (ADR 0007)
-  ConvertTo-FieldMap.ps1     # maps a data row to PDF field name -> value via a field/column map or extended spec (column/variable/env/value/concat + dateFormat/separator/map), gains -Variables
+  ConvertTo-FieldMap.ps1     # maps a data row to PDF field name -> value via a field/column map or extended spec (column/variable/env/value/concat/counter + dateFormat/separator/map), gains -Variables and -RowIndex
+  ConvertTo-SafeOutputPath.ps1 # sanitizes an untrusted resolved output name to one safe segment under -OutputDir (ADR 0009)
   Set-PdfFormFields.ps1      # fills AcroForm fields of a PDF and writes the result to a new file
   Update-ChoiceFieldAppearances.ps1 # repairs negative first-Td baselines in /Ch appearance
                              # streams after SetValue (metric-centered; see ADR 0005)
@@ -72,6 +73,8 @@ test/
 docs/adr/
   0001-....md                # architecture decision records, numbered; 0003 records the XLSX import,
                              # 0004 the per-run process isolation, 0005 the choice-field baseline repair
+docs/specs/
+  <slug>.md                  # approved feature specs (status DRAFT until human-approved, then Accepted)
 docs/plans/
   <slug>/plan.md             # implementation plans; a single file is plan and task tracker at once
                              # (checkboxes are the only progress record)
@@ -104,9 +107,16 @@ out/                         # generated PDFs (gitignored)
 - **Extended mapping (ADR 0007)**: `-Mapping`, `-Data` and `-Variables` each accept a file path,
   a raw JSON string or an object (detection in that order; a string that is neither an existing
   path nor parseable JSON is a clean error). Mapping values are a plain string (column
-  shorthand) or an object with exactly one source key (`column`/`variable`/`env`/`value`/`concat`)
+  shorthand) or an object with exactly one source key (`column`/`variable`/`env`/`value`/`concat`/`counter`)
   plus optional `dateFormat`/`separator`/`map`; `dateFormat`+`map` together throw. The mapping is
   declarative only — never evaluate it (no `"code"` property, no `Invoke-Expression`).
+- **Custom output file names (ADR 0009)**: the mapping's reserved top-level key `_fileName` holds a
+  normal entry that names each output PDF (e.g. `concat` of column + `counter` with `pad`); it is
+  extracted before field validation, resolved per row with `-RowIndex`, then sanitized/capped/
+  extension-normalized/containment-checked by `ConvertTo-SafeOutputPath` before joining under
+  `-OutputDir`. `counter` (start, optional `pad`) is valid in any entry and resolves to
+  `start + rowIndex - 1`. Without `_fileName` the naming stays `<TemplateName>_filled_<Row>.pdf`;
+  a within-run name collision is a hard error.
 - **Supported runtime (ADR 0006)**: PowerShell 7.6 LTS (.NET 10), enforced via
   `#Requires -Version 7.6`. On .NET 11 (pwsh 7.7) iText can throw
   NullReferenceExceptions from a JIT miscompilation after enough layout calls
