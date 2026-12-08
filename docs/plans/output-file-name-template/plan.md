@@ -271,7 +271,7 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
 
 ### Phase 4 — Documentation (Definition of Done) — only after human gate
 
-- [ ] **Task 9: ADR 0009, AGENTS.md, spec status** — skill:
+- [x] **Task 9: ADR 0009, AGENTS.md, spec status** — skill:
   `documentation-and-adrs`
   - `docs/adr/0009-output-file-name-template.md`: reserved key `_fileName`,
     `counter` source, safety rules (sanitize/cap/extension/containment),
@@ -283,6 +283,12 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
   - Spec `Status:` → Accepted — 2026-12-08 (answers locked).
   - Acceptance: DoD Documentation section checked.
   - Verification: read-back of the three files; pinned-Pester run still green.
+  - Evidence (2026-12-08, after human GREEN gate): `docs/adr/0009-output-file-name-template.md`
+    written (Status/Context/Decision/Consequences/Alternatives, 0001–0008 style, rejected
+    alternatives: `{placeholder}` strings, separate CLI parameter, auto-suffix, truncation,
+    replace-vs-error); AGENTS.md layout gains `docs/specs/` + `ConvertTo-SafeOutputPath.ps1`
+    and the extended-mapping bullet mentions `_fileName`/`counter`; spec Status flipped to
+    Accepted — 2026-12-08. Read-back done; Pester 5.7.1 fresh process still 142/0/0.
   - Dependencies: Tasks 4–8. Files: `docs/adr/0009-….md`, `AGENTS.md`,
     `docs/specs/output-file-name-template.md`. Scope: S.
 
@@ -290,6 +296,9 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
 
 - [ ] **Task 10: Present evidence and diff; merge only on approval** — skill:
   `git-workflow-and-versioning`
+  - Evidence presented to the human after Task 9 (2026-12-08): full suite 142/0/0
+    (Pester 5.7.1, fresh process), smoke harness exit 0, diff stat below; merge awaits
+    explicit human approval.
   - Present: full-suite + smoke evidence, diff stat, ADR 0009. Commit/PR and
     merge to `master` happen only after explicit human approval (Definition of
     Done: human approval before merge); branch deletion is a separate decision.

@@ -1,6 +1,8 @@
 # Spec: Custom output file names via the mapping
 
-Status: DRAFT — awaiting human approval (spec-driven workflow; no plan or code yet)
+Status: Accepted — 2026-12-08 (answers locked at the bottom of this file; implemented on
+`feature/output-file-name-template`, decision recorded in `docs/adr/0009-output-file-name-template.md`,
+plan `docs/plans/output-file-name-template/plan.md`)
 
 ## Objective
 
