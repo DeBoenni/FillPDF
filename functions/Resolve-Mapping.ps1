@@ -17,7 +17,17 @@ function Resolve-Mapping {
         - value:    { "value": "Grundschule" }     Literalwert aus dem Mapping
         - concat:   { "concat": ["Vorname", "Nachname"], "separator": " " }
                     Elemente: Zeichenkette = Spalten-Kurzform, oder Objekt mit genau
-                    einem der Schlüssel column/variable/env/value
+                    einem der Schlüssel column/variable/env/value/counter
+        - counter:  { "counter": 5 } oder { "counter": { "start": 1, "pad": 3 } }
+                    Zeilennummer des aktuellen Datensatzes (start + Zeilennummer - 1,
+                    start Standard 1), bei pad > 0 nullstellig auf pad Ziffern
+                    aufgefüllt; wird in ConvertTo-FieldMap mit -RowIndex aufgelöst
+
+        Reservierter Schlüssel: _fileName. Sein Wert ist ein normaler Eintrag (Kurzform
+        oder Objekt) und steuert den Namen der Ausgabedatei (siehe ADR 0009 und
+        FillPdf.ps1). Der Schlüssel wird vor der Feldvalidierung aus dem Mapping
+        entfernt und — sofern -FileNameSpec angegeben ist — in diesen [ref]-Out-Parameter
+        verschoben; ohne -FileNameSpec ist _fileName ein Fehler.
 
         Modifikatoren: dateFormat (nur für datumstypisierte Werte, invariante Kultur;
         wird per Probe sofort geprüft, ein ungültiges Format wirft sofort), separator
@@ -33,18 +43,61 @@ function Resolve-Mapping {
     .PARAMETER Mapping
         Pfad zu einer JSON-Mapping-Datei, rohe JSON-Zeichenkette oder Mapping-Objekt.
 
+    .PARAMETER FileNameSpec
+        Optionaler [ref]-Out-Parameter: Nimmt den normalisierten Eintrag des reservierten
+        Schlüssels _fileName auf, sofern vorhanden; sonst bleibt er $null.
+
     .OUTPUTS
         [ordered] Hashtabelle: PDF-Feldname -> normalisierter Eintrag ([ordered] Hashtabelle
-        mit genau einem Quellschlüssel und optionalen Modifikatoren).
+        mit genau einem Quellschlüssel und optionalen Modifikatoren). Der reservierte
+        Schlüssel _fileName ist nicht Teil der Rückgabe (siehe -FileNameSpec).
     #>
     [CmdletBinding()]
     param(
-        [object]$Mapping
+        [object]$Mapping,
+        [ref]$FileNameSpec
     )
 
-    $sourceKeys = @('column', 'variable', 'env', 'value', 'concat')
-    $concatElementSourceKeys = @('column', 'variable', 'env', 'value')
+    $sourceKeys = @('column', 'variable', 'env', 'value', 'concat', 'counter')
+    $concatElementSourceKeys = @('column', 'variable', 'env', 'value', 'counter')
     $modifierKeys = @('dateFormat', 'separator', 'map')
+
+    # Prüft den Wert der Quelle 'counter': Ganzzahl (Startwert) oder Objekt mit einer
+    # Teilmenge von start/pad (beide Ganzzahlen, pad >= 0). Fehlermeldungen nennen nur
+    # Schlüssel- und Feldnamen, niemals Werte.
+    function Assert-CounterSpec {
+
+        param(
+            [object]$Value,
+            [string]$Field
+        )
+
+        if ($Value -is [int] -or $Value -is [long]) { return }
+
+        if ($Value -is [pscustomobject]) {
+            $table = @{}
+            foreach ($property in $Value.PSObject.Properties) { $table[$property.Name] = $property.Value }
+            $Value = $table
+        }
+
+        if ($Value -is [System.Collections.IDictionary]) {
+            $unknownCounterKeys = @($Value.Keys | Where-Object { $_ -notin @('start', 'pad') })
+            if ($unknownCounterKeys.Count -gt 0) {
+                throw "unknown key '$($unknownCounterKeys[0])' in counter object of mapping entry for field '$Field'"
+            }
+            foreach ($key in @($Value.Keys)) {
+                if ($Value[$key] -isnot [int] -and $Value[$key] -isnot [long]) {
+                    throw "invalid '$key' in counter object of mapping entry for field '$Field': must be an integer"
+                }
+            }
+            if ($Value.Contains('pad') -and [int]$Value['pad'] -lt 0) {
+                throw "invalid 'pad' in counter object of mapping entry for field '$Field': must be >= 0"
+            }
+            return
+        }
+
+        throw "invalid 'counter' value in mapping entry for field '$Field': must be an integer or an object with start/pad"
+    }
 
     $pathLabel = $null
     if ($Mapping -is [string] -and (Test-Path -LiteralPath $Mapping -PathType Leaf)) {
@@ -104,7 +157,7 @@ function Resolve-Mapping {
 
             $present = @($keys | Where-Object { $sourceKeys -contains $_ })
             if ($present.Count -ne 1) {
-                throw "mapping entry must contain exactly one source key (column, variable, env, value, concat), field: '$field'"
+                throw "mapping entry must contain exactly one source key (column, variable, env, value, concat, counter), field: '$field'"
             }
             $sourceKey = $present[0]
 
@@ -119,6 +172,10 @@ function Resolve-Mapping {
                     if (-not ($spec[$sourceKey] -is [string]) -or [string]::IsNullOrWhiteSpace($spec[$sourceKey])) {
                         throw "mapping entry for field '$field': '$sourceKey' must be a non-empty string"
                     }
+                }
+
+                'counter' {
+                    Assert-CounterSpec -Value $spec['counter'] -Field $field
                 }
 
                 'concat' {
@@ -142,11 +199,14 @@ function Resolve-Mapping {
                             $elementKeys = @($element.Keys)
                             $elementSources = @($elementKeys | Where-Object { $concatElementSourceKeys -contains $_ })
                             if ($elementSources.Count -ne 1) {
-                                throw "concat element must contain exactly one source key (column, variable, env, value), field: '$field'"
+                                throw "concat element must contain exactly one source key (column, variable, env, value, counter), field: '$field'"
                             }
                             $elementUnknown = @($elementKeys | Where-Object { ($sourceKeys -notcontains $_) -and ($modifierKeys -notcontains $_) })
                             if ($elementUnknown.Count -gt 0) {
                                 throw "unknown key '$($elementUnknown[0])' in concat element of mapping entry for field '$field'"
+                            }
+                            if ($elementSources[0] -eq 'counter') {
+                                Assert-CounterSpec -Value $element[$elementSources[0]] -Field $field
                             }
                             $normalizedElements += $element
                         }
@@ -207,7 +267,17 @@ function Resolve-Mapping {
             throw "mapping entry for field '$field' must be a string or an object"
         }
 
-        $result[$field] = $spec
+        # Reservierter Schlüssel _fileName: normal validiert, dann aus der Feldtabelle
+        # heraus in den [ref]-Out-Parameter verschoben (ADR 0009).
+        if ($field -eq '_fileName') {
+            if ($null -eq $FileNameSpec) {
+                throw "mapping uses the reserved key '_fileName' but no -FileNameSpec out parameter was provided"
+            }
+            $FileNameSpec.Value = $spec
+        }
+        else {
+            $result[$field] = $spec
+        }
     }
 
     return $result
