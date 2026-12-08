@@ -297,8 +297,11 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
 - [ ] **Task 10: Present evidence and diff; merge only on approval** — skill:
   `git-workflow-and-versioning`
   - Evidence presented to the human after Task 9 (2026-12-08): full suite 142/0/0
-    (Pester 5.7.1, fresh process), smoke harness exit 0, diff stat below; merge awaits
-    explicit human approval.
+    (Pester 5.7.1, fresh process), smoke harness exit 0, 6 commits / 16 files (+1514/-21)
+    on `feature/output-file-name-template` off `62670c1`; merge awaits explicit human
+    approval.
+  - 2026-12-08: human reviewed the evidence and chose "Do not merge yet" — branch left
+    as-is for further review; nothing merged, nothing deleted.
   - Present: full-suite + smoke evidence, diff stat, ADR 0009. Commit/PR and
     merge to `master` happen only after explicit human approval (Definition of
     Done: human approval before merge); branch deletion is a separate decision.
