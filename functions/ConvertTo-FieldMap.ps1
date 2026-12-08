@@ -16,6 +16,9 @@ function ConvertTo-FieldMap {
         - value:    Literalwert aus dem Mapping
         - concat:   Array von Teilen (Zeichenkette = Spalten-Kurzform, Objekt = eigene Quelle);
                     die Teile werden mit separator (Standard: ein Leerzeichen) verbunden
+        - counter:  Zeilennummer: Ganzzahl = Startwert, Objekt { start, pad } mit
+                    start Standard 1; aufgelöster Wert = start + RowIndex - 1, bei pad > 0
+                    nullstellig auf pad Ziffern aufgefüllt; erfordert -RowIndex
 
         Modifikatoren: dateFormat (invariante Kultur, nur auf DateTime/DateTimeOffset-Werte —
         Zeichenketten aus CSV bleiben unverändert), map (strikte, case-sensitiv exakte
@@ -40,6 +43,11 @@ function ConvertTo-FieldMap {
     .PARAMETER Variables
         Optionale pro-Lauf-Werte (Hashtabelle), die Einträge mit der Quelle 'variable' auflösen.
 
+    .PARAMETER RowIndex
+        Optionale 1-basierte Zeilennummer des aktuellen Datensatzes; nur nötig, um die
+        Quelle 'counter' aufzulösen (Wert = start + RowIndex - 1). Ohne -RowIndex löst
+        'counter' einen Fehler aus, der das Feld nennt.
+
     .OUTPUTS
         [ordered] Hashtabelle: PDF-Feldname -> einzutragener Feldwert als Zeichenkette.
     #>
@@ -47,10 +55,11 @@ function ConvertTo-FieldMap {
     param(
         [pscustomobject]$Row,
         [System.Collections.IDictionary]$FieldToColumn,
-        [System.Collections.IDictionary]$Variables = $null
+        [System.Collections.IDictionary]$Variables = $null,
+        [object]$RowIndex = $null
     )
 
-    $sourceKeys = @('column', 'variable', 'env', 'value', 'concat')
+    $sourceKeys = @('column', 'variable', 'env', 'value', 'concat', 'counter')
 
     # Löst eine einzelne Quelle (ohne concat) zu einem Rohwert auf.
     function Resolve-SourceValue {
@@ -92,6 +101,53 @@ function ConvertTo-FieldMap {
             'value' {
                 return $SourceValue
             }
+
+            'counter' {
+                if ($null -eq $RowIndex) {
+                    throw "field '$Field': source 'counter' requires -RowIndex to be set"
+                }
+                if ($RowIndex -isnot [int] -and $RowIndex -isnot [long]) {
+                    throw "field '$Field': -RowIndex must be an integer"
+                }
+                $start = 1
+                $pad = 0
+                $counterValue = $SourceValue
+                if ($counterValue -is [int] -or $counterValue -is [long]) {
+                    $start = [int]$counterValue
+                }
+                else {
+                    if ($counterValue -is [pscustomobject]) {
+                        $counterTable = @{}
+                        foreach ($property in $counterValue.PSObject.Properties) { $counterTable[$property.Name] = $property.Value }
+                        $counterValue = $counterTable
+                    }
+                    if ($counterValue -is [System.Collections.IDictionary]) {
+                        if ($counterValue.Contains('start')) {
+                            if ($counterValue['start'] -isnot [int] -and $counterValue['start'] -isnot [long]) {
+                                throw "field '$Field': 'start' of counter must be an integer"
+                            }
+                            $start = [int]$counterValue['start']
+                        }
+                        if ($counterValue.Contains('pad')) {
+                            if ($counterValue['pad'] -isnot [int] -and $counterValue['pad'] -isnot [long]) {
+                                throw "field '$Field': 'pad' of counter must be an integer"
+                            }
+                            $pad = [int]$counterValue['pad']
+                            if ($pad -lt 0) {
+                                throw "field '$Field': 'pad' of counter must be >= 0"
+                            }
+                        }
+                    }
+                    else {
+                        throw "field '$Field': 'counter' must be an integer or an object with start/pad"
+                    }
+                }
+                $counterResult = $start + [int]$RowIndex - 1
+                if ($pad -gt 0) {
+                    return $counterResult.ToString('D' + $pad, [System.Globalization.CultureInfo]::InvariantCulture)
+                }
+                return [string]$counterResult
+            }
         }
     }
 
@@ -115,7 +171,7 @@ function ConvertTo-FieldMap {
         $entryKeys = @($entry.Keys)
         $present = @($entryKeys | Where-Object { $sourceKeys -contains $_ })
         if ($present.Count -ne 1) {
-            throw "mapping entry must contain exactly one source key (column, variable, env, value, concat), field: '$field'"
+            throw "mapping entry must contain exactly one source key (column, variable, env, value, concat, counter), field: '$field'"
         }
         $sourceKey = $present[0]
 
@@ -136,7 +192,7 @@ function ConvertTo-FieldMap {
                     }
                     $elementSources = @(@($element.Keys) | Where-Object { $sourceKeys -contains $_ })
                     if ($elementSources.Count -ne 1 -or $elementSources[0] -eq 'concat') {
-                        throw "concat element must contain exactly one source key (column, variable, env, value), field: '$field'"
+                        throw "concat element must contain exactly one source key (column, variable, env, value, counter), field: '$field'"
                     }
                     $rawParts += Resolve-SourceValue -SourceKey $elementSources[0] -SourceValue $element[$elementSources[0]] -Field $field
                 }

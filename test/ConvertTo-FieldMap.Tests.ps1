@@ -259,3 +259,77 @@ Describe 'ConvertTo-FieldMap (extended mapping entries)' {
         }
     }
 }
+
+Describe 'ConvertTo-FieldMap (counter source and -RowIndex)' {
+
+    # Task 1 of docs/plans/output-file-name-template/plan.md: RED tests for the counter
+    # source key — resolved value = start + RowIndex - 1, zero-padded to pad digits.
+
+    BeforeAll {
+
+        . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-DateString.ps1')
+        . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-FieldMap.ps1')
+    }
+
+    It 'resolves an integer counter value as the start: value = start + RowIndex - 1' {
+
+        $row = [pscustomobject]@{ LangerText = 'x' }
+
+        $map1 = ConvertTo-FieldMap -Row $row -FieldToColumn @{ 'Textfeld 1' = @{ counter = 5 } } -RowIndex 1
+        $map1['Textfeld 1'] | Should -Be '5'
+
+        $map2 = ConvertTo-FieldMap -Row $row -FieldToColumn @{ 'Textfeld 1' = @{ counter = 5 } } -RowIndex 2
+        $map2['Textfeld 1'] | Should -Be '6'
+    }
+
+    It 'defaults the counter start to 1 when only pad is given' {
+
+        $row = [pscustomobject]@{ LangerText = 'x' }
+        $fieldToColumn = @{ 'Textfeld 1' = @{ counter = @{ pad = 2 } } }
+
+        $map = ConvertTo-FieldMap -Row $row -FieldToColumn $fieldToColumn -RowIndex 3
+
+        $map['Textfeld 1'] | Should -Be '03'
+    }
+
+    It 'zero-pads the counter to pad digits' {
+
+        $row = [pscustomobject]@{ LangerText = 'x' }
+        $fieldToColumn = @{ 'Textfeld 1' = @{ counter = @{ start = 1; pad = 3 } } }
+
+        $map2 = ConvertTo-FieldMap -Row $row -FieldToColumn $fieldToColumn -RowIndex 2
+        $map2['Textfeld 1'] | Should -Be '002'
+
+        $map12 = ConvertTo-FieldMap -Row $row -FieldToColumn $fieldToColumn -RowIndex 12
+        $map12['Textfeld 1'] | Should -Be '012'
+    }
+
+    It 'does not pad when pad is 0' {
+
+        $row = [pscustomobject]@{ LangerText = 'x' }
+        $fieldToColumn = @{ 'Textfeld 1' = @{ counter = @{ start = 7; pad = 0 } } }
+
+        $map = ConvertTo-FieldMap -Row $row -FieldToColumn $fieldToColumn -RowIndex 4
+
+        $map['Textfeld 1'] | Should -Be '10'
+    }
+
+    It 'resolves counter inside a concat element' {
+
+        $row = [pscustomobject]@{ Vorname = 'Ada' }
+        $fieldToColumn = @{ 'Textfeld 1' = @{ concat = @('Vorname', @{ counter = @{ pad = 3 } }); separator = '-' } }
+
+        $map = ConvertTo-FieldMap -Row $row -FieldToColumn $fieldToColumn -RowIndex 2
+
+        $map['Textfeld 1'] | Should -Be 'Ada-002'
+    }
+
+    It 'throws a clean error naming the field when counter is resolved without -RowIndex' {
+
+        $row = [pscustomobject]@{ LangerText = 'x' }
+        $fieldToColumn = @{ 'Textfeld 1' = @{ counter = 1 } }
+
+        { ConvertTo-FieldMap -Row $row -FieldToColumn $fieldToColumn } |
+            Should -Throw -ExpectedMessage '*Textfeld 1*counter*RowIndex*'
+    }
+}

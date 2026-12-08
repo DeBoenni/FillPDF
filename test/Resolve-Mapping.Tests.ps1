@@ -168,3 +168,143 @@ Describe 'Resolve-Mapping' {
             Should -Throw -ExpectedMessage '*Datum*Q*'
     }
 }
+
+Describe 'Resolve-Mapping (_fileName reserved key and counter source)' {
+
+    # Task 1 of docs/plans/output-file-name-template/plan.md: RED tests for the reserved
+    # _fileName key (extracted into a [ref] out parameter, validated like a field entry)
+    # and the new counter source key.
+
+    BeforeAll {
+
+        . (Join-Path $PSScriptRoot '..' 'functions' 'ConvertTo-DateString.ps1')
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Resolve-JsonInput.ps1')
+        . (Join-Path $PSScriptRoot '..' 'functions' 'Resolve-Mapping.ps1')
+
+        $script:fileNameTempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("fillpdf-resolve-mapping-fn-" + [guid]::NewGuid().ToString('N'))
+        New-Item -ItemType Directory -Path $script:fileNameTempDir -Force | Out-Null
+    }
+
+    AfterAll {
+
+        Remove-Item -LiteralPath $script:fileNameTempDir -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
+    It 'extracts the reserved _fileName key into the [ref] out parameter and keeps it out of the returned field map' {
+
+        $fileNameSpec = $null
+        $map = Resolve-Mapping -Mapping @{ '_fileName' = @{ value = 'Bericht' }; 'Textfeld 1' = 'LangerText' } -FileNameSpec ([ref]$fileNameSpec)
+
+        $map.Keys | Should -Not -Contain '_fileName'
+        $map.Keys | Should -Contain 'Textfeld 1'
+        $fileNameSpec['value'] | Should -Be 'Bericht'
+    }
+
+    It 'normalizes a string shorthand _fileName entry to a column spec' {
+
+        $fileNameSpec = $null
+        $map = Resolve-Mapping -Mapping @{ '_fileName' = 'Nachname'; 'Textfeld 1' = 'LangerText' } -FileNameSpec ([ref]$fileNameSpec)
+
+        $fileNameSpec['column'] | Should -Be 'Nachname'
+        $map.Keys | Should -Not -Contain '_fileName'
+    }
+
+    It 'extracts _fileName from a raw JSON string mapping' {
+
+        $fileNameSpec = $null
+        $json = '{ "_fileName": { "concat": [ { "column": "Nachname" }, { "counter": { "pad": 3 } } ], "separator": "_" }, "Textfeld 1": "LangerText" }'
+        $map = Resolve-Mapping -Mapping $json -FileNameSpec ([ref]$fileNameSpec)
+
+        $map.Keys | Should -Not -Contain '_fileName'
+        $fileNameSpec['concat'].Count | Should -Be 2
+        $fileNameSpec['separator'] | Should -Be '_'
+    }
+
+    It 'extracts _fileName from a mapping file path' {
+
+        $path = Join-Path $script:fileNameTempDir 'mapping-filename.json'
+        Set-Content -LiteralPath $path -Value '{ "_fileName": "Nachname", "Textfeld 1": "LangerText" }' -Encoding utf8
+
+        $fileNameSpec = $null
+        $map = Resolve-Mapping -Mapping $path -FileNameSpec ([ref]$fileNameSpec)
+
+        $map.Keys | Should -Not -Contain '_fileName'
+        $fileNameSpec['column'] | Should -Be 'Nachname'
+    }
+
+    It 'leaves the out parameter null when the mapping has no _fileName key' {
+
+        $fileNameSpec = $null
+        $map = Resolve-Mapping -Mapping @{ 'Textfeld 1' = 'LangerText' } -FileNameSpec ([ref]$fileNameSpec)
+
+        $fileNameSpec | Should -BeNullOrEmpty
+        $map.Keys | Should -Contain 'Textfeld 1'
+    }
+
+    It 'validates the _fileName entry like a field entry: unknown key names _fileName' {
+
+        $fileNameSpec = $null
+        { Resolve-Mapping -Mapping @{ '_fileName' = @{ spalte = 'Nachname' } } -FileNameSpec ([ref]$fileNameSpec) } |
+            Should -Throw -ExpectedMessage '*spalte*_fileName*'
+    }
+
+    It 'validates the _fileName entry like a field entry: two source keys throw naming _fileName' {
+
+        $fileNameSpec = $null
+        { Resolve-Mapping -Mapping @{ '_fileName' = @{ column = 'Nachname'; value = 'x' } } -FileNameSpec ([ref]$fileNameSpec) } |
+            Should -Throw -ExpectedMessage '*exactly one source key*_fileName*'
+    }
+
+    It 'validates the _fileName entry like a field entry: dateFormat and map together throw naming _fileName' {
+
+        $fileNameSpec = $null
+        { Resolve-Mapping -Mapping @{ '_fileName' = @{ column = 'Nachname'; dateFormat = 'dd.MM.yyyy'; map = @{ 'x' = 'y' } } } -FileNameSpec ([ref]$fileNameSpec) } |
+            Should -Throw -ExpectedMessage '*dateFormat*map*_fileName*'
+    }
+
+    It 'accepts counter as a source key with an integer value' {
+
+        $map = Resolve-Mapping -Mapping @{ 'Textfeld 1' = @{ counter = 5 } }
+
+        $map['Textfeld 1']['counter'] | Should -Be 5
+    }
+
+    It 'accepts counter as a source key with a start/pad object' {
+
+        $map = Resolve-Mapping -Mapping @{ 'Textfeld 1' = @{ counter = @{ start = 5; pad = 3 } } }
+
+        $map['Textfeld 1']['counter']['start'] | Should -Be 5
+        $map['Textfeld 1']['counter']['pad'] | Should -Be 3
+    }
+
+    It 'accepts counter as a concat element source' {
+
+        $map = Resolve-Mapping -Mapping @{ 'Textfeld 1' = @{ concat = @('Nachname', @{ counter = @{ pad = 3 } }); separator = '-' } }
+
+        $map['Textfeld 1']['concat'][1]['counter']['pad'] | Should -Be 3
+    }
+
+    It 'throws a clean error when _fileName is present but no -FileNameSpec out parameter is given' {
+
+        { Resolve-Mapping -Mapping @{ '_fileName' = 'Nachname'; 'Textfeld 1' = 'LangerText' } } |
+            Should -Throw -ExpectedMessage '*_fileName*FileNameSpec*'
+    }
+
+    It 'throws when counter has a non-integer value, naming the field' {
+
+        { Resolve-Mapping -Mapping @{ 'Textfeld 1' = @{ counter = 'eins' } } } |
+            Should -Throw -ExpectedMessage '*counter*Textfeld 1*'
+    }
+
+    It 'throws when the counter object has a negative pad, naming the field' {
+
+        { Resolve-Mapping -Mapping @{ 'Textfeld 1' = @{ counter = @{ start = 1; pad = -1 } } } } |
+            Should -Throw -ExpectedMessage '*pad*Textfeld 1*'
+    }
+
+    It 'throws when the counter object has an unknown key, naming the field' {
+
+        { Resolve-Mapping -Mapping @{ 'Textfeld 1' = @{ counter = @{ start = 1; step = 2 } } } } |
+            Should -Throw -ExpectedMessage '*step*Textfeld 1*'
+    }
+}
