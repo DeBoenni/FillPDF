@@ -39,27 +39,7 @@ Nichts zu tun
 
 ## Protokollierung & Diagnose
 
-- 🟣 [P3|M] Strukturierte Protokollierung
-  - Persistente Protokollierung für FillPDF-Läufe hinzufügen.
-  - Ziel:
-    - Genügend Informationen aufzeichnen, um Batch-Läufe nachvollziehen und Fehler analysieren zu können, ohne sensible Quelldaten offenzulegen.
-  - Protokollinformationen:
-    - Eingabedatei
-    - Mapping-Datei
-    - Ausgabepfad
-    - Anzahl verarbeiteter Zeilen
-    - erfolgreiche/fehlgeschlagene Zeilen
-    - Fehler
-    - Zeilenkennungen oder -indizes
-    - Niemals Feldwerte oder vollständige Zeilendaten protokollieren.
-  - Überlegungen
-    - Optionaler Parameter `-LogFile`.
-    - `Information` als standardmäßige Protokollstufe.
-    - `Verbose`/`Debug` für zusätzliche technische Informationen.
-    - Die Fehlerbehandlung und die Exitcodes bleiben maßgeblich.
-- Offene Fragen
-  - PowerShell-Transkript oder eigener Logger?
-  - Zeitgestempelte Protokolldatei pro Lauf oder fortlaufend ergänzte Protokolldatei?
+Nichts zu tun
 
 ---
 
@@ -87,7 +67,7 @@ Nichts zu tun
 
 ## Fehlerbehandlung
 
-- 🟣 [P3|L] Exception-Handling, anstatt Fehler nur in die Konsole zu schreiben
+- 🟣 [P3|M] Exceptions genauer definieren und Fehlermeldungen optimieren 
 
 ---
 
