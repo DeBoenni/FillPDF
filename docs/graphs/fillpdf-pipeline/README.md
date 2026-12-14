@@ -41,6 +41,21 @@ flowchart LR
 **Kernfrage — wie kommt ein Tabellenwert in ein PDF-Feld?**
 `Datendatei → Zeile → ConvertTo-FieldMap (Mapping: Feld → Spalte) → Feldwert-Map → Set-PdfFormFields → iText SetValue → Ausgabe-PDF`.
 
+## Entscheidungs-Schicht („Warum") — ADR / Spec / Plan / Analyse
+
+Neben der Pipeline enthält der Graph eine kuratierte zweite Schicht aus
+`file_type: "decision"`-Knoten: ADR 0001–0009, die Accepted Specs, die Pläne unter
+`docs/plans/` und die Incident-Analysen unter `docs/analyses/ERROR_*/` (jeder Knoten
+mit `source_file` auf die echte Markdown-Datei). Kanten-Typen: `decides` (ADR → Code),
+`implements` (Plan → Spec/ADR), `diagnoses` (Analyse → Code), `affects`,
+`supersedes` (z. B. ADR 0006 → ADR 0004). Community-Label: „Decisions & analyses".
+Abfrage-Beispiele (graphifyy-CLI, `uv tool install graphifyy`):
+
+```
+graphify query "which ADRs decide how Set-PdfFormFields works" --graph docs/graphs/fillpdf-pipeline/graph.json
+graphify affected "Set-PdfFormFields" --relation decides --graph docs/graphs/fillpdf-pipeline/graph.json
+```
+
 ## Dateien in diesem Verzeichnis
 
 | Datei | Zweck |
@@ -61,20 +76,29 @@ Code-Änderung:
 
 1. Geänderte Datei anhand von `sources.sha256` erkennen, Kanten in
    `build_pipeline_graph.py` gegen den neuen Code prüfen.
-2. Neu bauen (Python mit `graphifyy` 0.9.55, z. B. `uv tool install graphifyy`):
+2. Neu bauen (Python mit `graphifyy` 0.9.55, z. B. `uv tool install graphifyy`; unter
+   Windows `PYTHONUTF8=1` setzen — die Konsolenausgabe enthält `→` in den Labels):
 
    ```
-   python docs/graphs/fillpdf-pipeline/build_pipeline_graph.py
+   PYTHONUTF8=1 python docs/graphs/fillpdf-pipeline/build_pipeline_graph.py
    ```
 
    schreibt `graph.html`, `graph.json`, `GRAPH_REPORT.md`,
-   `.graphify_labels.json` neu in dieses Verzeichnis.
-3. `sources.sha256` aktualisieren:
+   `.graphify_labels.json` neu in dieses Verzeichnis. Zweimal laufen lassen —
+   `graph.json` muss byte-identisch sein. (Die `graphify`-CLI legt zusätzlich ein
+   `cache/`-Verzeichnis daneben ab — gitignored.)
+3. `sources.sha256` aktualisieren (alle `functions/*.ps1`, `FillPdf.ps1`,
+   `docs/adr/*.md` plus die Fixtures, aus denen Knoten abgeleitet sind):
 
    ```
-   sha256sum FillPdf.ps1 functions/*.ps1 test/test-mapping/mapping.json \
-     test/test-data/data.csv test/test-data/test_Notenzeugnis.xlsx \
-     test/pdf-templates/test.pdf > docs/graphs/fillpdf-pipeline/sources.sha256
+   sha256sum FillPdf.ps1 functions/*.ps1 docs/adr/*.md \
+     test/test-mapping/mapping.json test/test-data/data.csv \
+     test/test-data/test_Notenzeugnis.xlsx test/pdf-templates/test.pdf \
+     > docs/graphs/fillpdf-pipeline/sources.sha256
    ```
+
+   Drift wird in der Pester-Suite geprüft (`test/GraphDrift.Tests.ps1`: Hashes müssen
+   zum Working Tree passen, jede Node-`source_file` muss existieren); manueller
+   Pre-Commit-Check: `pwsh -NoProfile -File tools/Check-GraphDrift.ps1`.
 
 Kein LLM, kein API-Key, kein Netzwerk nötig — der Rebuild ist deterministisch.

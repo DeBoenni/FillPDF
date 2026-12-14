@@ -59,6 +59,33 @@ BeforeAll {
         return (@{ hook_event_name = 'pre_tool'; tool_name = 'agents_spawn'; tool_input = $ti } |
             ConvertTo-Json -Compress -Depth 5)
     }
+
+    # Extract repo-relative path tokens from a markdown blob: backticked, no whitespace,
+    # no placeholders (<...>), and either containing '/' or ending in a real file extension
+    # (a word char before the dot, so a bare ".md" is ignored). Full commands in backticks
+    # contain spaces and are ignored; only plain path tokens are returned.
+    function Get-PathTokens {
+        param([string]$Content)
+        return [regex]::Matches($Content, '`([^`]+)`') | ForEach-Object { $_.Groups[1].Value } |
+            Where-Object { $_ -notmatch '\s' -and $_ -notmatch '[<>]' -and
+                ($_.Contains('/') -or $_ -match '\w\.\w{2,5}$') }
+    }
+
+    # A named path passes when it exists in the working tree OR is a gitignored ephemeral
+    # path (e.g. graphify-out/, which only exists after a graphify run in this session).
+    function Get-MissingPathTokens {
+        param([string]$Content)
+        $gitignoreRaw = Get-Content -LiteralPath (Join-Path $script:repoRoot '.gitignore') -Raw
+        $missing = @()
+        foreach ($t in (Get-PathTokens -Content $Content)) {
+            $rel = $t -replace '[\\/]$', ''
+            $abs = Join-Path $script:repoRoot ($rel -replace '/', [IO.Path]::DirectorySeparatorChar)
+            $exists = Test-Path -LiteralPath $abs
+            $ignored = $gitignoreRaw -match [regex]::Escape($rel)
+            if (-not $exists -and -not $ignored) { $missing += $t }
+        }
+        return $missing
+    }
 }
 
 Describe '.vibe agent subagent profiles' {
@@ -314,5 +341,87 @@ Describe 'hook script Guard-Git-Commit.ps1 (pre_tool on git commit/push)' {
     It 'allows unrelated commands' {
         $out = Invoke-GitGuard -Command 'git status'
         $out | Should -Not -Match '"deny"'
+    }
+}
+
+Describe 'AGENTS.md knowledge map' {
+
+    BeforeAll {
+        $script:agentsMdRaw = Get-Content -LiteralPath $script:agentsMdPath -Raw
+        if ($script:agentsMdRaw -match '(?ms)^## Knowledge map\b.*?(?=^## |\z)') {
+            $script:knowledgeMap = $Matches[0]
+        } else {
+            $script:knowledgeMap = $null
+        }
+    }
+
+    It 'has a "Knowledge map" section' {
+        $script:knowledgeMap | Should -Not -BeNullOrEmpty
+    }
+
+    It 'names the curated graph, the analyses dir and the gitignored graphify-out/' {
+        $script:knowledgeMap | Should -Match 'docs/graphs/'
+        $script:knowledgeMap | Should -Match 'docs/analyses/'
+        $script:knowledgeMap | Should -Match 'graphify-out/'
+    }
+
+    It 'names only paths that exist or are gitignored ephemeral paths' {
+        $tokens = Get-PathTokens -Content $script:knowledgeMap
+        $tokens | Should -Not -BeNullOrEmpty
+        $missing = Get-MissingPathTokens -Content $script:knowledgeMap
+        $missing | Should -BeNullOrEmpty
+    }
+
+    It 'names the ai-workflow load-order reference in the .vibe/references list and the file exists' {
+        $script:agentsMdRaw | Should -Match 'ai-workflow\.md'
+        (Join-Path $script:vibeDir 'references' 'ai-workflow.md') | Should -Exist
+    }
+
+    It 'names the session-handoff template in the .vibe/references list and the file exists' {
+        $script:agentsMdRaw | Should -Match 'session-handoff-template\.md'
+        (Join-Path $script:vibeDir 'references' 'session-handoff-template.md') | Should -Exist
+    }
+
+    It 'every .vibe/references file named in the AGENTS.md references list exists' {
+        if ($script:agentsMdRaw -match '(?ms)-\s+\*\*`\.vibe/references/`.*?(?=^- \*\*|\z)') {
+            $section = $Matches[0]
+        } else {
+            $section = $null
+        }
+        $section | Should -Not -BeNullOrEmpty
+        $names = [regex]::Matches($section, '(?m)^\s*-\s+`([^`]+)`') |
+            ForEach-Object { $_.Groups[1].Value }
+        $names | Should -Not -BeNullOrEmpty
+        foreach ($n in $names) {
+            (Join-Path $script:vibeDir 'references' $n) | Should -Exist
+        }
+    }
+}
+
+Describe 'persona "Load first" preambles' {
+
+    BeforeAll {
+        $script:personas = Get-ChildItem -LiteralPath $script:agentsDir -Filter '*.md' |
+            ForEach-Object { $_.BaseName }
+    }
+
+    It 'every persona .md has a "Load first" section' {
+        $script:personas | Should -Not -BeNullOrEmpty
+        foreach ($persona in $script:personas) {
+            $content = Get-Content -LiteralPath (Join-Path $script:agentsDir "$persona.md") -Raw
+            $content | Should -Match '(?m)^## Load first\b'
+        }
+    }
+
+    It 'every path named in a "Load first" section exists (or is gitignored)' {
+        foreach ($persona in $script:personas) {
+            $content = Get-Content -LiteralPath (Join-Path $script:agentsDir "$persona.md") -Raw
+            if ($content -match '(?ms)^## Load first\b.*?(?=^## |\z)') {
+                $missing = Get-MissingPathTokens -Content $Matches[0]
+                $missing | Should -BeNullOrEmpty
+            } else {
+                $false | Should -BeTrue -Because "persona $persona.md has no Load first section"
+            }
+        }
     }
 }

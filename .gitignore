@@ -48,6 +48,7 @@ logs/
 
 # graphify files
 graphify-out/
+docs/graphs/fillpdf-pipeline/cache/
 
 # OS files
 .DS_Store

@@ -1,1 +1,1 @@
-{"0": "Data import #0 (CSV/XLSX → rows)", "1": "PDF write via iText #1", "2": "Data import #2 (CSV/XLSX → rows)", "3": "Mapping #3 (column → PDF field)", "4": "Mapping #4 (column → PDF field)"}
+{"0": "Data import #0 (CSV/XLSX → rows)", "1": "Mapping #1 (column → PDF field)", "2": "Mapping #2 (column → PDF field)", "3": "Setup & validation #3", "4": "PDF write via iText #4", "5": "Decisions & analyses #5 (ADR / spec / plan / analysis)", "6": "Decisions & analyses #6 (ADR / spec / plan / analysis)"}
