@@ -84,10 +84,46 @@ docs/specs/
 docs/plans/
   <slug>/plan.md             # implementation plans; a single file is plan and task tracker at once
                              # (checkboxes are the only progress record)
+docs/graphs/
+  fillpdf-pipeline/          # curated, deterministic graphify graph of the pipeline plus the
+                             # decisions/analyses around it (build_pipeline_graph.py, graph.json,
+                             # graph.html, GRAPH_REPORT.md, sources.sha256 drift file)
+docs/analyses/
+  ERROR_*/                   # error/incident analyses with probe scripts — read first when debugging
 docs/BACKLOG.md              # feature ideas and enhancements under consideration
+tools/
+  Check-GraphDrift.ps1       # manual pre-commit drift check for the curated graph (sources.sha256)
 .vibe/                       # the AI assistant system for this project — see below
+graphify-out/                # ephemeral full-repo graphify graph: gitignored, rebuilt per session,
+                             # never committed — the committed graph lives in docs/graphs/
 out/                         # generated PDFs (gitignored)
 ```
+
+## Knowledge map — where AI-relevant docs live
+
+One line per artifact. Every repo-relative path named in this section must exist (or be a
+gitignored ephemeral dir) — enforced by `test/Vibe-Config.Tests.ps1`.
+
+- `docs/graphs/fillpdf-pipeline/` — the curated, deterministic graphify graph: the fill pipeline
+  plus the decision/analysis nodes around it. Rebuild (0 tokens, deterministic) with
+  `python docs/graphs/fillpdf-pipeline/build_pipeline_graph.py`; query it with
+  `graphify query "<question>" --graph docs/graphs/fillpdf-pipeline/graph.json` (install the
+  `graphifyy` CLI first, see the graph README). Start at `docs/graphs/fillpdf-pipeline/README.md`
+  and `docs/graphs/fillpdf-pipeline/GRAPH_REPORT.md`; drift against the sources is caught via the
+  `docs/graphs/fillpdf-pipeline/sources.sha256` hashes, enforced by `test/GraphDrift.Tests.ps1`
+  in the Pester suite (manual pre-commit check: `tools/Check-GraphDrift.ps1`).
+- `docs/adr/` — architecture decision records, numbered 0001…: the "why" behind the code.
+- `docs/specs/` — feature specs; status DRAFT until human-approved, then Accepted.
+- `docs/plans/` — implementation plans; each `docs/plans/<slug>/plan.md` is plan and task tracker.
+- `docs/analyses/` — error/incident analyses (`ERROR_*`, with probe scripts); read these first
+  when debugging a known failure mode.
+- `.vibe/references/` — workflow references: `.vibe/references/security-checklist.md`,
+  `.vibe/references/testing-patterns.md`, `.vibe/references/definition-of-done.md`,
+  `.vibe/references/delegation-workflow.md` (who does the work: subagent vs. session).
+- `.vibe/agents/` — persona definitions (`.md`) plus matching TOML subagent profiles spawnable
+  by config name.
+- `graphify-out/` — ephemeral full-repo graph for ad-hoc whole-repo questions (via the
+  `graphify`/`understand-*` skills); gitignored, rebuilt per session, never committed.
 
 ## Conventions
 
@@ -257,12 +293,18 @@ the rest is used on demand:
     logs or real PDFs/data outside `test/`, and any push targeting `master` (PR + human approval)
   - all hook behavior is covered by `test/Vibe-Config.Tests.ps1`
 - **`.vibe/references/`** — read when relevant:
+  - `ai-workflow.md` — per-task load order: AGENTS.md + `git status` → curated graph query →
+    the ADRs/specs/plans the graph edges point to → source + tests → `docs/analyses/` first
+    on failure
   - `security-checklist.md` — CLI/PowerShell security checklist for this tool
   - `testing-patterns.md` — Pester patterns + the existing harness, with commands
   - `definition-of-done.md` — the standing bar every change must clear (tests pass, docs/ADR
     updated, security reviewed, human approval before merge)
   - `delegation-workflow.md` — when to use a subagent vs. a separate session, and which hooks
     enforce it
+  - `session-handoff-template.md` — fill in at every task boundary and keep in the session
+    scratchpad only (never committed): scope/decisions, `git status`, files changed,
+    verification commands + outcomes, open questions/approvals
 
 ### Removed on purpose
 

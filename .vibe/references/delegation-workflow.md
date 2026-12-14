@@ -56,3 +56,12 @@ isolation and cost — match the mechanism to the work, don't use the heavier on
 Hooks fail open by design: a broken hook warns but never blocks a turn. What can be denied
 at the tool boundary (unknown subagent, missing report contract, forbidden commit/push) is
 enforced; what is merely inadvisable ("small fix") stays a documented judgment call.
+
+## What knowledge the spawned agent loads
+
+This file decides *who* does the work. *What knowledge* that agent loads per task — AGENTS.md
++ `git status`, the curated graph query, the ADRs/specs/plans the graph edges point to,
+source + tests, `docs/analyses/` first on failure — is defined in
+[`ai-workflow.md`](ai-workflow.md). Every spawned child follows that load order; the
+persona preambles in `.vibe/agents/*.md` ("Load first" sections) name the concrete files
+for their role.

@@ -2,6 +2,15 @@
 
 Ideen, Erweiterungen und technische Verbesserungen, die für FillPDF in Betracht gezogen werden.
 
+## Trail-Regel: von der Idee zum ADR
+
+Nimmt ein Eintrag die Arbeit auf, braucht er zuerst `docs/specs/<slug>.md` (Status DRAFT) und
+`docs/plans/<slug>/plan.md`. Bei Annahme der Spec wird die Design-Entscheidung als ADR unter
+`docs/adr/` festgehalten und — berührt sie die Pipeline — als Knoten/Kante im kuratierten
+Graphen (`docs/graphs/fillpdf-pipeline/`; Drift-Prüfung über `sources.sha256`, siehe
+`test/GraphDrift.Tests.ps1` und `tools/Check-GraphDrift.ps1`). So bleibt die Kette
+BACKLOG → Spec → Plan → ADR → Graph nachvollziehbar.
+
 ## Prioritätslegende
 
 | Stufe | Markierung | Bedeutung                                                     |
@@ -28,8 +37,8 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 | P0 | 0 |
 | P1 | 0 |
 | P2 | 1 |
-| P3 | 5 |
-| P4 | 0 |
+| P3 | 4 |
+| P4 | 1 |
 
 ---
 
@@ -73,20 +82,18 @@ Nichts zu tun
 
 ## Dokumentation
 
-- 🟣 [P3|S] ADR 0011 zum Delegation-Workflow erstellen und Agenten-/Hook-Dokumentation abschließen
-  - Spec `docs/specs/delegation-workflow.md` (DRAFT, Entscheidungen zu 40-Zeichen-Spawn-Meldung und
-    master-Push-Verbot bereits beschlossen) nach allgemeiner Bestätigung, dass Agenten und Hooks
-    funktionieren, in ADR 0011 überführen. Agenten (`.vibe/agents/*.toml`) und Hooks
-    (`.vibe/hooks.toml`) sind durch `test/Vibe-Config.Tests.ps1` abgedeckt (aktuell 35 Tests, grün);
-    in künftigen Feature-Zyklen weiter testen, ADR bei Bedarf anpassen.
-  - Dokumentation des Agenten-/Hook-Setups bei der Gelegenheit prüfen und vervollständigen:
-    `AGENTS.md` (Abschnitte `.vibe/agents/`, `explore`, Delegation, Hooks), `.vibe/references/delegation-workflow.md`.
+Nichts zu tun
 
 ---
 
 ## Technisches
 
 - 🟣 [P3] ImportExcel Modul zu lib hinzufügen?
+
+- ⚫ [P4|M] GitNexus/SQLite-Graph-Spike für Blast-Radius-Abfragen („what breaks if I change X?“)
+  - GitNexus (git-natives, SQLite-backed Code-Graph) als Kandidat für Reverse-Traversals spiken —
+    erst nach E2/E3 (in ADR 0010 entschieden), kein Teil des approved Baselines; Ergebnis als ADR
+    oder Backlog-Vermerk festhalten.
 
 ---
 
@@ -107,3 +114,11 @@ verbindliche Dokumentation (ADR / Spec / Plan), in der die Entscheidung festgeha
   ADR 0009, Spec `docs/specs/output-file-name-template.md`, Plan
   `docs/plans/output-file-name-template/plan.md` (implementiert; Merge hält bis zur Freigabe
   durch einen Menschen an)
+- Delegation-Workflow (wann Child-Agent/Subagent, wann eigene Session; Hook-Enforcement) →
+  ADR 0011, Spec `docs/specs/delegation-workflow.md`, Referenz `.vibe/references/delegation-workflow.md`;
+  Agenten (`.vibe/agents/*.toml`) und Hooks (`.vibe/hooks.toml`) sind durch
+  `test/Vibe-Config.Tests.ps1` abgedeckt
+- AI-Wissensschichten (E1–E9): kuratierter Graph inklusive Entscheidungs-Knoten (ADR/Spec/Plan/
+  Analyse), Drift-Prüfung über `sources.sha256`, `ai-workflow.md`, Persona-Preambles,
+  Handoff-Template → ADR 0010, Spec `docs/specs/ai-knowledge-layers-and-graphs.md`,
+  Plan `docs/plans/ai-knowledge-layers/plan.md`

@@ -2,7 +2,8 @@
 
 ## Status
 
-**Approved — 2026-12-14, implementation ON HOLD until the human starts it.** Spec:
+**Approved — 2026-12-14; implementation started on the human's explicit go and completed
+2026-12-14 (all phase checkboxes below checked off).** Spec:
 `docs/specs/ai-knowledge-layers-and-graphs.md` (Accepted 2026-12-14; decisions locked
 at the bottom of the file; becomes ADR 0010). Cross-linked spec:
 `docs/specs/delegation-workflow.md` (Accepted 2026-12-14; becomes ADR 0011).
@@ -36,45 +37,45 @@ Remaining work = the open extension points of the spec. Priority: E1 + E4 remain
 
 ### Phase 1 — E1 remainder: knowledge map in AGENTS.md (approved 2026-12-14, decision 2)
 
-- [ ] Add `docs/graphs/`, `docs/analyses/` and the `graphify-out/` policy (ephemeral,
+- [x] Add `docs/graphs/`, `docs/analyses/` and the `graphify-out/` policy (ephemeral,
       gitignored, rebuild per session; committed graph lives in `docs/graphs/`) to the
       `## Layout` block and/or a short "Knowledge map" section of `AGENTS.md`
-- [ ] Extend `test/Vibe-Config.Tests.ps1`: assert every path named in the new
+- [x] Extend `test/Vibe-Config.Tests.ps1`: assert every path named in the new
       AGENTS.md section exists
 - Verification: Pester suite green (fresh process, Pester 5.7.1 pinned)
 
 ### Phase 2 — E4 remainder: `.vibe/references/ai-workflow.md`
 
-- [ ] Write the per-task load order: AGENTS.md + `git status` (step 1, already
+- [x] Write the per-task load order: AGENTS.md + `git status` (step 1, already
       automated by the `session-context` hook) → graph query for the touched area
       (`GRAPH_REPORT.md` community + `graphify query` on
       `docs/graphs/fillpdf-pipeline/graph.json`; `graphify-out/` via `understand-*`
       for full-repo questions) → read only the ADR/spec/plan the graph edges point to
       → source + tests → on failure, `docs/analyses/` first → compact per the
       `context-engineering` skill, task-critical content last
-- [ ] Cross-link `delegation-workflow.md` (who does the work) and this reference
+- [x] Cross-link `delegation-workflow.md` (who does the work) and this reference
       (what knowledge is loaded); add it to the AGENTS.md `.vibe/references/` list
-- [ ] Extend `test/Vibe-Config.Tests.ps1`: assert AGENTS.md names the new reference
+- [x] Extend `test/Vibe-Config.Tests.ps1`: assert AGENTS.md names the new reference
 - Verification: every command in the reference runs as written
 
 ### Phase 3 — E2: decision/incident nodes in the one curated graph (decided 2026-12-14, decision 3: single graph, no separate `docs/graphs/decisions/`)
 
-- [ ] Extend `docs/graphs/fillpdf-pipeline/build_pipeline_graph.py`: nodes
+- [x] Extend `docs/graphs/fillpdf-pipeline/build_pipeline_graph.py`: nodes
       (`file_type: "decision"`) for ADR 0001–0009, the accepted spec(s), the plans and
       the `docs/analyses/ERROR_*` entries, each with `source_file` at the real
       markdown; edges `decides`/`implements`/`diagnoses`/`affects`/`supersedes` to
       the constrained functions; community label "Decisions & analyses"
-- [ ] Rebuild the graph (deterministic, 0 tokens — run twice, `graph.json` identical),
+- [x] Rebuild the graph (deterministic, 0 tokens — run twice, `graph.json` identical),
       refresh `sources.sha256`, update the graph `README.md`
-- [ ] Assert in the drift tests (Phase 4) that every node's `source_file` exists
+- [x] Assert in the drift tests (Phase 4) that every node's `source_file` exists
 - Verification: rebuild byte-identical; GRAPH_REPORT lists the new community
 
 ### Phase 4 — E3: drift automation (decided 2026-12-14, decision 4: enforced via the Pester suite)
 
-- [ ] Widen `docs/graphs/fillpdf-pipeline/sources.sha256` to all `functions/*.ps1`,
+- [x] Widen `docs/graphs/fillpdf-pipeline/sources.sha256` to all `functions/*.ps1`,
       `FillPdf.ps1` and `docs/adr/*.md`
-- [ ] Add `tools/Check-GraphDrift.ps1` (verify hashes, clean error listing stale files)
-- [ ] Add `test/GraphDrift.Tests.ps1` — the graph-diff drift test: fails on a stale
+- [x] Add `tools/Check-GraphDrift.ps1` (verify hashes, clean error listing stale files)
+- [x] Add `test/GraphDrift.Tests.ps1` — the graph-diff drift test: fails on a stale
       graph (pattern after `Vibe-Config.Tests.ps1`: optional guard so the suite stays
       green in exports without the graph)
 - Verification: tamper one function file → test fails; refresh → passes; full
@@ -82,36 +83,41 @@ Remaining work = the open extension points of the spec. Priority: E1 + E4 remain
 
 ### Phase 5 — E5 remainder: "Load first" preambles in the persona `.md` files
 
-- [ ] Add a "Load first" section to `.vibe/agents/code-reviewer.md` (diff review +
+- [x] Add a "Load first" section to `.vibe/agents/code-reviewer.md` (diff review +
       graph query for `decides`/`affects` edges of touched files → read those ADRs),
       `security-auditor.md` (`security-checklist.md` + `docs/analyses/` + ADR
       0002/0008/0009), `test-engineer.md` (`testing-patterns.md` + graph nodes of the
       touched functions). The TOML profiles keep pointing at the `.md` — markdown stays
       the single source of truth
-- [ ] Extend `test/Vibe-Config.Tests.ps1`: each persona `.md` has the section and every
+- [x] Extend `test/Vibe-Config.Tests.ps1`: each persona `.md` has the section and every
       path it names exists
 - Verification: Pester suite green
 
 ### Phase 6 — E6: session handoff template (decided 2026-12-14, decision 5: scratchpad only)
 
-- [ ] Add `.vibe/references/session-handoff-template.md` implementing the
+- [x] Add `.vibe/references/session-handoff-template.md` implementing the
       `context-engineering` "Restartable Session Boundaries" contract (scope/decisions,
       `git status`, files changed, verification commands + outcomes, open
       questions/approvals); written to the session scratchpad only, never committed
-- [ ] Pilot on the next task boundary; record the pilot outcome here
+- [x] Pilot on the next task boundary; record the pilot outcome here
 - Verification: one handoff note produced per the template
+- Pilot outcome (2026-12-14): the handoff note for this implementation run was written to the
+  session scratchpad per `.vibe/references/session-handoff-template.md` (scope/decisions,
+  plan status, `git status`, files changed, exact verification commands + outcomes, open
+  approvals incl. the merge hold). The template worked as written — no field was missing or
+  awkward to fill; it stays scratchpad-only, nothing committed under `docs/sessions/`.
 
 ### Phase 7 — E7 + E8: trail rule and ADRs
 
-- [ ] Add the header rule to `docs/BACKLOG.md`: an item that starts work needs
+- [x] Add the header rule to `docs/BACKLOG.md`: an item that starts work needs
       `docs/specs/<slug>.md` (DRAFT) + `docs/plans/<slug>/plan.md` first
-- [ ] Write ADR 0010 for this spec (number confirmed 2026-12-14, decision 6) and let
+- [x] Write ADR 0010 for this spec (number confirmed 2026-12-14, decision 6) and let
       the delegation workflow become ADR 0011 (BACKLOG P3 entry)
 - Verification: ADRs follow the 0001–0009 format; BACKLOG entries updated
 
 ### Phase 8 — E9: deferred
 
-- [ ] Add BACKLOG P4 entry: GitNexus/SQLite-graph spike for blast-radius queries
+- [x] Add BACKLOG P4 entry: GitNexus/SQLite-graph spike for blast-radius queries
       ("what breaks if I change X") — no implementation in this cycle
 
 ## Human gates
@@ -120,8 +126,8 @@ Remaining work = the open extension points of the spec. Priority: E1 + E4 remain
    are answered at the bottom of `docs/specs/ai-knowledge-layers-and-graphs.md`
    (E1 approved; one graph for E2; Pester-enforced graph-diff test for E3; scratchpad
    only for E6; ADR 0010/0011 numbering confirmed).
-2. **Implementation start — OPEN.** The specs are approved but this plan is not
-   started; begin Phases 1–7 only on the human's explicit go.
+2. **Implementation start — PASSED 2026-12-14.** The human started this plan explicitly;
+   Phases 1–8 are implemented and verified (checkboxes below).
 3. **Merge gate**: `feature/output-file-name-template` → `master` only after human
    approval (existing hold).
 
