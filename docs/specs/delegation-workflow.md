@@ -1,6 +1,6 @@
 # Spec: Delegation workflow — subagents vs. sessions in this project
 
-Status: DRAFT — 2026-12-14 (awaiting human approval; on acceptance this becomes an ADR)
+Status: Accepted — 2026-12-14 (decisions recorded at the bottom of this file; decision to be recorded as ADR 0011, see BACKLOG P3)
 
 ## Objective
 
