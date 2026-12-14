@@ -1,89 +1,93 @@
-# PDF-Feldtypen und die von iText erwarteten Werte
+# PDF field types and the values iText expects
 
-Welche Werte `PdfFormField.SetValue(...)` pro AcroForm-Feldtyp (`/FT`) erwartet — die
-Referenz, um Mapping-Dateien und Daten für eine beliebige PDF-Vorlage zu schreiben.
+<p align="center">
+  <a href="pdf-field-types.md">English</a> | <a href="de/pdf-field-types.md">Deutsch</a>
+</p>
 
-Verifiziert gegen das vendored **iText 9.8.1.1** in `lib/` (per Reflection der Assemblies
-und Runtime-Probes auf `test/pdf-templates/test.pdf`), nicht nur aus der Doku übernommen.
+Which values `PdfFormField.SetValue(...)` expects per AcroForm field type (`/FT`) — the
+reference for writing mapping files and data for any PDF template.
 
-## Übersicht
+Verified against the vendored **iText 9.8.1.1** in `lib/` (via reflection over the
+assemblies and runtime probes on `test/pdf-templates/test.pdf`), not just taken from the
+docs.
 
-| PDF-Feld | erwarteter Wert für `SetValue` | Feldtyp (`/FT` + `/Ff`-Bits) | Ablage in `/V` |
+## Overview
+
+| PDF field | expected value for `SetValue` | field type (`/FT` + `/Ff` bits) | storage in `/V` |
 |---|---|---|---|
-| Textfeld | beliebiger String; `""` leert das Feld; `
-` bei mehrzeiligen Feldern | `/Tx` | PDF-String |
-| Checkbox | On-State-Name **ohne** Schrägstrich (meist `Yes`); aus = `Off` | `/Btn`, Ff=0 | PDF-Name |
-| Radiogruppe | Exportwert des gewünschten Kind-Widgets, z. B. `Option1`; `Off` löscht die ganze Gruppe | `/Btn` + Bit 16 (Radio, 32768) | PDF-Name |
-| Pushbutton | nicht über `SetValue` befüllbar | `/Btn` + Bit 17 (Pushbutton, 65536) | — |
-| Combobox | String; ohne Edit-Flag einer der `/Opt`-Werte | `/Ch` + Bit 18 (Combo, 131072), Bit 19 = Edit (262144) | PDF-String |
-| Listenfeld | wie Combobox; Mehrfachauswahl (Bit 22, 2097152) über `/V` + `/I` | `/Ch` ohne Bit 18 | PDF-String/Array |
-| Signaturfeld | nicht über `SetValue` setzbar — nur `PdfSigner` mit Zertifikat | `/Sig` | — |
+| Text field | any string; `""` clears the field; `\r\n` in multiline fields | `/Tx` | PDF string |
+| Checkbox | on-state name **without** slash (usually `Yes`); off = `Off` | `/Btn`, Ff=0 | PDF name |
+| Radio group | export value of the desired child widget, e.g. `Option1`; `Off` clears the whole group | `/Btn` + bit 16 (Radio, 32768) | PDF name |
+| Pushbutton | cannot be filled via `SetValue` | `/Btn` + bit 17 (Pushbutton, 65536) | — |
+| Combobox | string; without the edit flag one of the `/Opt` values | `/Ch` + bit 18 (Combo, 131072), bit 19 = Edit (262144) | PDF string |
+| List field | like combobox; multiple selection (bit 22, 2097152) via `/V` + `/I` | `/Ch` without bit 18 | PDF string/array |
+| Signature field | cannot be set via `SetValue` — only `PdfSigner` with a certificate | `/Sig` | — |
 
-Alle `SetValue`-Überladungen (`string`, `string+bool`, `string+fontName`,
-`string+PdfFont+float`) laufen auf die Zeichenketten-Form hinaus: `/Tx` und `/Ch`
-speichern den Wert als PDF-String in `/V`, `/Btn` als PDF-Name.
+All `SetValue` overloads (`string`, `string+bool`, `string+fontName`, `string+PdfFont+float`)
+reduce to the string form: `/Tx` and `/Ch` store the value as a PDF string in `/V`, `/Btn`
+as a PDF name.
 
-## Die Typen im Detail
+## The types in detail
 
-### `/Tx` — Textfeld
+### `/Tx` — text field
 
-Jeder String ist zulässig, `""` löscht den Inhalt. Mehrzeilige Felder (`/Ff` Bit 13)
-nehmen `
-` entgegen, Comb-Felder (`/MaxLen` gesetzt) verteilen den String auf die
-einzelnen Zellen. Probe: `Textfeld 1`/`Textfeld 2` in `test.pdf` — `/Tx`, Ff=0.
+Any string is allowed, `""` clears the content. Multiline fields (`/Ff` bit 13) accept
+`\r\n`, comb fields (`/MaxLen` set) distribute the string over the individual cells. Probe:
+`Textfeld 1`/`Textfeld 2` in `test.pdf` — `/Tx`, Ff=0.
 
-### `/Btn` — Checkbox
+### `/Btn` — checkbox
 
-Der Wert ist der **On-State-Name aus dem `/AP /N`-Dictionary des Widgets, ohne führenden
-Schrägstrich** — in den meisten Vorlagen `Yes`, aber beliebig vom Vorlagenautor wählbar
-(`1`, `On`, …). `Off` (iText-Konstante `PdfName.Off`) schaltet aus. Die gültigen States
-liefert `field.GetAppearanceStates()`; bei `Markierfeld 1`/`Markierfeld 2` in `test.pdf`
-(Ff=0, also Checkbox) ist das `[Off, Yes]`.
+The value is the **on-state name from the widget's `/AP /N` dictionary, without the leading
+slash** — in most templates `Yes`, but freely chosen by the template author (`1`, `On`, …).
+`Off` (iText constant `PdfName.Off`) switches off. The valid states are returned by
+`field.GetAppearanceStates()`; for `Markierfeld 1`/`Markierfeld 2` in `test.pdf` (Ff=0,
+i.e. checkbox) that is `[Off, Yes]`.
 
-Zwei probe-belegte Fallstricke:
+Two probe-confirmed pitfalls:
 
-- **iText validiert nicht.** `SetValue("Bogus")` auf einer Checkbox wirft nicht, sondern
-  schreibt `/V=/Bogus` und `/AS=/Bogus` — ein State ohne Appearance-Stream, die Box
-  rendert leer. Der Wert muss wirklich einem `/AP /N`-Eintrag entsprechen.
-- **Der Schrägstrich wird nicht entfernt.** `SetValue("/Yes")` schreibt `//Yes` (doppelter
-  Schrägstrich, kaputt). Deshalb streicht FillPDF in `functions/Set-PdfFormFields.ps1`
-  den führenden `/` bei `/Btn`-Feldern — in Daten- und Mapping-Dateien steht die
-  PDF-Namensnotation (`/Yes`, `/Off`).
+- **iText does not validate.** `SetValue("Bogus")` on a checkbox does not throw, it writes
+  `/V=/Bogus` and `/AS=/Bogus` — a state without an appearance stream, the box renders
+  empty. The value must really correspond to an `/AP /N` entry.
 
-### `/Btn` + Radio-Flag — Radiogruppe
+- **The slash is not removed.** `SetValue("/Yes")` writes `//Yes` (double slash, broken).
+  That is why FillPDF strips the leading `/` for `/Btn` fields in
+  `functions/Set-PdfFormFields.ps1` — in data and mapping files the PDF name notation
+  (`/Yes`, `/Off`) is used.
 
-Die Gruppe ist **ein** Feld mit mehreren Kind-Widgets; jedes Kind hat seinen eigenen
-Exportwert (On-State-Name). `SetValue("Option1")` wählt genau dieses Kind aus und schaltet
-alle anderen aus; `Off` löscht die gesamte Gruppe (außer Bit 15, NoToggleToOff, ist
-gesetzt). Der Wert muss der Exportwert eines der Kids sein — dieselbe
-Appearance-State-Regel wie bei der Checkbox, nur pro Kind.
+### `/Btn` + radio flag — radio group
 
-### `/Btn` + Pushbutton-Flag
+The group is **one** field with several child widgets; each child has its own export value
+(on-state name). `SetValue("Option1")` selects exactly that child and switches all others
+off; `Off` clears the entire group (unless bit 15, NoToggleToOff, is set). The value must be
+the export value of one of the kids — the same appearance-state rule as for the checkbox,
+just per child.
 
-Pushbuttons haben keinen Wert; `SetValue` ist nicht sinnvoll anwendbar.
+### `/Btn` + pushbutton flag
 
-### `/Ch` — Combobox und Listenfeld
+Pushbuttons have no value; `SetValue` is not meaningfully applicable.
 
-Der Wert ist ein String, bei `[Export, Anzeige]`-Paaren in `/Opt` der **Exportwert** (die
-Anzeige erscheint im Feld). Mit Edit-Flag (Bit 19) ist freier Text erlaubt, ohne Edit-Flag
-sollte der Wert einem `/Opt`-Eintrag entsprechen. iText erzwingt das nicht — Probe auf
-`Kombinationsfeld 1` in `test.pdf` (`/Ch`, Ff=393216 = Combo+Edit, `/Opt`:
-`Eintrag1, Eintrag2, Eintrag3`): `SetValue` akzeptiert beliebige Strings
-(`"NichtInOpt"` wird geschrieben), Viewer zeigen auf nicht-editierbaren Comboboxen aber
-möglicherweise nichts an. Die Optionen liefert `field.GetOptions()`.
+### `/Ch` — combobox and list field
 
-Mehrfachauswahllisten (Bit 22) benötigen mehrere Werte in `/V` + `/I`; die
-`SetValue(string)`-Überladungen decken das nicht ab.
+The value is a string; with `[export, display]` pairs in `/Opt` it is the **export value**
+(the display text appears in the field). With the edit flag (bit 19) free text is allowed;
+without the edit flag the value should correspond to an `/Opt` entry. iText does not
+enforce this — probe on `Kombinationsfeld 1` in `test.pdf` (`/Ch`, Ff=393216 = Combo+Edit,
+`/Opt`: `Eintrag1, Eintrag2, Eintrag3`): `SetValue` accepts arbitrary strings
+(`"NichtInOpt"` gets written), but viewers may show nothing on non-editable comboboxes for
+such values. The options are returned by `field.GetOptions()`.
 
-### `/Sig` — Signaturfeld
+Multi-select lists (bit 22) need several values in `/V` + `/I`; the `SetValue(string)`
+overloads do not cover that.
 
-Nicht mit Klartext befüllbar. Signieren erfordert `PdfSigner` mit Zertifikat
-(`iText.sign`); die BouncyCastle-Pakete sind bewusst nicht vendored (ADR 0001), daher
-ist PDF-Signatur in FillPDF nicht enthalten.
+### `/Sig` — signature field
 
-## Gültige Werte einer Vorlage auslesen
+Cannot be filled with plain text. Signing requires `PdfSigner` with a certificate
+(`iText.sign`); the BouncyCastle packages are deliberately not vendored (ADR 0001), so PDF
+signing is not included in FillPDF.
 
-So liest man Feldtypen und die erlaubten Werte direkt aus einer PDF aus:
+## Reading the valid values of a template
+
+This is how to read field types and the allowed values directly from a PDF:
 
 ```powershell
 . ./functions/Import-iText.ps1; Import-iText
@@ -108,7 +112,7 @@ foreach ($name in Get-PdfFieldNames -Path $path) {
 $doc.Close()
 ```
 
-Ausgabe für `test.pdf`:
+Output for `test.pdf`:
 
 ```
 Kombinationsfeld 1   /Ch  Ff=393216 /Opt: Eintrag1, Eintrag2, Eintrag3
@@ -118,13 +122,16 @@ Textfeld 1           /Tx  Ff=0
 Textfeld 2           /Tx  Ff=0
 ```
 
-## Konventionen in FillPDF
+## Conventions in FillPDF
 
-- **Daten (CSV/XLSX) und `map`-Ziele für `/Btn`** (Checkbox, Radio): PDF-Namensnotation
-  mit Schrägstrich — `/Yes`, `/Off`. `Set-PdfFormFields` streicht den führenden `/` bei
-  `/Btn`-Feldern, damit der Wert zum Appearance-State passt.
-- **`/Ch`** (Combo/Liste): nackter Exportwert aus `/Opt`, z. B. `Eintrag2` — hier wird
-  nichts gestrippt, ein `/Eintrag2` wäre falsch.
-- **`/Tx`**: beliebiger String; leere Zelle = leere Zeichenkette = Feld wird geleert.
-- Die Kurzform `"Feld": "Spalte"` funktioniert für alle Typen; der Datensatzwert wird
-  1:1 übernommen (bei `/Btn` inklusive Slash-Strip).
+- **Data (CSV/XLSX) and `map` targets for `/Btn`** (checkbox, radio): PDF name notation with
+  slash — `/Yes`, `/Off`. `Set-PdfFormFields` strips the leading `/` for `/Btn` fields so
+  the value matches the appearance state.
+
+- **`/Ch`** (combo/list): bare export value from `/Opt`, e.g. `Eintrag2` — nothing is
+  stripped here, a `/Eintrag2` would be wrong.
+
+- **`/Tx`**: any string; empty cell = empty string = the field is cleared.
+
+- The short form `"Field": "Column"` works for all types; the record value is taken over
+  1:1 (for `/Btn` including the slash strip).

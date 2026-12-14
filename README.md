@@ -1,62 +1,67 @@
 # FillPDF
 
-FillPDF füllt die AcroForm-Formularfelder einer PDF-Vorlage mit Werten aus einer
-semikolongetrennten CSV-Datei oder einer Excel-Arbeitsmappe (`.xlsx`) und schreibt je Datenzeile
-ein ausgefülltes PDF. Weil iText die Werte in die vorhandenen Felder schreibt, statt Text auf die
-Seite zu zeichnen, bleiben Schriftart, Größe, Farbe und Ausrichtung der Felder erhalten.
+<p align="center">
+  <a href="README.md">English</a> | <a href="READMEs/README.de.md">Deutsch</a>
+</p>
 
-Das Werkzeug besteht aus dem Einstiegsskript `FillPdf.ps1` und sechs Funktionen unter
-`functions/`. iText 9.8.1.1 und seine Abhängigkeiten liegen entpackt in `lib/`; XLSX-Dateien
-liest das PowerShell-Modul `ImportExcel`. Für iText gibt es keinen Paketmanager, keinen
-Build-Schritt und keinen Netzwerkzugriff zur Laufzeit.
+FillPDF fills the AcroForm fields of a PDF template with values from a semicolon-delimited
+CSV file or an Excel workbook (`.xlsx`) and writes one filled PDF per data row. Because
+iText writes the values into the existing fields instead of drawing text onto the page,
+the template's font, size, color and alignment of the fields are preserved.
 
-## Funktionsumfang
+The tool consists of the entry script `FillPdf.ps1` and the functions under `functions/`.
+iText 9.8.1.1 and its dependencies are vendored unpacked into `lib/`; XLSX files are read
+by the PowerShell module `ImportExcel`. There is no package manager for iText, no build
+step and no network access at runtime.
 
-Enthalten:
+## Features
 
-- Datendateien als CSV (semikolongetrennt, Codierung wählbar) oder als Excel-Arbeitsmappe
-  (`.xlsx`, erstes Arbeitsblatt), ausgewählt über die Dateiendung
-- eine Ausgabe-PDF je Datenzeile, mit den Feldformatierungen der Vorlage
-- JSON-Mapping mit der Richtung PDF-Feldname → Spaltenname der Datendatei, geprüft gegen die
-  Vorlage, bevor die erste Datei geschrieben wird; erweitert um pro-Feld-Quellen
-  (`column`/`variable`/`env`/`value`/`concat`) und Modifikatoren (`dateFormat`, `separator`,
-  `map`) sowie Pfad-, JSON-Zeichenketten- und Objekteingaben für `-Mapping`/`-Data`/`-Variables`
+Included:
+
+- Data files as CSV (semicolon-delimited, encoding selectable) or as an Excel workbook
+  (`.xlsx`, first worksheet only), selected by the file extension
+- one output PDF per data row, keeping the template's field formatting
+- JSON mapping with the direction PDF field name → data column name, validated against
+  the template before the first file is written; extended with per-field sources
+  (`column`/`variable`/`env`/`value`/`concat`) and modifiers (`dateFormat`, `separator`,
+  `map`) as well as path, JSON-string and object inputs for `-Mapping`/`-Data`/`-Variables`
   ([ADR 0007](docs/adr/0007-extended-mapping-schema.md))
-- Checkbox- und Radiofelder in PDF-Namensnotation (`/Yes`, `/Off`)
-- wahlweise geglättete Ausgabe (Standard) oder bearbeitbares AcroForm (`-NoFlatten`)
-- explizite Codierung der CSV-Datendatei (`-EncodingName`)
+- checkbox and radio fields in PDF name notation (`/Yes`, `/Off`)
+- optionally flattened output (default) or an editable AcroForm (`-NoFlatten`)
+- explicit encoding of the CSV data file (`-EncodingName`)
 
-Nicht enthalten:
+Not included:
 
-- Excel-Eingabe aus `.xls` oder `.xlsm`; XLSX wird ausschließlich über das erste Arbeitsblatt
-  gelesen, eine Blattauswahl gibt es nicht ([ADR 0003](docs/adr/0003-add-xlsx-import-with-importexcel.md))
-- andere Mapping-Formate als JSON
-- PDF-Signatur (die BouncyCastle-Pakete sind bewusst nicht gebündelt, siehe
+- Excel input from `.xls` or `.xlsm`; XLSX is read exclusively from the first worksheet,
+  there is no sheet selection ([ADR 0003](docs/adr/0003-add-xlsx-import-with-importexcel.md))
+- mapping formats other than JSON
+- PDF signing (the BouncyCastle packages are deliberately not vendored, see
   [ADR 0001](docs/adr/0001-lib-nuget-vendoring-and-import.md))
-- eine Größenbegrenzung für Eingabedateien (siehe
+- a size limit for input files (see
   [ADR 0002](docs/adr/0002-input-size-cap-deferred.md))
-- Logdateien; alle Rückmeldungen gehen auf die Konsole
+- log files; all feedback goes to the console
 
-## Voraussetzungen
+## Requirements
 
-- PowerShell 7.6 LTS oder neuer (`#Requires -Version 7.6`). Geprüft ist der Lauf mit pwsh 7.6.10
-  unter Windows; andere Plattformen sind nicht getestet. Auf .NET 11 (pwsh 7.7) kann iText
-  durch einen JIT-Fehler der Laufzeit abstürzen (siehe `docs/analyses/ERROR_setvalue-nre/` und
-  ADR 0006), deshalb wird pwsh 7.6 LTS als Laufzeit festgehalten.
-- Für CSV-Datendateien sonst nichts: die iText-Assemblies und ihre Abhängigkeiten werden aus
-  `lib/` geladen.
-- Für XLSX-Datendateien zusätzlich das PowerShell-Modul `ImportExcel`. Fehlt es, bricht der Lauf
-  mit einer Meldung ab, bevor eine PDF geschrieben wird. FillPDF installiert oder aktualisiert
-  das Modul nicht selbst; es wird einmalig aus der PowerShell Gallery bezogen und gepflegt:
+- PowerShell 7.6 LTS or newer (`#Requires -Version 7.6`). Verified with pwsh 7.6.10 on
+  Windows; other platforms are untested. On .NET 11 (pwsh 7.7) iText can crash due to a
+  runtime JIT bug (see `docs/analyses/ERROR_setvalue-nre/` and ADR 0006), so pwsh 7.6 LTS
+  is pinned as the runtime.
+- For CSV data files nothing else: the iText assemblies and their dependencies are
+  loaded from `lib/`.
+- For XLSX data files additionally the PowerShell module `ImportExcel`. If it is missing,
+  the run aborts with a message before any PDF is written. FillPDF does not install or
+  update the module itself; it is obtained once from the PowerShell Gallery and maintained
+  by the user:
 
   ```powershell
   Install-Module ImportExcel -Scope CurrentUser
   Get-Module -ListAvailable ImportExcel
   ```
 
-  Reine CSV-Läufe kommen ohne dieses Modul aus.
+  Pure CSV runs work without this module.
 
-## Schnellstart
+## Quick start
 
 ```powershell
 git clone https://github.com/DeBoenni/FillPDF.git
@@ -65,10 +70,10 @@ pwsh -File FillPdf.ps1 -Template test/pdf-templates/test.pdf -Data test/test-dat
     -Mapping test/test-mapping/mapping.json -OutputDir out
 ```
 
-Der Lauf füllt die Felder der Vorlage mit der einen Datenzeile aus `test/test-data/data.csv`,
-schreibt `out/test_filled_1.pdf` und endet mit Exitcode 0.
+The run fills the template's fields with the single data row from `test/test-data/data.csv`,
+writes `out/test_filled_1.pdf` and exits with code 0.
 
-Eine Excel-Arbeitsmappe als Datenquelle funktioniert genauso, sobald `ImportExcel` installiert ist:
+An Excel workbook as the data source works the same way once `ImportExcel` is installed:
 
 ```powershell
 pwsh -File FillPdf.ps1 -Template test/pdf-templates/test_Notenzeugnis.pdf `
@@ -76,83 +81,79 @@ pwsh -File FillPdf.ps1 -Template test/pdf-templates/test_Notenzeugnis.pdf `
     -Mapping test/test-mapping/mapping_Notenzeugnis.json -OutputDir out
 ```
 
-Die Ausgaben heißen `test_Notenzeugnis_filled_<Zeilennummer>.pdf`; wie viele entstehen, gibt die
-Zahl der Datenzeilen im ersten Arbeitsblatt vor.
+The outputs are named `test_Notenzeugnis_filled_<row number>.pdf`; how many are produced is
+determined by the number of data rows in the first worksheet.
 
-## Verwendung
+## Usage
 
 ```text
-pwsh -File FillPdf.ps1 -Template <vorlage.pdf> -Data <daten.csv|daten.xlsx|json|objekt> -Mapping <mapping.json|json|objekt>
-                        [-Variables <objekt|json|pfad>] [-OutputDir <ordner>] [-EncodingName <codierung>] [-NoFlatten]
+pwsh -File FillPdf.ps1 -Template <template.pdf> -Data <data.csv|data.xlsx|json|object> -Mapping <mapping.json|json|object>
+                        [-Variables <object|json|path>] [-OutputDir <dir>] [-EncodingName <encoding>] [-NoFlatten]
 ```
 
-| Parameter       | Pflicht | Standard             | Bedeutung                                                                 |
-|-----------------|---------|----------------------|---------------------------------------------------------------------------|
-| `-Template`     | ja      | –                    | AcroForm-PDF-Vorlage. Wird nur gelesen, nie überschrieben.                |
-| `-Data`         | ja      | –                    | Datenquelle: Pfad zu `.csv` (semikolongetrennt) oder `.xlsx` (erstes Arbeitsblatt), rohe JSON-Zeichenkette mit den Zeilen oder Objekt (Array von Zeilenobjekten bzw. ein einzelnes Objekt = eine Zeile); eine Datenzeile je Ausgabedokument. |
-| `-Mapping`      | ja      | –                    | Mapping-Quelle: Pfad zu einer JSON-Datei, rohe JSON-Zeichenkette oder Objekt — siehe „Mapping“ ([ADR 0007](docs/adr/0007-extended-mapping-schema.md)). |
-| `-Variables`    | nein    | –                    | Pro-Lauf-Werte als Objekt, JSON-Zeichenkette oder JSON-Datei; für Mapping-Einträge mit der Quelle `{ "variable": "…" }`. |
-| `-OutputDir`    | nein    | `out\` im Projektordner | Zielverzeichnis; wird angelegt, falls es fehlt.                       |
-| `-EncodingName` | nein    | `utf-8`              | Codierung der CSV-Datei, z. B. `windows-1252` oder `iso-8859-1`; bei XLSX und Objekteingaben ohne Wirkung. |
-| `-NoFlatten`    | nein    | aus                  | Lässt das AcroForm der Ausgaben bearbeitbar, statt es zu glätten.          |
+| Parameter       | Required | Default              | Meaning                                                                    |
+|-----------------|----------|----------------------|----------------------------------------------------------------------------|
+| `-Template`     | yes      | –                    | AcroForm PDF template. Read-only, never overwritten.                       |
+| `-Data`         | yes      | –                    | Data source: path to a `.csv` (semicolon-delimited) or `.xlsx` (first worksheet), a raw JSON string with the rows, or an object (array of row objects, or a single object = one row); one data row per output document. |
+| `-Mapping`      | yes      | –                    | Mapping source: path to a JSON file, a raw JSON string or an object — see “Mapping” ([ADR 0007](docs/adr/0007-extended-mapping-schema.md)). |
+| `-Variables`    | no       | –                    | Per-run values as object, JSON string or JSON file; for mapping entries with the source `{ "variable": "…" }`. |
+| `-OutputDir`    | no       | `out\` in the project folder | Target directory; created if missing.                              |
+| `-EncodingName` | no       | `utf-8`              | Encoding of the CSV file, e.g. `windows-1252` or `iso-8859-1`; no effect for XLSX and object inputs. |
+| `-NoFlatten`    | no       | off                  | Keeps the output AcroForm editable instead of flattening it.         |
 
-Ohne `-OutputDir` landen die Ergebnisse in `out\` neben `FillPdf.ps1` — nicht im aktuellen
-Arbeitsverzeichnis.
+Without `-OutputDir` the results land in `out\` next to `FillPdf.ps1` — not in the
+current working directory.
 
-### Datendatei
+### Data file
 
-Bei einem Pfad bestimmt die Endung von `-Data` das Format; der Dateiinhalt wird nicht
-inspiziert. `-Data` kann aber auch eine rohe JSON-Zeichenkette (Array von Zeilenobjekten
-oder ein einzelnes Objekt = eine Zeile) oder direkt ein Objekt sein — dann entfällt die
-Datei, und `-EncodingName` hat keine Wirkung:
+For a path, the extension of `-Data` determines the format; the file content is not
+inspected. But `-Data` can also be a raw JSON string (array of row objects, or a single
+object = one row) or an object directly — then no file is needed and `-EncodingName` has
+no effect:
 
-| Endung  | Gelesen von          | Regeln                                                  |
-|---------|----------------------|---------------------------------------------------------|
-| `.csv`  | `Import-SemicolonCsv`| semikolongetrennt, Kopfzeile, `-EncodingName` wirksam   |
-| `.xlsx` | `Read-ExcelData`     | erstes Arbeitsblatt, erste Zeile = Spaltennamen         |
+| Extension | Read by               | Rules                                                  |
+|-----------|-----------------------|--------------------------------------------------------|
+| `.csv`    | `Import-SemicolonCsv` | semicolon-delimited, header row, `-EncodingName` applies |
+| `.xlsx`   | `Read-ExcelData`      | first worksheet, first row = column names              |
 
-Jede andere Endung ist ein Fehler; FillPDF fällt nicht auf einen anderen Leser zurück.
+Any other extension is an error; FillPDF does not fall back to another reader.
 
 #### CSV
 
-- Trennzeichen ist das Semikolon; die erste nicht leere Zeile ist die Kopfzeile mit den
-  Spaltennamen, jede weitere nicht leere Zeile ergibt ein Ausgabedokument.
-- Werte, die ein Semikolon enthalten, stehen wie in CSV üblich in Anführungszeichen (`"a;b"`).
-- Eine Datei ohne Datenzeile unter der Kopfzeile ist ein Fehler.
-- `-EncodingName` gilt nur für `-Data`. Für Codepages wie `windows-1252` registriert das Skript
-  den `CodePagesEncodingProvider`; UTF-8-Dateien mit BOM werden korrekt gelesen.
+- The delimiter is the semicolon; the first non-empty row is the header row with the
+  column names, every further non-empty row yields one output document.
+- Values containing a semicolon are quoted as usual in CSV (`"a;b"`).
+- A file with no data row below the header is an error.
+- `-EncodingName` applies only to `-Data`. For code pages like `windows-1252` the script
+  registers the `CodePagesEncodingProvider`; UTF-8 files with BOM are read correctly.
 
 #### XLSX
 
-- Gelesen wird ausschließlich das erste Arbeitsblatt der Arbeitsmappe; weitere Blätter bleiben
-  unberücksichtigt, und es gibt keinen Parameter für die Blattauswahl.
-- Die erste Zeile des Arbeitsblatts enthält die Spaltennamen, jede weitere Zeile mit Inhalt
-  ergibt ein Ausgabedokument.
-- Ein Arbeitsblatt ohne Datenzeile ist ein Fehler.
-- `-EncodingName` hat keine Wirkung; XLSX speichert Text unabhängig von der CSV-Codierung.
-- `.xls` und `.xlsm` werden nicht unterstützt; solche Dateien müssen vorher als `.xlsx` oder
-  CSV gespeichert werden.
-- Zellwerte gelten als Daten: FillPDF interpretiert sie nicht, sondern schreibt sie über das
-  Mapping als Zeichenketten in die Formularfelder.
+- Only the first worksheet of the workbook is read; other sheets are ignored and there is
+  no parameter for sheet selection.
+- The first row of the worksheet contains the column names, every further row with content
+  yields one output document.
+- A worksheet with no data row is an error.
+- `-EncodingName` has no effect; XLSX stores text independently of the CSV encoding.
+- `.xls` and `.xlsm` are not supported; such files must be saved as `.xlsx` or CSV first.
+- Cell values are treated as data: FillPDF does not interpret them, it writes them as
+  strings into the form fields via the mapping.
 
 ### Mapping
 
-`-Mapping` akzeptiert einen **Pfad zu einer JSON-Datei**, eine **rohe JSON-Zeichenkette**
-oder direkt ein **Objekt** (Hashtabelle/PSCustomObject) — in dieser Reihenfolge prüft
-FillPDF, ob die Zeichenkette ein vorhandener Pfad ist, sonst ob sie gültiges JSON ist;
-anderes ist ein Fehler.
+`-Mapping` accepts a **path to a JSON file**, a **raw JSON string** or an **object**
+(hashtable/PSCustomObject) directly — in this order FillPDF checks whether the string is
+an existing path, otherwise whether it is valid JSON; anything else is an error.
 
-Eine ausführliche Anleitung zum Erstellen von Mappings — `mapping.json` und
-PowerShell-Objekte, inklusive reserviertem Schlüssel `_fileName` und `counter` — mit
-Beispielen und Constraints steht in [docs/mapping.md](docs/mapping.md). Objekt-Eingaben
-erfordern den Aufruf von `FillPdf.ps1` im selben Prozess (`& ./FillPdf.ps1 …`); über
-`pwsh -File` eines neuen Prozesses werden Objekte zu Zeichenketten serialisiert und
-abgelehnt — dort JSON-Zeichenkette oder Dateipfad verwenden.
+A detailed guide to creating mappings — `mapping.json` and PowerShell objects, including
+the reserved `_fileName` key and `counter` — with examples and constraints is in
+[docs/mapping.md](docs/mapping.md). Object inputs require calling `FillPdf.ps1` in the
+same process (`& ./FillPdf.ps1 …`); across a `pwsh -File` process boundary objects are
+serialized to strings and rejected — use a JSON string or a file path there.
 
-Die Richtung ist festgelegt: **Schlüssel = PDF-Feldname**, **Wert = Spaltenname der
-Datendatei** (Kurzform) oder ein Objekt, das beschreibt, woher der Feldwert kommt —
-die Spalte darf aus einer CSV-Datei oder aus dem ersten Arbeitsblatt einer
-XLSX-Arbeitsmappe stammen.
+The direction is fixed: **key = PDF field name**, **value = column name of the data file**
+(short form) or an object describing where the field value comes from — the column may
+come from a CSV file or from the first worksheet of an XLSX workbook.
 
 ```json
 {
@@ -164,47 +165,46 @@ XLSX-Arbeitsmappe stammen.
 }
 ```
 
-Zu diesem Mapping passt die Kopfzeile in `test/test-data/data.csv`:
+The header row in `test/test-data/data.csv` matches this mapping:
 `LangerText;MarkierungHier;MarkierungDa;ComicText;Auswahl`.
 
-Regeln:
+Rules:
 
-- Jedes gemappte PDF-Feld muss in der Vorlage existieren; sonst bricht der Lauf ab, bevor eine
-  Datei geschrieben wird.
-- Fehlt eine gemappte Spalte in der Datendatei, bricht der Lauf mit einer Fehlermeldung ab.
-- PDF-Felder ohne Mapping-Eintrag bleiben leer; das Skript nennt sie beim Start.
-- Spalten der Datendatei ohne Mapping-Eintrag werden ignoriert.
-- Leere Zellen werden als leere Zeichenkette gesetzt.
-- Checkbox- und Radiofelder erwarten PDF-Namensnotation (`/Yes`, `/Off`). Bei `/Btn`-Feldern
-  entfernt das Skript den führenden Schrägstrich, damit der Wert zum Appearance-State passt.
+- Every mapped PDF field must exist in the template; otherwise the run aborts before any
+  file is written.
+- If a mapped column is missing in the data file, the run aborts with an error message.
+- PDF fields without a mapping entry stay empty; the script names them at startup.
+- Data columns without a mapping entry are ignored.
+- Empty cells are set as an empty string.
+- Checkbox and radio fields expect PDF name notation (`/Yes`, `/Off`). For `/Btn` fields
+  the script strips the leading slash so the value matches the appearance state.
 
-#### Feldtypen und erwartete Werte
+#### Field types and expected values
 
-Welche Werte iText (`SetValue`) pro Feldtyp erwartet — die Basis zum Schreiben von
-Mapping-Dateien:
+Which values iText (`SetValue`) expects per field type — the basis for writing mapping
+files:
 
-| PDF-Feld | erwarteter Wert | Feldtyp |
+| PDF field | expected value | field type |
 |---|---|---|
-| Textfeld | beliebiger String (`""` leert das Feld) | `/Tx` |
-| Checkbox | On-State-Name ohne Schrägstrich (meist `Yes`), aus = `Off` — in Daten/Mapping: `/Yes`, `/Off` | `/Btn` |
-| Radiogruppe | Exportwert des gewünschten Elements, z. B. `Option1`; `Off` löscht die Gruppe | `/Btn` + `/Ff` Bit 16 |
-| Pushbutton | nicht über `SetValue` befüllbar | `/Btn` + `/Ff` Bit 17 |
-| Combobox | String; ohne Edit-Flag einer der `/Opt`-Werte (Exportwert) | `/Ch` + `/Ff` Bit 18 |
-| Listenfeld | wie Combobox; Mehrfachauswahl über `/V` + `/I` | `/Ch` |
-| Signaturfeld | nicht über `SetValue` setzbar (nur `PdfSigner`) | `/Sig` |
+| Text field | any string (`""` clears the field) | `/Tx` |
+| Checkbox | on-state name without slash (usually `Yes`), off = `Off` — in data/mapping: `/Yes`, `/Off` | `/Btn` |
+| Radio group | export value of the desired element, e.g. `Option1`; `Off` clears the group | `/Btn` + `/Ff` bit 16 |
+| Pushbutton | cannot be filled via `SetValue` | `/Btn` + `/Ff` bit 17 |
+| Combobox | string; without the edit flag one of the `/Opt` values (export value) | `/Ch` + `/Ff` bit 18 |
+| List field | like combobox; multiple selection via `/V` + `/I` | `/Ch` |
+| Signature field | cannot be set via `SetValue` (only `PdfSigner`) | `/Sig` |
 
-Gültige Werte pro Feld lassen sich aus der Vorlage auslesen (`GetAppearanceStates()` bei
-`/Btn`, `GetOptions()` bei `/Ch`). Details und iText-Hintergründe:
-[PDF-Feldtypen und erwartete Werte](docs/pdf-field-types.md).
+Valid values per field can be read from the template (`GetAppearanceStates()` for `/Btn`,
+`GetOptions()` for `/Ch`). Details and iText background:
+[PDF field types and expected values](docs/pdf-field-types.md).
 
-#### Erweitertes Mapping (ADR 0007)
+#### Extended mapping (ADR 0007)
 
-Jeder Mapping-Wert ist entweder eine Zeichenkette (Spaltenname — Kurzform, wie oben) oder
-ein Objekt mit **genau einem** Quellschlüssel und optionalen Modifikatoren. Die
-vollständige Tabelle der Quellschlüssel (`column`/`variable`/`env`/`value`/`concat`/
-`counter`) und Modifikatoren (`dateFormat`/`separator`/`map`) — mit JSON- und
-PowerShell-Beispielen — steht in
-[docs/mapping.md — Erweitertes Mapping](docs/mapping.md#erweiterte-einträge-adr-0007).
+Each mapping value is either a string (column name — short form, as above) or an object
+with **exactly one** source key and optional modifiers. The complete table of source keys
+(`column`/`variable`/`env`/`value`/`concat`/`counter`) and modifiers
+(`dateFormat`/`separator`/`map`) — with JSON and PowerShell examples — is in
+[docs/mapping.md — Extended mapping](docs/mapping.md#extended-entries-adr-0007).
 
 ```json
 {
@@ -219,19 +219,19 @@ PowerShell-Beispielen — steht in
 }
 ```
 
-Ablauf pro Eintrag (Teile auflösen → `null` zu `''` → `dateFormat` bzw. `[string]` →
-`separator`-Join → strikte `map`-Suche → in das Feld schreiben) und die vollständigen
-Validierungsregeln — u. a. `dateFormat`+`map` auf einem Eintrag unzulässig, ungültiges
-`dateFormat` bricht vor dem ersten PDF ab, unbekannte Schlüssel / mehrere Quellschlüssel /
-leeres `concat` sind Fehler, fehlende Quellen und `map`-Fehltreffer nennen nur die
-Referenz, niemals den Wert — siehe
-[docs/mapping.md — Constraints und Validierungsregeln](docs/mapping.md#constraints-und-validierungsregeln).
+Flow per entry (resolve parts → `null` to `''` → `dateFormat` or `[string]` →
+`separator` join → strict `map` lookup → write into the field) and the full validation
+rules — among others `dateFormat`+`map` on one entry are not allowed, an invalid
+`dateFormat` aborts before the first PDF, unknown keys / multiple source keys / empty
+`concat` are errors, missing sources and `map` misses name only the reference, never the
+value — see
+[docs/mapping.md — Constraints and validation rules](docs/mapping.md#constraints-and-validation-rules).
 
-Das Mapping ist deklarativ — es wird niemals ausgewertet (kein `"code"`-Schlüssel, kein
-`Invoke-Expression`). Per-Zeile-Logik macht das aufrufende Programm und gibt sie als
-abgeleitetes `-Data`-Objekt oder über `-Variables` weiter.
+The mapping is declarative — it is never evaluated (no `"code"` key, no
+`Invoke-Expression`). Per-row logic belongs to the calling program, which passes it on as
+a derived `-Data` object or via `-Variables`.
 
-Die Feldnamen einer Vorlage lassen sich direkt auslesen:
+The field names of a template can be read directly:
 
 ```powershell
 . ./functions/Import-iText.ps1
@@ -240,162 +240,163 @@ Import-iText | Out-Null
 Get-PdfFieldNames -Path ./test/pdf-templates/test.pdf
 ```
 
-Für `test/pdf-templates/test.pdf` sind das `Kombinationsfeld 1`, `Markierfeld 1`, `Markierfeld 2`,
-`Textfeld 1` und `Textfeld 2`.
+For `test/pdf-templates/test.pdf` these are `Kombinationsfeld 1`, `Markierfeld 1`,
+`Markierfeld 2`, `Textfeld 1` and `Textfeld 2`.
 
-## Ablauf eines Laufs
+## Run flow
 
 ```text
-PDF-Vorlage + Datendatei (CSV oder XLSX) + mapping.json → Feldwerte je Zeile → iText füllt das AcroForm → eine PDF je Zeile
+PDF template + data file (CSV or XLSX) + mapping.json → field values per row → iText fills the AcroForm → one PDF per row
 ```
 
-1. Pflichtparameter prüfen, `-Template` als Datei auflösen.
-2. `functions/*.ps1` dot-sourcen und iText über `Import-iText` laden.
-3. Mapping über `Resolve-Mapping` normalisieren (Pfad | JSON-Zeichenkette | Objekt); ein
-   leeres oder ungültiges Mapping ist ein Fehler, bevor eine PDF geschrieben wird.
-4. Feldnamen der Vorlage lesen und das Mapping dagegen prüfen.
-5. Ausgabeverzeichnis anlegen und die Daten einlesen: bei einem `-Data`-Pfad anhand der
-   Endung (`.csv` über `Import-SemicolonCsv`, `.xlsx` über `Read-ExcelData`), sonst als
-   JSON-Zeichenkette/Objekt. `-Variables` ebenso normalisieren.
-6. Je Datenzeile die Werte über `ConvertTo-FieldMap` mappen, die PDF schreiben und die
-   Zeile auf der Konsole ausgeben.
+1. Check required parameters, resolve `-Template` as a file.
+2. Dot-source `functions/*.ps1` and load iText via `Import-iText`.
+3. Normalize the mapping via `Resolve-Mapping` (path | JSON string | object); an empty or
+   invalid mapping is an error before any PDF is written.
+4. Read the template's field names and validate the mapping against them.
+5. Create the output directory and read the data: for a `-Data` path by extension
+   (`.csv` via `Import-SemicolonCsv`, `.xlsx` via `Read-ExcelData`), otherwise as a JSON
+   string/object. Normalize `-Variables` the same way.
+6. For each data row, map the values via `ConvertTo-FieldMap`, write the PDF and print
+   the row to the console.
 
-## Ausgabe
+## Output
 
-- Dateiname: `<Vorlagenname>_filled_<Zeilennummer>.pdf`; die Nummer zählt die Datenzeilen ab 1
-  (ohne Kopfzeile, ohne Leerzeilen) — unabhängig davon, ob die Zeilen aus CSV oder XLSX stammen.
-- Standardmäßig geglättet: die Werte stehen fest im PDF, das AcroForm ist entfernt. Mit
-  `-NoFlatten` bleiben die Felder bearbeitbar.
-- Gleichnamige Dateien eines früheren Laufs werden überschrieben; Dateien, die ein größerer
-  früherer Lauf erzeugt hat, bleiben liegen.
-- Konsole: eine Zeile je Datensatz (`Row 1: filled 5 field(s), saved to '...'`) und eine
-  Abschlusszeile mit der Anzahl der geschriebenen PDFs. `-Verbose` zeigt zusätzlich die
-  geladenen Assemblies.
-- Exitcode 0, wenn jede Zeile geschrieben wurde; 1 bei ungültiger Eingabe oder einer
-  fehlgeschlagenen Zeile. Meldungen gehen als `Error: ...` an stderr und enthalten keine
-  Feldwerte. Bereits geschriebene PDFs bleiben liegen.
+- File name: `<template name>_filled_<row number>.pdf`; the number counts the data rows
+  from 1 (without header row, without empty rows) — regardless of whether the rows come
+  from CSV or XLSX.
+- Flattened by default: the values are fixed in the PDF, the AcroForm is removed. With
+  `-NoFlatten` the fields stay editable.
+- Files of the same name from an earlier run are overwritten; files produced by a larger
+  earlier run remain.
+- Console: one line per record (`Row 1: filled 5 field(s), saved to '...'`) and a final
+  line with the number of written PDFs. `-Verbose` additionally shows the loaded
+  assemblies.
+- Exit code 0 when every row was written; 1 on invalid input or a failed row. Messages go
+  to stderr as `Error: ...` and contain no field values. PDFs already written remain.
 
-## Fehlerfälle
+## Error cases
 
-| Meldung (Auszug) | Ursache |
+| Message (excerpt) | Cause |
 |---|---|
-| `missing -Template: path to the PDF form template is required` | Pflichtparameter fehlt (analog `-Data`, `-Mapping`) |
-| `template PDF not found: '<pfad>'` | Datei existiert nicht |
-| `-Data is neither an existing file nor valid JSON` | `-Data`-Zeichenkette ist weder vorhandener Pfad noch gültiges JSON |
-| `-Mapping is neither an existing file nor valid JSON` | `-Mapping`-Zeichenkette ist weder vorhandener Pfad noch gültiges JSON |
-| `mapping file has no entries: '<pfad>'` | Mapping-JSON ist leer |
-| `unknown key 'x' in mapping entry for field 'y' ...` | Mapping-Eintrag enthält einen unbekannten Schlüssel |
-| `mapping entry must contain exactly one source key (column, variable, env, value, concat), field: 'y'` | Mapping-Eintrag hat keinen oder mehrere Quellschlüssel |
-| `invalid dateFormat for field 'y': ...` | ungültiges `dateFormat` im Mapping (bricht vor dem ersten PDF ab) |
-| `dateFormat and map cannot be combined in one mapping entry, field: 'y'` | `dateFormat` und `map` auf demselben Eintrag |
-| `mapping refers to field(s) not present in the PDF: ...` | Feldname im Mapping kommt in der Vorlage nicht vor |
-| `no AcroForm fields found in template: '<pfad>'` | Vorlage hat keine Formularfelder |
-| `output directory path is a file: '<pfad>'` | `-OutputDir` zeigt auf eine Datei |
-| `no data rows found in '<pfad>'` | CSV enthält nur eine Kopfzeile, oder das XLSX-Arbeitsblatt hat nur eine Kopfzeile |
-| `Failed importing the Excel workbook '<pfad>' ... No column headers found on top row '1'` | XLSX-Arbeitsblatt ohne Kopfzeile, z. B. eine leere Arbeitsmappe |
-| `unsupported data file format: '.xls'; supported formats are .csv and .xlsx` | `-Data`-Pfad endet nicht auf `.csv` oder `.xlsx` |
-| `required PowerShell module 'ImportExcel' not found` | XLSX-Lauf ohne installiertes `ImportExcel` |
-| `mapped columnName 'x' (for field 'y') not found in data row` | gemappte Spalte fehlt in der Datenzeile |
-| `variable 'x' (for field 'y') not found in -Variables` | `-Variables` enthält die Variable nicht |
-| `environment variable 'x' (for field 'y') is not set` | Umgebungsvariable ist nicht gesetzt |
-| `field 'y': no map entry for the resolved value (source: ...)` | aufgelöster Wert hat keinen `map`-Eintrag |
-| `Exception calling ".ctor" ... "PDF header not found."` | Datei unter `-Template` ist keine PDF |
+| `missing -Template: path to the PDF form template is required` | Required parameter missing (likewise `-Data`, `-Mapping`) |
+| `template PDF not found: '<path>'` | File does not exist |
+| `-Data is neither an existing file nor valid JSON` | `-Data` string is neither an existing path nor valid JSON |
+| `-Mapping is neither an existing file nor valid JSON` | `-Mapping` string is neither an existing path nor valid JSON |
+| `mapping file has no entries: '<path>'` | Mapping JSON is empty |
+| `unknown key 'x' in mapping entry for field 'y' ...` | Mapping entry contains an unknown key |
+| `mapping entry must contain exactly one source key (column, variable, env, value, concat), field: 'y'` | Mapping entry has no or multiple source keys |
+| `invalid dateFormat for field 'y': ...` | Invalid `dateFormat` in the mapping (aborts before the first PDF) |
+| `dateFormat and map cannot be combined in one mapping entry, field: 'y'` | `dateFormat` and `map` on the same entry |
+| `mapping refers to field(s) not present in the PDF: ...` | Field name in the mapping does not occur in the template |
+| `no AcroForm fields found in template: '<path>'` | Template has no form fields |
+| `output directory path is a file: '<path>'` | `-OutputDir` points to a file |
+| `no data rows found in '<path>'` | CSV has only a header row, or the XLSX worksheet has only a header row |
+| `Failed importing the Excel workbook '<path>' ... No column headers found on top row '1'` | XLSX worksheet without header row, e.g. an empty workbook |
+| `unsupported data file format: '.xls'; supported formats are .csv and .xlsx` | `-Data` path does not end in `.csv` or `.xlsx` |
+| `required PowerShell module 'ImportExcel' not found` | XLSX run without installed `ImportExcel` |
+| `mapped columnName 'x' (for field 'y') not found in data row` | Mapped column missing in the data row |
+| `variable 'x' (for field 'y') not found in -Variables` | `-Variables` does not contain the variable |
+| `environment variable 'x' (for field 'y') is not set` | Environment variable is not set |
+| `field 'y': no map entry for the resolved value (source: ...)` | Resolved value has no `map` entry |
+| `Exception calling ".ctor" ... "PDF header not found."` | File under `-Template` is not a PDF |
 
-Fehler von iText werden unverändert weitergegeben und erscheinen daher in ihrer .NET-Form. Alle
-Meldungen nennen nur Referenzen (Feld-, Spalten-, Variablen-, Umgebungsvariablennamen), niemals
-Feldwerte.
+iText errors are passed through unchanged and therefore appear in their .NET form. All
+messages name only references (field, column, variable, environment variable names), never
+field values.
 
-## Projektstruktur
+## Project structure
 
-| Pfad          | Zweck                                                                                   |
+| Path          | Purpose                                                                                 |
 |---------------|-----------------------------------------------------------------------------------------|
-| `FillPdf.ps1` | Einstiegspunkt: validiert die Eingaben, lädt `functions/`, schreibt eine PDF je Zeile    |
-| `functions/`  | eine Datei je Funktion, siehe unten                                                     |
-| `lib/`        | iText 9.8.1.1 samt transitiver Abhängigkeiten — 53 entpackte NuGet-Pakete               |
-| `test/`       | Smoke-Test-Harness, Pester-Tests und synthetische Fixtures unter `test/pdf-templates/`, `test/test-data/` und `test/test-mapping/` |
-| `docs/adr/`   | Architektur-Entscheidungen (ADRs)                                                        |
-| `out/`        | Standard-Ausgabeverzeichnis, per `.gitignore` ausgeschlossen                            |
-| `.vibe/`      | Skills, Referenzen und Personas für die Arbeit mit KI-Agenten; nicht Teil der Laufzeit   |
-| `AGENTS.md`   | Konventionen, Layout und Kommandos für Menschen und Agenten                             |
+| `FillPdf.ps1` | Entry point: validates the inputs, loads `functions/`, writes one PDF per row           |
+| `functions/`  | one file per function, see below                                                        |
+| `lib/`        | iText 9.8.1.1 with transitive dependencies — 53 unpacked NuGet packages                 |
+| `test/`       | Smoke-test harness, Pester tests and synthetic fixtures under `test/pdf-templates/`, `test/test-data/` and `test/test-mapping/` |
+| `docs/adr/`   | Architecture decision records (ADRs)                                                    |
+| `out/`        | Default output directory, excluded via `.gitignore`                                     |
+| `.vibe/`      | Skills, references and personas for working with AI agents; not part of the runtime     |
+| `AGENTS.md`   | Conventions, layout and commands for humans and agents                                  |
 
-## Funktionen
+## Functions
 
-| Funktion               | Aufgabe                                                                                                                                         | Rückgabe                                         |
-|------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------|
-| `Import-iText`         | lädt die iText-Assemblies aus `lib/` (je Paket der beste ladbare TFM-Ordner, `itext.commons` zuerst) und registriert einen `AssemblyResolve`-Fallback für transitive Abhängigkeiten; mehrfaches Aufrufen ist unbedenklich | Namen der geladenen Assemblies                   |
-| `Import-SemicolonCsv`  | liest die semikolongetrennte CSV in der angegebenen Codierung                                                                                   | ein Objekt je Datenzeile (Spalte = Eigenschaft)  |
-| `Read-ExcelData`       | liest das erste Arbeitsblatt einer XLSX-Arbeitsmappe über das Modul `ImportExcel`; fehlende Datei, fehlendes Modul und ein Blatt ohne Datenzeilen sind Fehler | ein Objekt je Datenzeile (Spalte = Eigenschaft)  |
-| `Get-PdfFieldNames`    | liest die AcroForm-Feldnamen einer PDF, rein lesend                                                                                             | sortierte Feldnamen; leer, wenn kein AcroForm    |
-| `ConvertTo-DateString` | wandelt einen Wert in eine Zeichenkette um; `DateTime`/`DateTimeOffset` mit invariantem Kultur-Format, alles andere mit `[string]`                | Zeichenkette                                      |
-| `Resolve-JsonInput`    | gemeinsame Erkennung für `-Mapping`/`-Data`/`-Variables`: Pfad | JSON-Zeichenkette | Objekt                                                             | geparstes Objekt bzw. das Objekt selbst           |
-| `Resolve-Mapping`      | normalisiert und validiert das Mapping (Pfad | JSON | Objekt) zu Feld → Eintrag (ADR 0007); prüft `dateFormat` per Probe sofort                | `[ordered]`-Hashtabelle Feld → Eintrag            |
-| `ConvertTo-FieldMap`   | übersetzt eine Datenzeile über das Mapping in PDF-Feldname → Wert; Einträge als Spalten-Kurzform oder Quell-Objekt (`column`/`variable`/`env`/`value`/`concat` + `dateFormat`/`separator`/`map`), mit `-Variables` | `[ordered]`-Hashtabelle                          |
-| `Set-PdfFormFields`    | prüft die Feldnamen, setzt die Werte, glättet optional und schreibt die Ausgabe-PDF                                                              | keine; schreibt die Datei                        |
+| Function               | Task                                                                                                                                          | Returns                                          |
+|------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------|
+| `Import-iText`         | loads the iText assemblies from `lib/` (per package the best loadable TFM folder, `itext.commons` first) and registers an `AssemblyResolve` fallback for transitive dependencies; calling it multiple times is safe | names of the loaded assemblies                   |
+| `Import-SemicolonCsv`  | reads the semicolon-delimited CSV in the given encoding                                                                                       | one object per data row (column = property)      |
+| `Read-ExcelData`       | reads the first worksheet of an XLSX workbook via the `ImportExcel` module; missing file, missing module and a sheet without data rows are errors | one object per data row (column = property)      |
+| `Get-PdfFieldNames`    | reads the AcroForm field names of a PDF, read-only                                                                                            | sorted field names; empty if there is no AcroForm |
+| `ConvertTo-DateString` | converts a value to a string; `DateTime`/`DateTimeOffset` with invariant-culture format, everything else with `[string]`                     | string                                           |
+| `Resolve-JsonInput`    | shared detection for `-Mapping`/`-Data`/`-Variables`: path | JSON string | object                                                              | parsed object or the object itself               |
+| `Resolve-Mapping`      | normalizes and validates the mapping (path | JSON | object) to field → entry (ADR 0007); checks `dateFormat` with a probe immediately          | `[ordered]` hashtable field → entry              |
+| `ConvertTo-FieldMap`   | translates a data row via the mapping into PDF field name → value; entries as column short form or source object (`column`/`variable`/`env`/`value`/`concat` + `dateFormat`/`separator`/`map`), with `-Variables` | `[ordered]` hashtable                            |
+| `Set-PdfFormFields`    | validates the field names, sets the values, optionally flattens and writes the output PDF                                                     | none; writes the file                            |
 
-`Get-PdfFieldNames` und `Set-PdfFormFields` setzen voraus, dass `Import-iText` zuvor gelaufen
-ist.
+`Get-PdfFieldNames` and `Set-PdfFormFields` require `Import-iText` to have run first.
 
 ## Tests
 
-Änderungen an FillPDF werden auf zwei Ebenen geprüft:
+Changes to FillPDF are checked on two levels:
 
-Pester-Tests unter test/*.Tests.ps1 für Funktionen, Integrationspunkte und Regressionen
-Smoke-Test über test/test_FillPDF.ps1 für den vollständigen CLI-Ablauf von FillPdf.ps1 【1-55ec73】
-Vollständige Prüfung:
+- Pester tests under test/*.Tests.ps1 for functions, integration points and regressions
+- Smoke test via test/test_FillPDF.ps1 for the complete CLI flow of FillPdf.ps1
 
+Full verification:
+
+```powershell
 Invoke-Pester -Path ./test -Output Detailed
 pwsh -File test/test_FillPDF.ps1
+```
 
-Beide Testläufe müssen vor dem Abschluss einer Verhaltensänderung erfolgreich sein.
+Both test runs must pass before a behavior change is complete.
 
-**Die vollständige Anleitung zum Schreiben und Ausführen von Tests befindet sich unter docs/testing.md.**
+**The full guide to writing and running tests is in docs/testing.md.**
 
-## Dokumentation
+## Documentation
 
-- [ADR 0001](docs/adr/0001-lib-nuget-vendoring-and-import.md) — NuGet-Pakete entpackt in
-  `lib/` bündeln und über `Import-iText` laden.
-- [ADR 0002](docs/adr/0002-input-size-cap-deferred.md) — Eingabedateien bleiben unbegrenzt; ein
-  Opt-in-Parameter ist vorgesehen, falls der Bedarf entsteht.
-- [ADR 0003](docs/adr/0003-add-xlsx-import-with-importexcel.md) — XLSX-Eingabe über das Modul
-  `ImportExcel`, nur erstes Arbeitsblatt, nur `.xlsx`, CSV bleibt unverändert nutzbar.
-- [ADR 0007](docs/adr/0007-extended-mapping-schema.md) — erweitertes Mapping-Schema
-  (Quellen `column`/`variable`/`env`/`value`/`concat`, Modifikatoren `dateFormat`/`separator`/`map`)
-  und Pfad-|JSON-|Objekt-Eingaben für `-Mapping`/`-Data`/`-Variables`.
-- [ADR 0009](docs/adr/0009-output-file-name-template.md) — eigene Ausgabedateinamen über den
-  reservierten Mapping-Schlüssel `_fileName` + `counter`.
-- [docs/mapping.md](docs/mapping.md) — Anleitung zum Erstellen von Mappings (`mapping.json`
-  und PowerShell-Objekte) mit Beispielen und Constraints.
-- [docs/BACKLOG.md](docs/BACKLOG.md) — Ideen und Erweiterungen in Prüfung, mit Status,
-  Priorität und offenen Fragen.
+- [ADR 0001](docs/adr/0001-lib-nuget-vendoring-and-import.md) — vendor NuGet packages
+  unpacked in `lib/` and load them via `Import-iText`.
+- [ADR 0002](docs/adr/0002-input-size-cap-deferred.md) — input files stay unlimited; an
+  opt-in parameter is planned if the need arises.
+- [ADR 0003](docs/adr/0003-add-xlsx-import-with-importexcel.md) — XLSX input via the
+  `ImportExcel` module, first worksheet only, `.xlsx` only, CSV stays usable unchanged.
+- [ADR 0007](docs/adr/0007-extended-mapping-schema.md) — extended mapping schema
+  (sources `column`/`variable`/`env`/`value`/`concat`, modifiers `dateFormat`/`separator`/`map`)
+  and path | JSON | object inputs for `-Mapping`/`-Data`/`-Variables`.
+- [ADR 0009](docs/adr/0009-output-file-name-template.md) — custom output file names via the
+  reserved mapping key `_fileName` + `counter`.
+- [docs/mapping.md](docs/mapping.md) — guide to creating mappings (`mapping.json` and
+  PowerShell objects) with examples and constraints.
+- [docs/BACKLOG.md](docs/BACKLOG.md) — ideas and enhancements under consideration, with
+  status, priority and open questions.
 
-## Entwicklung
+## Development
 
-- Konventionen stehen in [AGENTS.md](AGENTS.md): eine Funktion je Datei mit Comment-based Help,
-  `[CmdletBinding()]`, `-LiteralPath` für Pfade von außen, `$ErrorActionPreference = 'Stop'` in
-  Skripten, iText-Typen erst nach `Import-iText`.
-- Jede Verhaltensänderung bekommt einen Test, der ohne sie fehlschlägt; dazu laufen
-  `Invoke-Pester -Path ./test` und `pwsh -File test/test_FillPDF.ps1`.
-- Designentscheidungen werden als fortlaufend nummerierte ADRs in `docs/adr/` festgehalten.
-- Pakete unter `lib/` werden nicht gepatcht, sondern als Ganzes ersetzt und gegen die
-  `.nupkg.sha512` geprüft (Vorgehen in ADR 0001).
+- Conventions are in [AGENTS.md](AGENTS.md): one function per file with comment-based
+  help, `[CmdletBinding()]`, `-LiteralPath` for paths from outside,
+  `$ErrorActionPreference = 'Stop'` in scripts, iText types only after `Import-iText`.
+- Every behavior change gets a test that fails without it; then run
+  `Invoke-Pester -Path ./test` and `pwsh -File test/test_FillPDF.ps1`.
+- Design decisions are recorded as consecutively numbered ADRs in `docs/adr/`.
+- Packages under `lib/` are not patched but replaced as a whole and verified against the
+  `.nupkg.sha512` (procedure in ADR 0001).
 
-## Sicherheit und Daten
+## Security and data
 
-- PDF, Datendateien (CSV und XLSX), Mapping und alle Pfade gelten als nicht vertrauenswürdig:
-  Pfade werden geprüft und aufgelöst, Feldnamen gegen die Vorlage validiert, Zell- und
-  Feldwerte ausschließlich als Zeichenketten verwendet. Es gibt kein `Invoke-Expression` auf
-  Eingabedaten.
-- Die Vorlage wird nie überschrieben; geschrieben wird ausschließlich in `-OutputDir`.
-- Fehlermeldungen gehen an stderr, ohne Feldwerte und ohne Stacktrace.
-- Eingaben sind nicht größenbegrenzt ([ADR 0002](docs/adr/0002-input-size-cap-deferred.md)):
-  eine defekte oder feindliche PDF kostet Parse-Zeit und Speicher, statt früh abgelehnt zu
-  werden. FillPDF ist ein lokales Einzelplatz-Werkzeug und nicht als Dienst für fremde Uploads
-  gedacht.
-- Echte Daten und ausgefüllte PDFs gehören nicht ins Repository; `out/` und `*.log` sind per
-  `.gitignore` ausgeschlossen.
-- Das Modul `ImportExcel` gehört nicht zum Repository: FillPDF liefert es nicht mit, installiert
-  es nicht und aktualisiert es nicht. Es wird erst beim XLSX-Lauf geladen; Installation und
-  Aktualisierung liegen beim Nutzer, der damit auch die Version dieses Parsers verantwortet.
-- iText steht unter AGPL v3. Die Lizenzdateien liegen in `lib/itext.9.8.1.1/` (`LICENSE.md`,
-  `gnu-agpl-v3.0.md`); wer FillPDF weitergibt oder als Dienst betreibt, muss die Bedingungen
-  der AGPL erfüllen.
+- PDF, data files (CSV and XLSX), mapping and all paths are untrusted: paths are checked
+  and resolved, field names validated against the template, cell and field values used
+  exclusively as strings. There is no `Invoke-Expression` on input data.
+- The template is never overwritten; writing happens exclusively into `-OutputDir`.
+- Error messages go to stderr, without field values and without a stack trace.
+- Inputs are not size-limited ([ADR 0002](docs/adr/0002-input-size-cap-deferred.md)):
+  a corrupt or hostile PDF costs parse time and memory instead of being rejected early.
+  FillPDF is a local single-user tool and not intended as a service for third-party
+  uploads.
+- Real data and filled PDFs do not belong in the repository; `out/` and `*.log` are
+  excluded via `.gitignore`.
+- The `ImportExcel` module is not part of the repository: FillPDF does not ship it,
+  install it or update it. It is only loaded during an XLSX run; installation and updates
+  are the user's responsibility, including the version of this parser.
+- iText is licensed under AGPL v3. The license files are in `lib/itext.9.8.1.1/`
+  (`LICENSE.md`, `gnu-agpl-v3.0.md`); anyone redistributing FillPDF or running it as a
+  service must comply with the AGPL terms.

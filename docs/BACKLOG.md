@@ -1,39 +1,43 @@
-# Ideen-Backlog
+# Ideas backlog
 
-Ideen, Erweiterungen und technische Verbesserungen, die für FillPDF in Betracht gezogen werden.
+<p align="center">
+  <a href="BACKLOG.md">English</a> | <a href="de/BACKLOG.md">Deutsch</a>
+</p>
 
-## Trail-Regel: von der Idee zum ADR
+Ideas, enhancements and technical improvements under consideration for FillPDF.
 
-Nimmt ein Eintrag die Arbeit auf, braucht er zuerst `docs/specs/<slug>.md` (Status DRAFT) und
-`docs/plans/<slug>/plan.md`. Bei Annahme der Spec wird die Design-Entscheidung als ADR unter
-`docs/adr/` festgehalten und — berührt sie die Pipeline — als Knoten/Kante im kuratierten
-Graphen (`docs/graphs/fillpdf-pipeline/`; Drift-Prüfung über `sources.sha256`, siehe
-`test/GraphDrift.Tests.ps1` und `tools/Check-GraphDrift.ps1`). So bleibt die Kette
-BACKLOG → Spec → Plan → ADR → Graph nachvollziehbar.
+## Trail rule: from idea to ADR
 
-## Prioritätslegende
+When an entry picks up work, it first needs `docs/specs/<slug>.md` (status DRAFT) and
+`docs/plans/<slug>/plan.md`. When the spec is accepted, the design decision is recorded as an
+ADR under `docs/adr/` and — if it touches the pipeline — as a node/edge in the curated graph
+(`docs/graphs/fillpdf-pipeline/`; drift check via `sources.sha256`, see
+`test/GraphDrift.Tests.ps1` and `tools/Check-GraphDrift.ps1`). This keeps the chain
+BACKLOG → spec → plan → ADR → graph traceable.
 
-| Stufe | Markierung | Bedeutung                                                     |
-| ----- | ---------- | ------------------------------------------------------------- |
-| P0 | 🔴 | Blocker – verhindert andere Arbeiten oder Releases |
-| P1 | 🟠 | Hoch – große Auswirkung, sollte als Nächstes umgesetzt werden |
-| P2 | 🟢 | Mittel – wertvoll, eingeplant |
-| P3 | 🟣 | Niedrig – wünschenswert |
-| P4 | ⚫ | Irgendwann – zurückgestellt, keine Zusage |
+## Priority legend
 
-Der Aufwand kann optional an das Prioritätskennzeichen angehängt werden:
+| Level | Marker | Meaning                                                        |
+| ----- | ------ | -------------------------------------------------------------- |
+| P0 | 🔴 | Blocker – prevents other work or releases |
+| P1 | 🟠 | High – large impact, should be implemented next |
+| P2 | 🟢 | Medium – valuable, planned |
+| P3 | 🟣 | Low – desirable |
+| P4 | ⚫ | Someday – deferred, no commitment |
+
+Effort can optionally be appended to the priority marker:
 
 - [P1|S]
 - [P2|M]
 - [P3|L]
 - [P4|XL]
 
-Priorität und Aufwand sind voneinander unabhängige Dimensionen.
+Priority and effort are independent dimensions.
 
-## Prioritätsübersicht
+## Priority overview
 
-| Stufe | Offene Einträge |
-| ----- | --------------: |
+| Level | Open entries |
+| ----- | -----------: |
 | P0 | 0 |
 | P1 | 0 |
 | P2 | 1 |
@@ -42,83 +46,84 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 ---
 
-## Daten & Eingabe
+## Data & input
 
-Nichts zu tun
+Nothing to do
 
-## Protokollierung & Diagnose
+## Logging & diagnostics
 
-Nichts zu tun
-
----
-
-## PDF-Verarbeitung
-
-- 🟣 [P3|S] Zentrierte Textgrundlinie in Auswahlfeldern: Metriken aus dem eingebetteten
-  Schriftprogramm (hhea bzw. OS/2 usWinAscent/usWinDescent) statt aus dem /FontDescriptor lesen
-  - die Reparatur (ADR 0005, Plan `docs/plans/choice-field-appearance-repair/plan.md`) liest
-    Ascent/Descent aus dem /FontDescriptor: BerlinType-Regular 969/−287 liefert die
-    Zentrierformel +3,506 pt; mit hhea/win-Metriken (1067/−323) käme exakt +3,1805 pt heraus –
-    der Wert, den PDF-Editoren schreiben (Beleg: `out/test_Notenzeugnis_manuellAusgefüllt.pdf`,
-    Appearance `2 3.1805 Td`)
-  - erst umsetzen, wenn die FontDescriptor-Variante visuell nicht überzeugt; Details siehe
-    Abschnitt „Fixture evaluation“ im Plan
+Nothing to do
 
 ---
 
-## CLI & Bedienbarkeit
+## PDF processing
 
-- 🟢 [P2|S] Fehlermeldung für fehlendes `-Data` formatneutral formulieren
-  - `FillPdf.ps1` nennt bei fehlendem `-Data` weiterhin die semikolongetrennte CSV-Datei, obwohl auch XLSX unterstützt wird.
-  - Meldung an beide Formate anpassen und im Smoke-Test (`test/test_FillPDF.ps1`) mitprüfen.
-
----
-
-## Fehlerbehandlung
-
-- 🟣 [P3|M] Exceptions genauer definieren und Fehlermeldungen optimieren 
-
----
-
-## Dokumentation
-
-Nichts zu tun
+- 🟣 [P3|S] Centered text baseline in choice fields: metrics from the embedded font program
+  (hhea resp. OS/2 usWinAscent/usWinDescent) instead of the /FontDescriptor
+  - the repair (ADR 0005, plan `docs/plans/choice-field-appearance-repair/plan.md`) reads
+    ascent/descent from the /FontDescriptor: BerlinType-Regular 969/−287 yields the
+    centering formula +3.506 pt; with hhea/win metrics (1067/−323) exactly +3.1805 pt would
+    result — the value PDF editors write (evidence: `out/test_Notenzeugnis_manuellAusgefüllt.pdf`,
+    appearance `2 3.1805 Td`)
+  - implement only if the FontDescriptor variant does not visually convince; details in the
+    plan's “Fixture evaluation” section
 
 ---
 
-## Technisches
+## CLI & usability
 
-- 🟣 [P3] ImportExcel Modul zu lib hinzufügen?
+- 🟢 [P2|S] Formulate the error message for missing `-Data` in a format-neutral way
+  - `FillPdf.ps1` still names the semicolon-delimited CSV file when `-Data` is missing,
+    although XLSX is supported too.
+  - Adapt the message to both formats and check it in the smoke test (`test/test_FillPDF.ps1`).
 
-- ⚫ [P4|M] GitNexus/SQLite-Graph-Spike für Blast-Radius-Abfragen („what breaks if I change X?“)
-  - GitNexus (git-natives, SQLite-backed Code-Graph) als Kandidat für Reverse-Traversals spiken —
-    erst nach E2/E3 (in ADR 0010 entschieden), kein Teil des approved Baselines; Ergebnis als ADR
-    oder Backlog-Vermerk festhalten.
+---
+
+## Error handling
+
+- 🟣 [P3|M] Define exceptions more precisely and improve error messages
+
+---
+
+## Documentation
+
+Nothing to do
+
+---
+
+## Technical
+
+- 🟣 [P3] Add the ImportExcel module to lib?
+
+- ⚫ [P4|M] GitNexus/SQLite graph spike for blast-radius queries (“what breaks if I change X?”)
+  - spike GitNexus (git-natives, SQLite-backed code graph) as a candidate for reverse
+    traversals — only after E2/E3 (decided in ADR 0010), not part of the approved baseline;
+    record the outcome as an ADR or backlog note.
 
 ---
 
 ## Completed
 
-Abgeschlossene Einträge werden nicht gelöscht, sondern hierher verschoben — mit Verweis auf die
-verbindliche Dokumentation (ADR / Spec / Plan), in der die Entscheidung festgehalten ist.
+Completed entries are not deleted but moved here — with a reference to the binding
+documentation (ADR / spec / plan) in which the decision is recorded.
 
-- Vendored NuGet-Pakete in `lib/` mit `Import-iText` → ADR 0001
-- XLSX-Eingabe über das externe Modul `ImportExcel` (erste Arbeitsmappe, nur `.xlsx`) → ADR 0003
-- Reparatur der Textgrundlinie in Auswahlfeldern (`/Ch`-Appearances nach `SetValue`) → ADR 0005,
-  Plan `docs/plans/choice-field-appearance-repair/plan.md` (abgeschlossen)
-- Unterstütztes Runtime auf pwsh 7.6 LTS (.NET 10) gepinnt, In-Process-Ausführung → ADR 0006
-- Erweiterte Mapping-Syntax: Objekte für `-Mapping`/`-Data`/`-Variables`, Quellen
+- Vendored NuGet packages in `lib/` with `Import-iText` → ADR 0001
+- XLSX input via the external `ImportExcel` module (first worksheet, `.xlsx` only) → ADR 0003
+- Repair of the text baseline in choice fields (`/Ch` appearances after `SetValue`) → ADR 0005,
+  plan `docs/plans/choice-field-appearance-repair/plan.md` (completed)
+- Supported runtime pinned to pwsh 7.6 LTS (.NET 10), in-process execution → ADR 0006
+- Extended mapping syntax: objects for `-Mapping`/`-Data`/`-Variables`, sources
   `column`/`variable`/`env`/`value`/`concat`/`counter` plus `dateFormat`/`separator`/`map` →
-  ADR 0007, Plan `docs/plans/extended-mapping/plan.md` (abgeschlossen)
-- Benutzerdefinierte Ausgabedateinamen über reservierten `_fileName`-Schlüssel + `counter` →
-  ADR 0009, Spec `docs/specs/output-file-name-template.md`, Plan
-  `docs/plans/output-file-name-template/plan.md` (implementiert; Merge hält bis zur Freigabe
-  durch einen Menschen an)
-- Delegation-Workflow (wann Child-Agent/Subagent, wann eigene Session; Hook-Enforcement) →
-  ADR 0011, Spec `docs/specs/delegation-workflow.md`, Referenz `.vibe/references/delegation-workflow.md`;
-  Agenten (`.vibe/agents/*.toml`) und Hooks (`.vibe/hooks.toml`) sind durch
-  `test/Vibe-Config.Tests.ps1` abgedeckt
-- AI-Wissensschichten (E1–E9): kuratierter Graph inklusive Entscheidungs-Knoten (ADR/Spec/Plan/
-  Analyse), Drift-Prüfung über `sources.sha256`, `ai-workflow.md`, Persona-Preambles,
-  Handoff-Template → ADR 0010, Spec `docs/specs/ai-knowledge-layers-and-graphs.md`,
-  Plan `docs/plans/ai-knowledge-layers/plan.md`
+  ADR 0007, plan `docs/plans/extended-mapping/plan.md` (completed)
+- Custom output file names via the reserved `_fileName` key + `counter` →
+  ADR 0009, spec `docs/specs/output-file-name-template.md`, plan
+  `docs/plans/output-file-name-template/plan.md` (implemented; merge held until released
+  by a human)
+- Delegation workflow (when child agent/subagent, when own session; hook enforcement) →
+  ADR 0011, spec `docs/specs/delegation-workflow.md`, reference `.vibe/references/delegation-workflow.md`;
+  agents (`.vibe/agents/*.toml`) and hooks (`.vibe/hooks.toml`) are covered by
+  `test/Vibe-Config.Tests.ps1`
+- AI knowledge layers (E1–E9): curated graph including decision nodes (ADR/spec/plan/
+  analysis), drift check via `sources.sha256`, `ai-workflow.md`, persona preambles,
+  handoff template → ADR 0010, spec `docs/specs/ai-knowledge-layers-and-graphs.md`,
+  plan `docs/plans/ai-knowledge-layers/plan.md`

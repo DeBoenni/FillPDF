@@ -132,6 +132,15 @@ gitignored ephemeral dir) — enforced by `test/Vibe-Config.Tests.ps1`.
   Approved PowerShell verbs; `[CmdletBinding()]` on advanced functions.
 - **Scripts** set `$ErrorActionPreference = 'Stop'`; user-facing errors go to
   `[Console]::Error.WriteLine("Error: ...")` with `exit 1`.
+- **Documentation languages**: technical docs (code comments, ADRs, specs, plans, graphs,
+  analyses) are English. User-facing docs are maintained in English as the canonical
+  `README.md`, with translations in `READMEs/README.<lang>.md` (currently
+  `READMEs/README.de.md`); every language variant carries a language-switcher header at
+  the top linking to the others. User docs under `docs/` follow the same scheme: English is
+  canonical at `docs/<name>.md`, translations live in `docs/de/<name>.md` (currently
+  `docs/de/mapping.md`, `docs/de/pdf-field-types.md`, `docs/de/testing.md`,
+  `docs/de/BACKLOG.md`). References from English docs point at the canonical English paths;
+  references from German docs point at `docs/de/`.
 - **Paths**: use `-LiteralPath` for anything user-supplied; `Resolve-Path` before acting on a
   path; never overwrite the input PDF — outputs go to the output directory only.
 - **CSV** is semicolon-delimited; encoding is explicit (register

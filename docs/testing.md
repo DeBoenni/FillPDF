@@ -1,53 +1,64 @@
-# Tests und Pester
+# Tests and Pester
 
-Diese Dokumentation beschreibt die Teststrategie von FillPDF, die Ausführung der automatisierten Tests und die Konventionen für neue Tests.
+<p align="center">
+  <a href="testing.md">English</a> | <a href="de/testing.md">Deutsch</a>
+</p>
 
-FillPDF verwendet zwei sich ergänzende Testebenen:
+This documentation describes FillPDF's test strategy, how to run the automated tests and
+the conventions for new tests.
 
-1. **Pester-Tests** unter `test/*.Tests.ps1` prüfen Funktionen, Integrationspunkte, Fehlerfälle und Regressionen.
-2. Der **Smoke-Test** `test/test_FillPDF.ps1` startet den tatsächlichen Einstiegspunkt `FillPdf.ps1` als separaten PowerShell-Prozess und prüft den vollständigen CLI-Ablauf.
+FillPDF uses two complementary test levels:
 
-Für Änderungen am Verhalten von FillPDF müssen grundsätzlich beide Testebenen erfolgreich durchlaufen werden.
+1. **Pester tests** under `test/*.Tests.ps1` check functions, integration points, error
+   cases and regressions.
+2. The **smoke test** `test/test_FillPDF.ps1` starts the actual entry point `FillPdf.ps1` as
+   a separate PowerShell process and checks the complete CLI flow.
 
-## Voraussetzungen
+For changes to FillPDF's behavior, both test levels must generally pass.
+
+## Prerequisites
 
 ### PowerShell
 
-Für FillPDF und alle Tests wird PowerShell 7 oder neuer benötigt:
+FillPDF and all tests require PowerShell 7 or newer:
 
 ```powershell
 pwsh --version
 ```
 
-Alle Pester-Testdateien beginnen mit:
+All Pester test files start with:
 
 ```powershell
 #Requires -Version 7.0
 ```
 
-Die Tests sollten deshalb mit `pwsh` und nicht mit Windows PowerShell 5.1 ausgeführt werden.
+The tests should therefore be run with `pwsh`, not with Windows PowerShell 5.1.
 
 ### Pester
 
-Für die automatisierten Tests wird Pester 5 benötigt.
-Pester 6 wird derzeit nicht unterstützt. Die Tests verwenden die Pester-5-Assertion-Syntax (Should -Be, Should -Throw, Should -Contain usw.), die nicht mit der geänderten Assertion-Syntax von Pester 6 kompatibel ist.
+The automated tests require Pester 5. Pester 6 is currently not supported. The tests use
+the Pester 5 assertion syntax (Should -Be, Should -Throw, Should -Contain etc.), which is not
+compatible with the changed assertion syntax of Pester 6.
 
-Ein nacktes `Invoke-Pester` lädt die neueste installierte Pester-Version (falls vorhanden 6.x) — deshalb vor jedem Lauf die Version festlegen (`Import-Module Pester -RequiredVersion 5.7.1`, siehe unten) oder direkt den Frischer-Prozess-One-Liner aus dem Hinweis in „Gesamte Pester-Suite" verwenden.
+A bare `Invoke-Pester` loads the newest installed Pester version (if present 6.x) — so pin
+the version before every run (`Import-Module Pester -RequiredVersion 5.7.1`, see below) or
+use the fresh-process one-liner directly from the note in “Entire Pester suite”.
 
-Installierte Versionen anzeigen:
+Show installed versions:
 
 ```powershell
 Get-Module -ListAvailable Pester |
     Sort-Object Version -Descending
 ```
 
-Pester bei Bedarf für den aktuellen Benutzer installieren:
+Install Pester for the current user if needed:
 
 ```powershell
 Install-Module Pester -Scope CurrentUser
 ```
 
-Falls mehrere Versionen installiert sind, kann vor dem Testlauf gezielt eine geeignete Version importiert werden:
+If several versions are installed, a suitable version can be imported explicitly before the
+test run:
 
 ```powershell
 Import-Module Pester -RequiredVersion 5.7.1
@@ -55,85 +66,94 @@ Import-Module Pester -RequiredVersion 5.7.1
 
 ### ImportExcel
 
-Tests, die XLSX-Dateien erzeugen oder verarbeiten, benötigen zusätzlich das Modul `ImportExcel`. Das gilt insbesondere für `Read-ExcelData.Tests.ps1` und für zukünftige XLSX-Tests.
+Tests that create or process XLSX files additionally need the `ImportExcel` module. This
+applies in particular to `Read-ExcelData.Tests.ps1` and to future XLSX tests.
 
-Installierte Versionen anzeigen:
+Show installed versions:
 
 ```powershell
 Get-Module -ListAvailable ImportExcel |
     Sort-Object Version -Descending
 ```
 
-Modul bei Bedarf installieren:
+Install the module if needed:
 
 ```powershell
 Install-Module ImportExcel -Scope CurrentUser
 ```
 
-Fehlt `ImportExcel`, werden die betroffenen XLSX-Tests nicht automatisch übersprungen, sondern schlagen fehl. CSV-Tests und reine PDF-Tests benötigen das Modul nicht.
+If `ImportExcel` is missing, the affected XLSX tests are not skipped automatically but fail.
+CSV tests and pure PDF tests do not need the module.
 
 ### iText
 
-Die Tests verwenden die realen iText-Assemblies aus `lib/`. Ein Paket-Restore oder Netzwerkzugriff während des Testlaufs ist nicht erforderlich.
+The tests use the real iText assemblies from `lib/`. No package restore or network access
+during the test run is required.
 
-`Import-iText` muss ausgeführt worden sein, bevor ein Test iText-Typen verwendet. Die Funktion ist idempotent und kann daher mehrfach aufgerufen werden.
+`Import-iText` must have run before a test uses iText types. The function is idempotent and
+can therefore be called multiple times.
 
-## Tests ausführen
+## Running tests
 
-Die folgenden Befehle werden aus dem Stammverzeichnis des Repositorys ausgeführt.
+The following commands are run from the repository root.
 
-### Gesamte Pester-Suite
+### Entire Pester suite
 
 ```powershell
 Invoke-Pester -Path ./test
 ```
 
-Für eine ausführliche Ausgabe:
+For detailed output:
 
 ```powershell
 Invoke-Pester -Path ./test -Output Detailed
 ```
 
-**Hinweis:** Die Suite in einem jeweils frischen pwsh-Prozess ausführen, nicht wiederholt in derselben interaktiven Session. Aufgrund eines bekannten iText-/NET-11-JIT-Fehlers (siehe `docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`, ADR 0004) kann ein langlebiger Prozess nach einigen Testläufen prozessweit mit `NullReferenceException` in `SetValue` ausfallen; ein neuer Prozess ist wieder fehlerfrei. Frischer Prozess pro Lauf:
+**Note:** run the suite in a fresh pwsh process each time, not repeatedly in the same
+interactive session. Due to a known iText/.NET 11 JIT bug (see
+`docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`, ADR 0004), a long-lived
+process can fail process-wide with a `NullReferenceException` in `SetValue` after a few
+test runs; a new process is error-free again. Fresh process per run:
 
 ```powershell
 pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -Output Detailed"
 ```
 
-Pester sucht unter `test/` nach Dateien mit dem Namensschema:
+Pester looks under `test/` for files matching the naming scheme:
 
 ```text
 *.Tests.ps1
 ```
 
-Ein erfolgreicher Lauf endet ohne fehlgeschlagene Tests.
+A successful run ends without failed tests.
 
-### Vibe-Konfigurationstests (`Vibe-Config.Tests.ps1`)
+### Vibe configuration tests (`Vibe-Config.Tests.ps1`)
 
-`test/Vibe-Config.Tests.ps1` prüft nicht den Produktivcode, sondern die Vibe-Konfiguration des
-Projekts: die Agenten-Profile unter `.vibe/agents/` (TOML vorhanden, `agent_type = "subagent"`,
-Verweis auf die Persona-`.md`, report-only-Personas ohne Schreibrechte), die Deklarationen in
-`.vibe/hooks.toml` (Hook-Kommandos verweisen auf existierende Skripte) und das Verhalten der
-Hook-Skripte (z. B. die Deny/Allow-Matrix des Shell-Guards) anhand von Beispiel-Payloads. Dafür
-werden nur PowerShell-Bordmittel benötigt.
+`test/Vibe-Config.Tests.ps1` does not test production code but the project's Vibe
+configuration: the agent profiles under `.vibe/agents/` (TOML present,
+`agent_type = \"subagent\"`, reference to the persona `.md`, report-only personas without
+write permissions), the declarations in `.vibe/hooks.toml` (hook commands reference existing
+scripts) and the behavior of the hook scripts (e.g. the deny/allow matrix of the shell
+guard) using sample payloads. Only PowerShell built-ins are needed for this.
 
-Das `.vibe/`-Verzeichnis ist für die Produktivtests optional. Fehlt es (z. B. in einem Export des
-Repos ohne KI-Setup), registriert `Vibe-Config.Tests.ps1` zur Discovery-Zeit keine Tests — der Lauf
-bleibt grün. Wer `.vibe/` hat, die Konfigurationstests aber gezielt überspringen möchte:
+The `.vibe/` directory is optional for the production tests. If it is missing (e.g. in an
+export of the repo without the AI setup), `Vibe-Config.Tests.ps1` registers no tests at
+discovery time — the run stays green. If you have `.vibe/` but want to skip the
+configuration tests specifically:
 
 ```powershell
 Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1'
 ```
 
-bzw. im frischen Prozess:
+or in a fresh process:
 
 ```powershell
 pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1' -Output Detailed"
 ```
 
-### Einzelne Testdatei
+### Single test file
 
-Während der Entwicklung kann eine einzelne Testdatei ausgeführt werden:
+During development a single test file can be run:
 
 ```powershell
 Invoke-Pester `
@@ -141,7 +161,8 @@ Invoke-Pester `
     -Output Detailed
 ```
 
-PowerShell verwendet für Zeilenfortsetzungen normalerweise den Backtick. Die plattformunabhängig eindeutigere Schreibweise ist eine Parameter-Hashtabelle:
+PowerShell normally uses the backtick for line continuations. The more portable,
+unambiguous spelling is a parameter hashtable:
 
 ```powershell
 $config = @{
@@ -152,9 +173,9 @@ $config = @{
 Invoke-Pester @config
 ```
 
-### Einzelnen Test auswählen
+### Selecting a single test
 
-Ein bestimmter `It`-Block kann über seinen Namen ausgewählt werden:
+A specific `It` block can be selected by its name:
 
 ```powershell
 Invoke-Pester `
@@ -162,7 +183,7 @@ Invoke-Pester `
     -TestName 'loads assemblies'
 ```
 
-Alternativ:
+Alternatively:
 
 ```powershell
 $config = @{
@@ -174,30 +195,34 @@ $config = @{
 Invoke-Pester @config
 ```
 
-Der Testname muss dem Namen des betreffenden `It`-Blocks entsprechen. Ein fokussierter Testlauf verkürzt den Entwicklungszyklus, ersetzt vor dem Abschluss einer Änderung aber nicht die vollständige Testsuite.
+The test name must match the name of the `It` block in question. A focused test run
+shortens the development cycle but does not replace the full test suite before a change is
+completed.
 
-### Smoke-Test
+### Smoke test
 
-Der Smoke-Test wird separat ausgeführt:
+The smoke test is run separately:
 
 ```powershell
 pwsh -File test/test_FillPDF.ps1
 ```
 
-`test/test_FillPDF.ps1` ist ein eigenständiges PowerShell-Testskript und kein Pester-Test. Es startet `FillPdf.ps1` als Kindprozess und prüft das Verhalten aus Sicht eines tatsächlichen CLI-Aufrufers.
+`test/test_FillPDF.ps1` is a standalone PowerShell test script, not a Pester test. It starts
+`FillPdf.ps1` as a child process and checks the behavior from the perspective of a real CLI
+caller.
 
-Der Smoke-Test prüft insbesondere:
+The smoke test checks in particular:
 
-- erfolgreiche Aufrufe mit Exitcode `0`,
-- definierte Fehlerpfade mit Exitcode `1`,
-- eine erzeugte PDF je Datenzeile,
-- die erwartete Benennung der Ausgabedateien,
-- zurückgelesene Werte in den erzeugten PDF-Dateien,
-- die Standardausgabe mit geglättetem AcroForm,
-- die Ausgabe mit `-NoFlatten`,
-- die Unverändertheit der Eingabevorlage.
+- successful calls with exit code `0`,
+- defined error paths with exit code `1`,
+- one generated PDF per data row,
+- the expected naming of the output files,
+- values read back from the generated PDF files,
+- the default output with a flattened AcroForm,
+- the output with `-NoFlatten`,
+- the input template remaining unchanged.
 
-Die grundlegende Smoke-Test-Kombination besteht aus:
+The basic smoke-test combination consists of:
 
 ```text
 test/pdf-templates/test.pdf
@@ -205,20 +230,21 @@ test/test-data/data.csv
 test/test-mapping/mapping.json
 ```
 
-### Vollständige Verifikation
+### Full verification
 
-Vor einem Commit oder dem Abschluss einer Verhaltensänderung sind beide Testläufe auszuführen:
+Before a commit or the completion of a behavior change, both test runs must be executed:
 
 ```powershell
 pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -Output Detailed"
+
 pwsh -File test/test_FillPDF.ps1
 ```
 
-Eine Änderung gilt nicht als vollständig geprüft, wenn lediglich ein einzelner, direkt betroffener Test erfolgreich ist.
+A change is not considered fully tested if only a single directly affected test passes.
 
-## Teststruktur
+## Test structure
 
-Die Tests und Testdaten liegen unter `test/`:
+The tests and test data live under `test/`:
 
 ```text
 test/
@@ -229,24 +255,28 @@ test/
 └── test-mapping/
 ```
 
-| Bereich | Zweck |
+| Area | Purpose |
 |---|---|
-| `*.Tests.ps1` | Pester-Tests für Funktionen, Integrationspunkte und Regressionen |
-| `Vibe-Config.Tests.ps1` | Konfigurationstests für `.vibe/` (Agenten-Profile, Hooks); optional, siehe „Vibe-Konfigurationstests“ |
-| `test_FillPDF.ps1` | Smoke-Test des vollständigen CLI-Ablaufs |
-| `pdf-templates/` | synthetische PDF-Vorlagen |
-| `test-data/` | synthetische CSV- und XLSX-Testdaten |
-| `test-mapping/` | Mapping-Dateien für die Test-Fixtures |
+| `*.Tests.ps1` | Pester tests for functions, integration points and regressions |
+| `Vibe-Config.Tests.ps1` | Configuration tests for `.vibe/` (agent profiles, hooks); optional, see “Vibe configuration tests” |
+| `test_FillPDF.ps1` | Smoke test of the complete CLI flow |
+| `pdf-templates/` | synthetic PDF templates |
+| `test-data/` | synthetic CSV and XLSX test data |
+| `test-mapping/` | mapping files for the test fixtures |
 
-Die Verzeichnisse enthalten neben den grundlegenden Smoke-Test-Fixtures weitere Dateien für spezielle Szenarien, beispielsweise XLSX-Verarbeitung, erweitertes Mapping und Choice-Field-Appearances.
+Besides the basic smoke-test fixtures, the directories contain further files for special
+scenarios, e.g. XLSX processing, extended mapping and choice-field appearances.
 
-Eine vollständige Liste einzelner Fixtures wird hier bewusst nicht gepflegt. Die Verzeichnisstruktur und die jeweiligen Tests sind die maßgebliche Referenz, damit diese Dokumentation bei neuen Fixtures nicht unnötig veraltet.
+A complete list of individual fixtures is deliberately not maintained here. The directory
+structure and the respective tests are the authoritative reference, so this documentation
+does not become unnecessarily outdated when new fixtures are added.
 
-## Pfade und Fixtures
+## Paths and fixtures
 
-Testdateien lösen ihre Fixtures relativ zu `$PSScriptRoot` auf. Dadurch funktionieren sie unabhängig vom aktuellen Arbeitsverzeichnis des Aufrufers.
+Test files resolve their fixtures relative to `$PSScriptRoot`. This makes them independent
+of the caller's current working directory.
 
-Beispiel:
+Example:
 
 ```powershell
 $templatePath = Join-Path `
@@ -255,17 +285,19 @@ $templatePath = Join-Path `
     'test.pdf'
 ```
 
-Alternativ ohne Zeilenfortsetzung:
+Alternatively without line continuation:
 
 ```powershell
 $templatePath = Join-Path $PSScriptRoot 'pdf-templates' 'test.pdf'
 ```
 
-Tests dürfen nicht darauf angewiesen sein, dass sie aus einem bestimmten Verzeichnis gestartet werden. Sie dürfen außerdem keine produktiven Dateien, externen Freigaben oder echten personenbezogenen Daten voraussetzen.
+Tests must not depend on being started from a specific directory. They must also not assume
+production files, external shares or real personal data.
 
-## Temporäre Dateien
+## Temporary files
 
-Automatisierte Tests schreiben ihre Ausgaben nicht nach `out/`. Stattdessen erhält jeder Test ein eigenes temporäres Verzeichnis.
+Automated tests do not write their outputs to `out/`. Instead, every test gets its own
+temporary directory.
 
 ```powershell
 BeforeEach {
@@ -288,30 +320,30 @@ AfterEach {
 }
 ```
 
-Diese Isolation verhindert, dass:
+This isolation prevents:
 
-- Tests die regulären Ausgaben unter `out/` verändern,
-- Ausgaben eines Tests einen anderen Test beeinflussen,
-- alte Dateien einen Test fälschlicherweise erfolgreich erscheinen lassen,
-- parallele oder wiederholte Testläufe denselben Ausgabepfad verwenden.
+- tests from changing the regular outputs under `out/`,
+- one test's outputs from influencing another test,
+- old files from making a test appear successful incorrectly,
+- parallel or repeated test runs from using the same output path.
 
-Die Aufräumlogik gehört in `AfterEach` oder `AfterAll`, damit sie auch bei fehlgeschlagenen Assertions ausgeführt wird.
+The cleanup logic belongs in `AfterEach` or `AfterAll` so it also runs when assertions fail.
 
-## Aufbau einer Pester-Testdatei
+## Structure of a Pester test file
 
-Eine neue Testdatei wird unter folgendem Namen abgelegt:
+A new test file is stored under the following name:
 
 ```text
-test/<Komponente>.Tests.ps1
+test/<Component>.Tests.ps1
 ```
 
-Beispiel:
+Example:
 
 ```text
 test/Set-PdfFormFields.Tests.ps1
 ```
 
-Grundstruktur:
+Basic structure:
 
 ```powershell
 #Requires -Version 7.0
@@ -338,6 +370,7 @@ BeforeAll {
 }
 
 Describe 'Set-PdfFormFields' {
+
     BeforeEach {
         $script:outputDirectory = Join-Path `
             ([System.IO.Path]::GetTempPath()) `
@@ -358,10 +391,11 @@ Describe 'Set-PdfFormFields' {
     }
 
     It 'throws when a mapped field does not exist in the PDF' {
+
         # Arrange
         $outputPath = Join-Path $script:outputDirectory 'invalid.pdf'
 
-        # Act und Assert
+        # Act and Assert
         {
             Set-PdfFormFields `
                 -Path $script:templatePath `
@@ -372,36 +406,40 @@ Describe 'Set-PdfFormFields' {
 }
 ```
 
-Das Beispiel verwendet absichtlich keine Hilfsfunktion aus `test/test_FillPDF.ps1`. Hilfsfunktionen des Smoke-Harness stehen in einer separaten Pester-Testdatei nicht automatisch zur Verfügung.
+The example deliberately does not use a helper function from `test/test_FillPDF.ps1`.
+Helper functions of the smoke harness are not automatically available in a separate Pester
+test file.
 
-Wenn eine Pester-Testdatei eine Read-back-Hilfsfunktion benötigt, muss diese in der Testdatei definiert, über eine gemeinsame Test-Helper-Datei eingebunden oder durch eine vorhandene öffentliche Funktion ersetzt werden.
+If a Pester test file needs a read-back helper, it must be defined in the test file, included
+via a shared test helper file, or replaced by an existing public function.
 
-## Arrange, Act und Assert
+## Arrange, Act, Assert
 
-Tests sollen nach dem Muster **Arrange → Act → Assert** aufgebaut sein.
+Tests should follow the **Arrange → Act → Assert** pattern.
 
 ### Arrange
 
-Der Test stellt alle benötigten Voraussetzungen her:
+The test sets up all required preconditions:
 
-- Funktionen laden,
-- iText initialisieren,
-- Fixture-Pfade bestimmen,
-- temporäres Verzeichnis anlegen,
-- Eingabedaten vorbereiten.
+- load functions,
+- initialize iText,
+- determine fixture paths,
+- create a temporary directory,
+- prepare input data.
 
 ### Act
 
-Der Test führt genau das Verhalten aus, das geprüft werden soll.
+The test performs exactly the behavior to be checked.
 
 ### Assert
 
-Der Test vergleicht das tatsächliche Ergebnis mit einer konkreten Erwartung.
+The test compares the actual result with a concrete expectation.
 
-Beispiel:
+Example:
 
 ```powershell
 It 'converts a null field value to an empty string' {
+
     # Arrange
     $row = [pscustomobject]@{
         Name = $null
@@ -421,10 +459,11 @@ It 'converts a null field value to an empty string' {
 }
 ```
 
-Bei Fehlerpfaden können Ausführung und Assertion in einem Scriptblock kombiniert werden:
+For error paths, execution and assertion can be combined in one script block:
 
 ```powershell
 It 'throws when a mapped column is missing from the data row' {
+
     # Arrange
     $row = [pscustomobject]@{
         ExistingColumn = 'value'
@@ -434,7 +473,7 @@ It 'throws when a mapped column is missing from the data row' {
         TextField = 'MissingColumn'
     }
 
-    # Act und Assert
+    # Act and Assert
     {
         ConvertTo-FieldMap `
             -Row $row `
@@ -443,110 +482,131 @@ It 'throws when a mapped column is missing from the data row' {
 }
 ```
 
-## Pester-Blöcke
+## Pester blocks
 
 ### `BeforeAll`
 
-`BeforeAll` wird einmal für den jeweiligen Gültigkeitsbereich ausgeführt. Geeignete Aufgaben sind:
+`BeforeAll` runs once per scope. Suitable tasks:
 
-- unveränderliche Funktionen dot-sourcen,
-- iText laden,
-- unveränderliche Fixture-Pfade bestimmen,
-- gemeinsame Hilfsfunktionen definieren.
+- dot-source immutable functions,
+- load iText,
+- determine immutable fixture paths,
+- define shared helper functions.
 
-Veränderlicher Zustand, der von einem Test beeinflusst werden kann, gehört nicht in `BeforeAll`.
+Mutable state that can be influenced by a test does not belong in `BeforeAll`.
 
-Platzierung (gültig für Pester 5, das unterstützte Ziel):
+Placement (valid for Pester 5, the supported target):
 
-- Ein `BeforeAll` auf Datei-Ebene (außerhalb aller `Describe`) gilt für die ganze Datei — dort werden gemeinsame Funktionen per Dot-Sourcing geladen, damit jeder `Describe`-Block sie sieht.
-- Ein `BeforeAll` innerhalb eines `Describe` ist nur in diesem Block sichtbar; benachbarte `Describe`-Blöcke sehen ihn nicht.
-- Pro Block maximal ein `BeforeAll`: Pester 5 führt von mehreren `BeforeAll` in einem Block nur den letzten aus (Pester 6 führt alle aus — gegen Pester 6 geschriebene Tests schlagen deshalb unter Pester 5 fehl). Mehrere Setup-Schritte in einen Block zusammenführen.
+- A file-level `BeforeAll` (outside all `Describe`) applies to the whole file — shared
+  functions are loaded there via dot-sourcing so every `Describe` block sees them.
+
+- A `BeforeAll` inside a `Describe` is only visible in that block; adjacent `Describe`
+  blocks do not see it.
+
+- At most one `BeforeAll` per block: Pester 5 runs only the last of several `BeforeAll` in
+  one block (Pester 6 runs all — tests written for Pester 6 therefore fail under Pester
+  5). Merge multiple setup steps into one block.
 
 ### `BeforeEach`
 
-`BeforeEach` wird vor jedem `It`-Block ausgeführt. Geeignete Aufgaben sind:
+`BeforeEach` runs before every `It` block. Suitable tasks:
 
-- frisches temporäres Verzeichnis erstellen,
-- neue Testobjekte erzeugen,
-- Umgebungsvariablen für den jeweiligen Test setzen,
-- veränderlichen Zustand initialisieren.
+- create a fresh temporary directory,
+- create new test objects,
+- set environment variables for the respective test,
+- initialize mutable state.
 
 ### `AfterEach`
 
-`AfterEach` stellt den Zustand nach jedem Test wieder her. Dazu gehören:
+`AfterEach` restores the state after every test. This includes:
 
-- temporäre Dateien entfernen,
-- gesetzte Umgebungsvariablen zurücksetzen,
-- geöffnete Ressourcen schließen,
-- andere testbezogene Seiteneffekte beseitigen.
+- removing temporary files,
+- resetting set environment variables,
+- closing opened resources,
+- cleaning up other test-related side effects.
 
 ### `Context`
 
-`Context` kann verwendet werden, wenn ein `Describe`-Block mehrere klar unterscheidbare Bedingungen enthält.
+`Context` can be used when a `Describe` block contains several clearly distinguishable
+conditions.
 
 ```powershell
 Describe 'Resolve-Mapping' {
+
     Context 'when the input is a file path' {
+
         It 'loads and validates the JSON mapping' {
+
             # ...
         }
     }
 
     Context 'when the input is a raw JSON string' {
+
         It 'parses and validates the JSON mapping' {
+
             # ...
         }
     }
 }
 ```
 
-`Context` sollte nur eingesetzt werden, wenn die zusätzliche Ebene die Lesbarkeit verbessert.
+`Context` should only be used when the extra level improves readability.
 
-## Testnamen
+## Test names
 
-Testnamen beschreiben das garantierte Verhalten in verständlicher Sprache.
+Test names describe the guaranteed behavior in plain language.
 
-Empfohlenes Muster:
+Recommended pattern:
 
 ```powershell
 It '<expected behavior in plain English>' {
+
     # ...
 }
 ```
 
-Beispiele:
+Examples:
 
 ```powershell
 Describe 'Import-iText' {
+
     It 'loads all iText assemblies from lib on the first call' {
+
         # ...
     }
 
     It 'is idempotent when called more than once' {
+
         # ...
     }
 
     It 'throws when the library directory does not exist' {
+
         # ...
     }
 }
 
 Describe 'ConvertTo-FieldMap' {
+
     It 'maps PDF field names to data columns' {
+
         # ...
     }
 
     It 'throws when a mapped column is missing from the data row' {
+
         # ...
     }
 
     It 'converts a null data value to an empty string' {
+
         # ...
     }
 }
 ```
 
-Nicht empfohlen:
+Not recommended:
 
 ```powershell
 It 'test 1' { }
@@ -554,11 +614,12 @@ It 'works' { }
 It 'calls helper function' { }
 ```
 
-Ein guter Testname erklärt, was für Benutzer oder aufrufenden Code garantiert wird. Er beschreibt nicht unnötig die interne Implementierung.
+A good test name explains what is guaranteed for users or calling code. It does not
+unnecessarily describe the internal implementation.
 
 ## Assertions
 
-Typische Assertions mit Pester 5:
+Typical assertions with Pester 5:
 
 ```powershell
 $result | Should -Be 42
@@ -586,175 +647,180 @@ $value | Should -BeNullOrEmpty
 } | Should -Not -Throw
 ```
 
-Assertions sollen möglichst konkret sein.
+Assertions should be as concrete as possible.
 
-Bevorzugt:
+Preferred:
 
 ```powershell
 $result | Should -BeExactly 'Hallo'
 ```
 
-Weniger aussagekräftig:
+Less meaningful:
 
 ```powershell
 $result | Should -Not -BeNullOrEmpty
 ```
 
-Bei Collections sollte nicht nur deren Existenz geprüft werden. Wenn Anzahl, Reihenfolge oder konkrete Werte Teil des Vertrags sind, müssen diese Eigenschaften ausdrücklich getestet werden.
+For collections, not only their existence should be checked. If count, order or concrete
+values are part of the contract, these properties must be tested explicitly.
 
-## Verhalten statt Implementierung testen
+## Test behavior, not implementation
 
-Tests sollen beobachtbares Verhalten prüfen:
+Tests should check observable behavior:
 
-- erzeugte Dateien,
-- PDF-Feldwerte,
-- Rückgabewerte,
-- Exceptions und Fehlermeldungen,
-- Exitcodes,
-- unveränderte Eingabedateien,
-- erlaubte oder abgelehnte Eingabeformate.
+- generated files,
+- PDF field values,
+- return values,
+- exceptions and error messages,
+- exit codes,
+- unchanged input files,
+- accepted or rejected input formats.
 
-Tests sollten normalerweise nicht davon abhängen:
+Tests should normally not depend on:
 
-- welche interne Hilfsfunktion aufgerufen wurde,
-- wie viele interne Zwischenschritte ausgeführt wurden,
-- in welcher privaten Datenstruktur Zwischenergebnisse gespeichert werden,
-- wie eine Funktion intern refaktoriert wurde.
+- which internal helper function was called,
+- how many internal intermediate steps were executed,
+- in which private data structure intermediate results were stored,
+- how a function was internally refactored.
 
-Dadurch bleiben Tests bei internen Refactorings stabil, solange das zugesicherte Verhalten unverändert bleibt.
+This keeps tests stable across internal refactorings as long as the guaranteed behavior
+remains unchanged.
 
-## Mocking und Test-Doubles
+## Mocking and test doubles
 
-Mocks werden nur verwendet, wenn eine externe oder schwer kontrollierbare Grenze isoliert werden muss.
+Mocks are only used when an external or hard-to-control boundary must be isolated.
 
-Für FillPDF werden bevorzugt:
+For FillPDF, the preferred approach is:
 
-- reale Funktionen,
-- reale iText-Assemblies aus `lib/`,
-- synthetische PDF-Fixtures,
-- synthetische CSV- und XLSX-Daten,
-- temporäre Ausgabeverzeichnisse,
-- echte Kindprozesse im Smoke-Test.
+- real functions,
+- real iText assemblies from `lib/`,
+- synthetic PDF fixtures,
+- synthetic CSV and XLSX data,
+- temporary output directories,
+- real child processes in the smoke test.
 
-Nicht unnötig mocken:
+Do not mock unnecessarily:
 
-- interne Helper-Funktionen,
-- reine Datentransformationen,
-- iText selbst,
-- PDF-Fixtures,
-- das Dateisystem, wenn ein temporäres Verzeichnis ausreicht.
+- internal helper functions,
+- pure data transformations,
+- iText itself,
+- PDF fixtures,
+- the file system, when a temporary directory is enough.
 
-Ein Mock ist gerechtfertigt, wenn die reale Abhängigkeit nicht deterministisch, nicht sicher oder im Test nicht verfügbar ist. Der Test sollte dann weiterhin den Zustand oder das Ergebnis prüfen und nicht ausschließlich die Anzahl interner Aufrufe.
+A mock is justified when the real dependency is not deterministic, not safe or not available
+in the test. The test should then still check the state or the result, not exclusively the
+number of internal calls.
 
-## Testabdeckung nach Bereichen
+## Test coverage by area
 
 ### `Import-iText`
 
-Mindestens relevante Szenarien:
+At least relevant scenarios:
 
-- Assemblies werden beim ersten Aufruf geladen.
-- Wiederholtes Laden ist idempotent.
-- Ein fehlendes Bibliotheksverzeichnis erzeugt einen definierten Fehler.
-- Für die aktuelle Runtime wird ein geeigneter TFM-Ordner ausgewählt.
-- iText-Typen werden erst nach erfolgreichem Import verwendet.
+- Assemblies are loaded on the first call.
+- Repeated loading is idempotent.
+- A missing library directory produces a defined error.
+- A suitable TFM folder is selected for the current runtime.
+- iText types are only used after a successful import.
 
-### CSV-Import
+### CSV import
 
-Mindestens relevante Szenarien:
+At least relevant scenarios:
 
-- Semikolongetrennte Daten werden korrekt gelesen.
-- Die angegebene Codierung wird berücksichtigt.
-- Leere Zeilen werden entsprechend dem definierten Verhalten behandelt.
-- Eine Datei mit Kopfzeile, aber ohne Datenzeilen, erzeugt einen Fehler.
-- Fehlerhafte oder nicht lesbare Eingaben liefern eine verständliche Fehlermeldung.
+- Semicolon-delimited data is read correctly.
+- The specified encoding is taken into account.
+- Empty lines are handled according to the defined behavior.
+- A file with a header row but no data rows produces an error.
+- Corrupt or unreadable inputs produce an understandable error message.
 
-### XLSX-Import
+### XLSX import
 
-Mindestens relevante Szenarien:
+At least relevant scenarios:
 
-- Das erste Arbeitsblatt wird gelesen.
-- Weitere Arbeitsblätter werden nicht versehentlich verarbeitet.
-- Eine Arbeitsmappe ohne Datenzeilen erzeugt einen Fehler.
-- Ein fehlendes `ImportExcel`-Modul erzeugt eine verständliche Fehlermeldung.
-- Zellwerte werden entsprechend dem definierten Datenvertrag weitergegeben.
+- The first worksheet is read.
+- Further worksheets are not accidentally processed.
+- A workbook without data rows produces an error.
+- A missing `ImportExcel` module produces an understandable error message.
+- Cell values are passed on according to the defined data contract.
 
-### Auswahl des Datenformats
+### Data format selection
 
-Mindestens relevante Szenarien:
+At least relevant scenarios:
 
-- `.csv` verwendet den CSV-Reader.
-- `.xlsx` verwendet den XLSX-Reader.
-- `.xls`, `.xlsm` und unbekannte Dateiendungen werden abgelehnt.
-- Es erfolgt kein stiller Fallback auf einen anderen Reader.
-- Objekt- und JSON-Eingaben werden entsprechend ihrem definierten Vertrag verarbeitet.
+- `.csv` uses the CSV reader.
+- `.xlsx` uses the XLSX reader.
+- `.xls`, `.xlsm` and unknown file extensions are rejected.
+- There is no silent fallback to another reader.
+- Object and JSON inputs are processed according to their defined contract.
 
 ### Mapping
 
-Mindestens relevante Szenarien:
+At least relevant scenarios:
 
-- PDF-Feldnamen werden den richtigen Datenquellen zugeordnet.
-- Eine fehlende Spalte erzeugt einen definierten Fehler.
-- `null` wird als leere Zeichenkette behandelt.
-- Kurzform und erweitertes Mapping bleiben kompatibel.
-- Die Quellen `column`, `variable`, `env`, `value` und `concat` werden korrekt aufgelöst.
-- `dateFormat`, `separator` und `map` werden entsprechend ihrem Vertrag angewendet.
-- Ungültige Kombinationen oder unbekannte Schlüssel werden abgelehnt.
-- Fehlermeldungen nennen Referenzen, geben aber keine vertraulichen Werte aus.
+- PDF field names are assigned to the right data sources.
+- A missing column produces a defined error.
+- `null` is treated as an empty string.
+- Short form and extended mapping stay compatible.
+- The sources `column`, `variable`, `env`, `value` and `concat` are resolved correctly.
+- `dateFormat`, `separator` and `map` are applied according to their contract.
+- Invalid combinations or unknown keys are rejected.
+- Error messages name references but do not leak confidential values.
 
-### PDF-Füllung
+### PDF filling
 
-Mindestens relevante Szenarien:
+At least relevant scenarios:
 
-- Textwerte können aus einer unflattened Ausgabe wieder ausgelesen werden.
-- Checkbox- und Radiofeldwerte werden korrekt verarbeitet.
-- Unbekannte PDF-Felder erzeugen einen definierten Fehler.
-- Standardmäßig wird das AcroForm geglättet.
-- Mit `-NoFlatten` bleiben Formularfelder bearbeitbar.
-- Choice-Field-Appearances werden entsprechend der implementierten Reparaturlogik behandelt.
-- Korrekt platzierte Appearances werden nicht verändert.
-- Die Eingabevorlage wird niemals überschrieben.
+- Text values can be read back from an unflattened output.
+- Checkbox and radio field values are processed correctly.
+- Unknown PDF fields produce a defined error.
+- The AcroForm is flattened by default.
+- With `-NoFlatten` the form fields stay editable.
+- Choice-field appearances are handled according to the implemented repair logic.
+- Correctly placed appearances are not changed.
+- The input template is never overwritten.
 
-### CLI und Prozessisolation
+### CLI and process isolation
 
-Mindestens relevante Szenarien:
+At least relevant scenarios:
 
-- gültige Argumente führen zu Exitcode `0`,
-- ungültige Eingaben führen zu Exitcode `1`,
-- Fehlermeldungen werden auf dem Fehlerkanal ausgegeben,
-- die erwartete Anzahl an PDFs wird erzeugt,
-- die Dateinamen entsprechen dem definierten Schema,
-- Objektparameter überstehen die Prozessgrenze,
-- große JSON-Payloads werden über den vorgesehenen Fallback transportiert,
-- der Exitcode des isolierten Kindprozesses wird an den Aufrufer weitergegeben.
+- valid arguments lead to exit code `0`,
+- invalid inputs lead to exit code `1`,
+- error messages are written to the error channel,
+- the expected number of PDFs is produced,
+- the file names follow the defined scheme,
+- object parameters survive the process boundary,
+- large JSON payloads are transported via the intended fallback,
+- the exit code of the isolated child process is passed on to the caller.
 
-### Ausgabesicherheit
+### Output security
 
-Mindestens relevante Szenarien:
+At least relevant scenarios:
 
-- Ausgaben werden ausschließlich im vorgesehenen Ausgabeverzeichnis erzeugt.
-- Die Eingabe-PDF bleibt unverändert.
-- Ungültige Mappings werden geprüft, bevor die erste Ausgabe geschrieben wird.
-- Teilweise Ausgaben bei früh erkennbaren Validierungsfehlern werden vermieden.
-- Tests verwenden keine produktiven Daten und keine echten personenbezogenen Informationen.
+- outputs are produced exclusively in the intended output directory,
+- the input PDF remains unchanged,
+- invalid mappings are checked before the first output is written,
+- partial outputs on early-detectable validation errors are avoided,
+- tests use no production data and no real personal data.
 
-## Happy Path, Grenzfälle und Fehlerpfade
+## Happy path, edge cases and error paths
 
-Jede neue Funktionalität sollte in mehreren Kategorien geprüft werden.
+Every new functionality should be tested in several categories.
 
-| Kategorie | Zweck | Beispiel |
+| Category | Purpose | Example |
 |---|---|---|
-| Normalfall | erwartete Eingabe liefert erwartete Ausgabe | gültiges Mapping füllt ein Textfeld |
-| Grenzfall | seltene, aber gültige Eingabe | leere Zeichenkette oder genau eine Datenzeile |
-| Validierung | ungültige Eingabe wird früh abgelehnt | unbekanntes PDF-Feld |
-| Fehlerpfad | Fehler ist definiert und verständlich | fehlende Eingabedatei |
-| Seiteneffekt | unbeabsichtigte Änderungen bleiben aus | Vorlage bleibt unverändert |
-| Regression | bereits behobener Fehler bleibt behoben | korrigierte Choice-Field-Appearance |
+| Normal case | expected input yields expected output | valid mapping fills a text field |
+| Edge case | rare but valid input | empty string or exactly one data row |
+| Validation | invalid input is rejected early | unknown PDF field |
+| Error path | error is defined and understandable | missing input file |
+| Side effect | unintended changes do not occur | template remains unchanged |
+| Regression | an already fixed bug stays fixed | corrected choice-field appearance |
 
-Nicht jede Funktion benötigt in jeder Kategorie einen eigenen Test. Die Auswahl richtet sich nach ihrem Vertrag und ihren Risiken. Relevante Fehlerpfade dürfen jedoch nicht ausschließlich manuell geprüft werden.
+Not every function needs its own test in every category. The selection depends on its
+contract and its risks. Relevant error paths, however, must not be checked manually only.
 
-## Test-Driven Development
+## Test-driven development
 
-Für neues Verhalten und Bugfixes gilt:
+For new behavior and bug fixes:
 
 ```text
 RED → GREEN → REFACTOR
@@ -762,15 +828,16 @@ RED → GREEN → REFACTOR
 
 ### RED
 
-Zuerst wird ein Test geschrieben, der das gewünschte Verhalten beschreibt und mit dem aktuellen Code fehlschlägt.
+First write a test that describes the desired behavior and fails with the current code.
 
-Bei einem Bugfix muss der Test den gemeldeten oder reproduzierten Fehler nachweisen. Ein Test, der bereits vor der Änderung erfolgreich ist, belegt die Regression nicht.
+For a bug fix, the test must demonstrate the reported or reproduced bug. A test that already
+passes before the change does not prove the regression.
 
 ### GREEN
 
-Anschließend wird nur so viel Produktivcode geändert, dass der neue Test erfolgreich wird.
+Then change only as much production code as needed to make the new test pass.
 
-Während dieser Phase kann der fokussierte Test wiederholt ausgeführt werden:
+During this phase the focused test can be run repeatedly:
 
 ```powershell
 Invoke-Pester `
@@ -780,94 +847,121 @@ Invoke-Pester `
 
 ### REFACTOR
 
-Nach dem grünen Testlauf kann die Implementierung verbessert werden. Dabei müssen die bestehenden Tests weiterhin erfolgreich sein.
+After the green test run, the implementation can be improved. The existing tests must
+continue to pass.
 
-### Abschluss
+### Wrap-up
 
-Nach dem fokussierten Zyklus folgen immer:
+After the focused cycle, always run:
 
 ```powershell
 pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -Output Detailed"
+
 pwsh -File test/test_FillPDF.ps1
 ```
 
-Ein Bugfix ohne reproduzierenden Regressionstest sollte vermieden werden.
+A bug fix without a reproducing regression test should be avoided.
 
-## Anti-Patterns
+## Anti-patterns
 
-| Anti-Pattern | Problem | Besserer Ansatz |
+| Anti-pattern | Problem | Better approach |
 |---|---|---|
-| Implementierungsdetails testen | Refactorings brechen Tests ohne Verhaltensänderung | Ausgaben, Zustände und Fehlerverhalten prüfen |
-| Gemeinsamer veränderlicher Zustand | Tests beeinflussen sich gegenseitig | frischen Zustand in `BeforeEach` erzeugen |
-| Ausgaben nach `out/` schreiben | alte oder manuelle Dateien verfälschen Ergebnisse | eigenes temporäres Verzeichnis je Test |
-| iText mocken | der Test entfernt sich vom realen PDF-Verhalten | reale DLLs und synthetische PDFs verwenden |
-| Nur `Should -Not -BeNullOrEmpty` verwenden | inhaltliche Regressionen bleiben unbemerkt | konkreten erwarteten Wert prüfen |
-| Tests überspringen, um einen grünen Lauf zu erhalten | reale Fehler werden verborgen | Ursache beheben oder ungültigen Test entfernen |
-| Nur erfolgreiche Pfade testen | Fehlerbehandlung bleibt ungesichert | wichtige Fehler mit `Should -Throw` prüfen |
-| Nur manuell prüfen | Erkenntnis geht beim nächsten Lauf verloren | reproduzierbare Prüfung automatisieren |
-| Hilfsfunktionen eines anderen Skripts voraussetzen | Test läuft nicht eigenständig | Helper explizit definieren oder gemeinsam bereitstellen |
-| Reale personenbezogene Daten verwenden | Datenschutz- und Sicherheitsrisiko | ausschließlich synthetische Fixtures verwenden |
+| Testing implementation details | Refactorings break tests without a behavior change | Check outputs, states and error behavior |
+| Shared mutable state | Tests influence each other | Create fresh state in `BeforeEach` |
+| Writing outputs to `out/` | Old or manual files distort results | Own temporary directory per test |
+| Mocking iText | The test moves away from real PDF behavior | Use real DLLs and synthetic PDFs |
+| Only using `Should -Not -BeNullOrEmpty` | Content regressions go unnoticed | Check the concrete expected value |
+| Skipping tests to get a green run | Real errors are hidden | Fix the cause or remove the invalid test |
+| Testing only success paths | Error handling remains unsecured | Check important errors with `Should -Throw` |
+| Manual checks only | The insight is lost on the next run | Automate the reproducible check |
+| Assuming helper functions of another script | Test does not run standalone | Define helpers explicitly or provide them jointly |
+| Using real personal data | Data protection and security risk | Use exclusively synthetic fixtures |
 
-## Neue Tests hinzufügen
+## Adding new tests
 
-Beim Hinzufügen einer Testdatei:
+When adding a test file:
 
-1. Datei als `test/<Komponente>.Tests.ps1` anlegen.
-2. `#Requires -Version 7.0` einfügen.
-3. Nur die benötigten Funktionen laden.
-4. Fixtures relativ zu `$PSScriptRoot` auflösen.
-5. Veränderlichen Zustand pro Test neu erzeugen.
-6. Ausgaben in ein temporäres Verzeichnis schreiben.
-7. Testnamen als beobachtbares Verhalten formulieren.
-8. Konkrete Assertions verwenden.
-9. Erfolgs-, Grenz- und relevante Fehlerfälle abdecken.
-10. Den neuen Test zunächst fokussiert ausführen.
-11. Danach die gesamte Pester-Suite ausführen.
-12. Abschließend den Smoke-Test ausführen.
+1. Create the file as `test/<Component>.Tests.ps1`.
 
-## Checkliste vor Abschluss einer Änderung
+2. Add `#Requires -Version 7.0`.
 
-- [ ] Die Akzeptanzkriterien der Änderung sind durch Tests abgedeckt.
-- [ ] Neues Verhalten besitzt mindestens einen Test, der ohne die Änderung fehlschlägt.
-- [ ] Ein Bugfix besitzt einen reproduzierenden Regressionstest.
-- [ ] Testnamen beschreiben das erwartete Verhalten.
-- [ ] Fixtures enthalten ausschließlich synthetische Daten.
-- [ ] Pfade werden relativ zu `$PSScriptRoot` aufgelöst.
-- [ ] Testausgaben werden in temporäre Verzeichnisse geschrieben.
-- [ ] Die Eingabe-PDF wird nicht verändert.
-- [ ] Relevante Fehlerpfade sind automatisiert geprüft.
-- [ ] Es wurden keine unnötigen Mocks eingeführt.
-- [ ] Der fokussierte Test läuft erfolgreich.
-- [ ] Die Pester-Suite läuft in einem frischen pwsh-Prozess erfolgreich (One-Liner siehe Hinweis in „Gesamte Pester-Suite“).
-- [ ] `pwsh -File test/test_FillPDF.ps1` läuft erfolgreich.
-- [ ] Änderungen an Testkonventionen oder Projektstruktur sind dokumentiert.
+3. Load only the needed functions.
 
-## Kurzreferenz
+4. Resolve fixtures relative to `$PSScriptRoot`.
+
+5. Re-create mutable state per test.
+
+6. Write outputs to a temporary directory.
+
+7. Formulate test names as observable behavior.
+
+8. Use concrete assertions.
+
+9. Cover success, edge and relevant error cases.
+
+10. Run the new test focused first.
+
+11. Then run the entire Pester suite.
+
+12. Finally run the smoke test.
+
+## Checklist before completing a change
+
+- [ ] The change's acceptance criteria are covered by tests.
+
+- [ ] New behavior has at least one test that fails without the change.
+
+- [ ] A bug fix has a reproducing regression test.
+
+- [ ] Test names describe the expected behavior.
+
+- [ ] Fixtures contain exclusively synthetic data.
+
+- [ ] Paths are resolved relative to `$PSScriptRoot`.
+
+- [ ] Test outputs are written to temporary directories.
+
+- [ ] The input PDF is not modified.
+
+- [ ] Relevant error paths are checked automatically.
+
+- [ ] No unnecessary mocks were introduced.
+
+- [ ] The focused test passes.
+
+- [ ] The Pester suite passes in a fresh pwsh process (one-liner see note in “Entire Pester suite”).
+
+- [ ] `pwsh -File test/test_FillPDF.ps1` passes.
+
+- [ ] Changes to test conventions or project structure are documented.
+
+## Quick reference
 
 ```powershell
-# Gesamte Pester-Suite — vorher Pester pinnen und in frischem Prozess laufen
-# (siehe Hinweis in „Gesamte Pester-Suite"):
+# Entire Pester suite — pin Pester first and run in a fresh process
+# (see note in “Entire Pester suite”):
 #   Import-Module Pester -RequiredVersion 5.7.1
 Invoke-Pester -Path ./test -Output Detailed
 
-# Einzelne Testdatei
+# Single test file
 Invoke-Pester `
     -Path ./test/Set-PdfFormFields.Tests.ps1 `
     -Output Detailed
 
-# Einzelnen Test auswählen
+# Select a single test
 Invoke-Pester `
     -Path ./test `
     -TestName 'loads assemblies' `
     -Output Detailed
 
-# Suite ohne die Vibe-Konfigurationstests (z. B. ohne .vibe/-Verzeichnis im Export)
+# Suite without the Vibe configuration tests (e.g. without .vibe/ directory in the export)
 Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1'
 
-# Smoke-Test
+# Smoke test
 pwsh -File test/test_FillPDF.ps1
 
-# Vollständige Verifikation (frischer Prozess, Pester 5.7.1 gepinnt)
+# Full verification (fresh process, Pester 5.7.1 pinned)
 pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -Output Detailed"
+
 pwsh -File test/test_FillPDF.ps1
 ```
