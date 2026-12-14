@@ -28,12 +28,20 @@ if (-not $PdfPath)     { $PdfPath = Join-Path $PSScriptRoot 'pdf-templates' 'tes
 if (-not $CsvPath)     { $CsvPath = Join-Path $PSScriptRoot 'test-data' 'data.csv' }
 if (-not $MappingPath) { $MappingPath = Join-Path $PSScriptRoot 'test-mapping' 'mapping.json' }
 $MappingExtendedPath   = Join-Path $PSScriptRoot 'test-mapping' 'template_mapping_extended.json'
+$MappingFilenamePath   = Join-Path $PSScriptRoot 'test-mapping' 'mapping_filename.json'
+$CsvFilenamePath       = Join-Path $PSScriptRoot 'test-data' 'data_filename.csv'
+$TemplateNotenPath     = Join-Path $PSScriptRoot 'pdf-templates' 'test_Notenzeugnis.pdf'
+$DataNotenPath         = Join-Path $PSScriptRoot 'test-data' 'test_Notenzeugnis.xlsx'
 
 foreach ($source in @(
         [pscustomobject]@{ Name = 'test PDF'; Path = $PdfPath }
         [pscustomobject]@{ Name = 'test CSV'; Path = $CsvPath }
         [pscustomobject]@{ Name = 'test mapping'; Path = $MappingPath }
         [pscustomobject]@{ Name = 'extended mapping'; Path = $MappingExtendedPath }
+        [pscustomobject]@{ Name = '_fileName mapping'; Path = $MappingFilenamePath }
+        [pscustomobject]@{ Name = '_fileName CSV'; Path = $CsvFilenamePath }
+        [pscustomobject]@{ Name = 'Notenzeugnis PDF'; Path = $TemplateNotenPath }
+        [pscustomobject]@{ Name = 'Notenzeugnis XLSX'; Path = $DataNotenPath }
         [pscustomobject]@{ Name = 'main script'; Path = $fillPdfPath }
     )) {
     if (-not (Test-Path -LiteralPath $source.Path -PathType Leaf)) {
@@ -72,13 +80,14 @@ function Invoke-FillPdf {
     param(
         [string]$OutDir,
         [string]$TemplateFile = $PdfPath,
+        [string]$CsvFile = $CsvPath,
         [string]$MappingFile = $MappingPath,
         [switch]$NoFlatten
     )
     $arguments = @(
         '-NoProfile', '-File', $fillPdfPath,
         '-Template', $TemplateFile,
-        '-Data', $CsvPath,
+        '-Data', $CsvFile,
         '-Mapping', $MappingFile,
         '-OutputDir', $OutDir
     )
@@ -135,8 +144,9 @@ Assert-That ($editable.ExitCode -eq 0) 'exits with 0'
 $editablePdf = Join-Path $editableDir 'test_filled_1.pdf'
 Assert-That (Test-Path -LiteralPath $editablePdf -PathType Leaf) "writes 'test_filled_1.pdf'"
 
-# Fall 2b: Erweitertes Mapping (Objekt-Einträge mit concat/value/map, ADR 0007) — einmal als
-# Datei, einmal als rohe JSON-Zeichenkette übergeben.
+# Fall 2b: Erweitertes Mapping (Objekt-Einträge mit concat/value/map, ADR 0007; _fileName mit
+# counter aus ADR 0009 benennt die Ausgabedatei) — einmal als Datei, einmal als rohe
+# JSON-Zeichenkette übergeben.
 Write-Host 'FillPdf.ps1 with extended mapping (file and JSON string):'
 $extendedDir = Join-Path $runRoot 'extended'
 $extendedFile = Invoke-FillPdf -OutDir $extendedDir -MappingFile $MappingExtendedPath -NoFlatten
@@ -146,8 +156,49 @@ $extendedJsonDir = Join-Path $runRoot 'extended-json'
 $extendedJson = Invoke-FillPdf -OutDir $extendedJsonDir -MappingFile (Get-Content -LiteralPath $MappingExtendedPath -Raw) -NoFlatten
 Show-Result $extendedJson
 Assert-That ($extendedJson.ExitCode -eq 0) 'extended mapping passed as raw JSON string exits with 0'
-$extendedPdf = Join-Path $extendedJsonDir 'test_filled_1.pdf'
-Assert-That (Test-Path -LiteralPath $extendedPdf -PathType Leaf) "writes 'test_filled_1.pdf' for the JSON-string mapping"
+$extendedPdf = Join-Path $extendedJsonDir 'Donald Duck-001.pdf'
+Assert-That (Test-Path -LiteralPath $extendedPdf -PathType Leaf) "writes 'Donald Duck-001.pdf' for the JSON-string mapping (_fileName + counter)"
+
+# Fall 2c: Eigene Ausgabedateinamen über den reservierten Mapping-Schlüssel _fileName —
+# concat aus Spalten + Literal + counter mit pad, separator '' (ADR 0009).
+Write-Host 'FillPdf.ps1 with custom output file names (_fileName with concat + counter):'
+$customDir = Join-Path $runRoot 'custom-names'
+$custom = Invoke-FillPdf -OutDir $customDir -CsvFile $CsvFilenamePath -MappingFile $MappingFilenamePath -NoFlatten
+Show-Result $custom
+Assert-That ($custom.ExitCode -eq 0) 'custom-name mapping exits with 0'
+Assert-That (@(Get-ChildItem -LiteralPath $customDir -Filter '*.pdf' -File -ErrorAction SilentlyContinue).Count -eq 2) 'writes 2 PDF(s), one per data row'
+Assert-That (Test-Path -LiteralPath (Join-Path $customDir 'Mustermann_Max-001.pdf') -PathType Leaf) "writes 'Mustermann_Max-001.pdf'"
+Assert-That (Test-Path -LiteralPath (Join-Path $customDir 'Musterfrau_Erika-002.pdf') -PathType Leaf) "writes 'Musterfrau_Erika-002.pdf'"
+
+# Fall 2d: _fileName als einfache Spalten-Kurzform (String), Name wird abgesichert.
+Write-Host 'FillPdf.ps1 with _fileName as a plain column shorthand:'
+$shorthandMapping = Join-Path $runRoot 'mapping-filename-shorthand.json'
+Set-Content -LiteralPath $shorthandMapping -Value '{ "_fileName": "ComicText", "Textfeld 1": "LangerText" }' -Encoding utf8
+$shorthandDir = Join-Path $runRoot 'custom-shorthand'
+$shorthand = Invoke-FillPdf -OutDir $shorthandDir -MappingFile $shorthandMapping -NoFlatten
+Show-Result $shorthand
+Assert-That ($shorthand.ExitCode -eq 0) '_fileName as column shorthand exits with 0'
+Assert-That (Test-Path -LiteralPath (Join-Path $shorthandDir 'Donald Duck.pdf') -PathType Leaf) "writes 'Donald Duck.pdf' (column value as name, .pdf appended)"
+
+# Fall 2e: map innerhalb von _fileName (strikte Übersetzung des aufgelösten Werts).
+Write-Host 'FillPdf.ps1 with map inside _fileName:'
+$mapMapping = Join-Path $runRoot 'mapping-filename-map.json'
+Set-Content -LiteralPath $mapMapping -Value '{ "_fileName": { "column": "MarkierungHier", "map": { "Yes": "aktiv", "Off": "inaktiv" } }, "Textfeld 1": "LangerText" }' -Encoding utf8
+$mapDir = Join-Path $runRoot 'custom-map'
+$mapRun = Invoke-FillPdf -OutDir $mapDir -MappingFile $mapMapping -NoFlatten
+Show-Result $mapRun
+Assert-That ($mapRun.ExitCode -eq 0) 'map inside _fileName exits with 0'
+Assert-That (Test-Path -LiteralPath (Join-Path $mapDir 'aktiv.pdf') -PathType Leaf) "writes 'aktiv.pdf' (map applied to the file name)"
+
+# Fall 2f: dateFormat auf einer XLSX-Datumsspalte in _fileName (Notenzeugnis-Fixtures).
+Write-Host 'FillPdf.ps1 with dateFormat on an XLSX date column in _fileName:'
+$dateMapping = Join-Path $runRoot 'mapping-filename-date.json'
+Set-Content -LiteralPath $dateMapping -Value '{ "_fileName": { "column": "AusgDatum", "dateFormat": "yyyy-MM-dd" } }' -Encoding utf8
+$dateDir = Join-Path $runRoot 'custom-date'
+$dateRun = Invoke-FillPdf -OutDir $dateDir -TemplateFile $TemplateNotenPath -CsvFile $DataNotenPath -MappingFile $dateMapping -NoFlatten
+Show-Result $dateRun
+Assert-That ($dateRun.ExitCode -eq 0) 'dateFormat in _fileName on XLSX data exits with 0'
+Assert-That (Test-Path -LiteralPath (Join-Path $dateDir '2026-11-27.pdf') -PathType Leaf) "writes '2026-11-27.pdf' (XLSX date formatted with dateFormat)"
 
 # Fälle 3 und 4: Fehlerpfade - beide enden mit Exitcode 1 und einer Meldung auf stderr.
 Write-Host 'FillPdf.ps1 error paths:'

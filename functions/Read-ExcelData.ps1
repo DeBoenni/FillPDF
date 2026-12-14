@@ -41,6 +41,7 @@ function Read-ExcelData {
         [System.IO.FileShare]::ReadWrite
     )
     $package = [OfficeOpenXml.ExcelPackage]::new($stream)
+
     try {
         $rows = @(ImportExcel\Import-Excel -ExcelPackage $package)
     }

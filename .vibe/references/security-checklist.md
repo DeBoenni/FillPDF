@@ -83,7 +83,7 @@ machine's module path.
 ## Malicious-PDF Handling
 
 - [ ] Keep the vendored iText version current; parser CVEs are the realistic risk.
-- [ ] Reject absurd inputs early (size cap on input PDF and data file) before handing them to iText or the XLSX reader. Not currently enforced by `FillPdf.ps1` — deferred to an opt-in parameter, see `docs/adr/0002-input-size-cap-deferred.md`.
+- [ ] Reject absurd inputs early (size cap on input PDF and data file) before handing them to iText or the XLSX reader. Not currently enforced by `FillPdf.ps1` — deferred to an opt-in parameter, see `docs/adr/0002-input-size-cap-deferred.md`; the XLSX decompression-bomb vector (Sunfire Review F1, CWE-409) is the same accepted deferral, see `docs/adr/0008-xlsx-decompression-cap-deferred.md`.
 - [ ] Wrap the whole fill operation in try/catch; on parser failure, report the file name and exit non-zero without writing a partial output PDF.
 - [ ] Do not auto-open generated PDFs; the user opens them.
 

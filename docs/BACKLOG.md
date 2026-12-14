@@ -2,6 +2,15 @@
 
 Ideen, Erweiterungen und technische Verbesserungen, die für FillPDF in Betracht gezogen werden.
 
+## Trail-Regel: von der Idee zum ADR
+
+Nimmt ein Eintrag die Arbeit auf, braucht er zuerst `docs/specs/<slug>.md` (Status DRAFT) und
+`docs/plans/<slug>/plan.md`. Bei Annahme der Spec wird die Design-Entscheidung als ADR unter
+`docs/adr/` festgehalten und — berührt sie die Pipeline — als Knoten/Kante im kuratierten
+Graphen (`docs/graphs/fillpdf-pipeline/`; Drift-Prüfung über `sources.sha256`, siehe
+`test/GraphDrift.Tests.ps1` und `tools/Check-GraphDrift.ps1`). So bleibt die Kette
+BACKLOG → Spec → Plan → ADR → Graph nachvollziehbar.
+
 ## Prioritätslegende
 
 | Stufe | Markierung | Bedeutung                                                     |
@@ -25,68 +34,21 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 | Stufe | Offene Einträge |
 | ----- | --------------: |
-| P0 | 3 |
+| P0 | 0 |
 | P1 | 0 |
-| P2 | 2 |
+| P2 | 1 |
 | P3 | 4 |
-| P4 | 0 |
+| P4 | 1 |
 
 ---
 
 ## Daten & Eingabe
 
-- 🔴 [P0] Mapping Parameter sollte entweder einen Pfad zu einer JSON-Datei, oder eine  Variable mit JSON Inhalten akzeptieren
-  - **umgesetzt (2026-11-29)** auf `feature/extended-mapping`: `-Mapping`, `-Data` und `-Variables`
-    akzeptieren Pfad | JSON-Zeichenkette | Objekt — ADR 0007, Plan
-    `docs/plans/extended-mapping/plan.md` (Eintrag bleibt bis zur ausdrücklichen
-    Freigabe zum Entfernen stehen, inkl. P0-Zähler)
-- 🔴 [P0] Komplexeres Mapping supporten:
-  - im Prinzip soll mapping.json vorgeben, wie PDF Felder aussehen sollen
-    - mit welchen Werten aus der Tabelle es gefüllt werden soll
-    - Datumsformat des Inhaltes des Feldes soll vorgegeben werden können
-    - eröffnet die Möglichkeit in Zukunft, weitere Eigenschaften fürs PDF-Feld festzulegen
-    - es soll die Möglichkeit geben ein PDF-Feld auch mit Werten zu füllen, die nicht aus einer Tabelle kommen, sondern
-    aus Werten die aus der Laufzeitumgebung entstehen und dann als Variablen
-      - wie das genau unterstützt werden soll, muss noch disktiert werden
-  - **umgesetzt (2026-11-29)** auf `feature/extended-mapping`: pro Feld Quelle
-    `column`/`variable`/`env`/`value`/`concat` plus Modifikatoren `dateFormat`,
-    `separator`, `map` — ADR 0007, Plan `docs/plans/extended-mapping/plan.md`
-- 🔴 [P0|M] gelesene Datumswerte aus Excel-Tabellen müssen in folgendem Format in ein PDF-Feld geschrieben werden: dd.MM.yyyy
-  - **umgesetzt (2026-11-29)** auf `feature/extended-mapping` via pro-Feld-`dateFormat`
-    im Mapping (`{ "column": "AusgDatum", "dateFormat": "dd.MM.yyyy" }`) — ADR 0007
-  - bestätigt (2026-11-27): Datumswerte landen derzeit als kulturspezifische .NET-DateTime-Strings
-    in den Feldern, z. B. `11/27/2026 00:00:00` statt `27.11.2026` – Beleg in
-    `docs/analyses/ERROR_choice-field-appearance-shift/2026-11-27-choice-field-appearance-shift.md`,
-    Abschnitt „Side observations"
-  - Entscheidung (2026-11-28): Lösung über den P0-Eintrag „Komplexeres Mapping
-    supporten" (Option C: pro Feld eigenes Datumsformat im Mapping); eine
-    vollständige Option-A-Implementierung (globales `-DateFormat` an `FillPdf.ps1`
-    und `ConvertTo-FieldMap`) liegt auf dem Branch `feature/date-format-parameter`
-    @ `7665628` — Plan: `docs/plans/date-format-parameter/plan.md`, ADR 0006
+Nichts zu tun
 
 ## Protokollierung & Diagnose
 
-- 🟣 [P3|M] Strukturierte Protokollierung
-  - Persistente Protokollierung für FillPDF-Läufe hinzufügen.
-  - Ziel:
-    - Genügend Informationen aufzeichnen, um Batch-Läufe nachvollziehen und Fehler analysieren zu können, ohne sensible Quelldaten offenzulegen.
-  - Protokollinformationen:
-    - Eingabedatei
-    - Mapping-Datei
-    - Ausgabepfad
-    - Anzahl verarbeiteter Zeilen
-    - erfolgreiche/fehlgeschlagene Zeilen
-    - Fehler
-    - Zeilenkennungen oder -indizes
-    - Niemals Feldwerte oder vollständige Zeilendaten protokollieren.
-  - Überlegungen
-    - Optionaler Parameter `-LogFile`.
-    - `Information` als standardmäßige Protokollstufe.
-    - `Verbose`/`Debug` für zusätzliche technische Informationen.
-    - Die Fehlerbehandlung und die Exitcodes bleiben maßgeblich.
-- Offene Fragen
-  - PowerShell-Transkript oder eigener Logger?
-  - Zeitgestempelte Protokolldatei pro Lauf oder fortlaufend ergänzte Protokolldatei?
+Nichts zu tun
 
 ---
 
@@ -114,16 +76,49 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 
 ## Fehlerbehandlung
 
-- 🟣 [P3|L] Exception-Handling, anstatt Fehler nur in die Konsole zu schreiben
+- 🟣 [P3|M] Exceptions genauer definieren und Fehlermeldungen optimieren 
 
 ---
 
 ## Dokumentation
 
-Noch keine Ideen.
+Nichts zu tun
 
 ---
 
 ## Technisches
 
 - 🟣 [P3] ImportExcel Modul zu lib hinzufügen?
+
+- ⚫ [P4|M] GitNexus/SQLite-Graph-Spike für Blast-Radius-Abfragen („what breaks if I change X?“)
+  - GitNexus (git-natives, SQLite-backed Code-Graph) als Kandidat für Reverse-Traversals spiken —
+    erst nach E2/E3 (in ADR 0010 entschieden), kein Teil des approved Baselines; Ergebnis als ADR
+    oder Backlog-Vermerk festhalten.
+
+---
+
+## Completed
+
+Abgeschlossene Einträge werden nicht gelöscht, sondern hierher verschoben — mit Verweis auf die
+verbindliche Dokumentation (ADR / Spec / Plan), in der die Entscheidung festgehalten ist.
+
+- Vendored NuGet-Pakete in `lib/` mit `Import-iText` → ADR 0001
+- XLSX-Eingabe über das externe Modul `ImportExcel` (erste Arbeitsmappe, nur `.xlsx`) → ADR 0003
+- Reparatur der Textgrundlinie in Auswahlfeldern (`/Ch`-Appearances nach `SetValue`) → ADR 0005,
+  Plan `docs/plans/choice-field-appearance-repair/plan.md` (abgeschlossen)
+- Unterstütztes Runtime auf pwsh 7.6 LTS (.NET 10) gepinnt, In-Process-Ausführung → ADR 0006
+- Erweiterte Mapping-Syntax: Objekte für `-Mapping`/`-Data`/`-Variables`, Quellen
+  `column`/`variable`/`env`/`value`/`concat`/`counter` plus `dateFormat`/`separator`/`map` →
+  ADR 0007, Plan `docs/plans/extended-mapping/plan.md` (abgeschlossen)
+- Benutzerdefinierte Ausgabedateinamen über reservierten `_fileName`-Schlüssel + `counter` →
+  ADR 0009, Spec `docs/specs/output-file-name-template.md`, Plan
+  `docs/plans/output-file-name-template/plan.md` (implementiert; Merge hält bis zur Freigabe
+  durch einen Menschen an)
+- Delegation-Workflow (wann Child-Agent/Subagent, wann eigene Session; Hook-Enforcement) →
+  ADR 0011, Spec `docs/specs/delegation-workflow.md`, Referenz `.vibe/references/delegation-workflow.md`;
+  Agenten (`.vibe/agents/*.toml`) und Hooks (`.vibe/hooks.toml`) sind durch
+  `test/Vibe-Config.Tests.ps1` abgedeckt
+- AI-Wissensschichten (E1–E9): kuratierter Graph inklusive Entscheidungs-Knoten (ADR/Spec/Plan/
+  Analyse), Drift-Prüfung über `sources.sha256`, `ai-workflow.md`, Persona-Preambles,
+  Handoff-Template → ADR 0010, Spec `docs/specs/ai-knowledge-layers-and-graphs.md`,
+  Plan `docs/plans/ai-knowledge-layers/plan.md`

@@ -55,6 +55,10 @@ Accepted — 2026-11-26
   receive from its own operator, or when a run is reported to hang or exhaust memory on a
   single input. When the parameter is added, record it in a new ADR that supersedes this one
   and update the checklist item.
+- The same decision covers the XLSX path: Sunfire Review finding F1 (Low, CWE-409,
+  decompression bomb via a crafted `.xlsx` parsed in `Read-ExcelData`) is recorded in
+  `docs/adr/0008-xlsx-decompression-cap-deferred.md`, which defers to this ADR's opt-in
+  parameter.
 
 ## Alternatives considered
 
