@@ -142,6 +142,13 @@ oder direkt ein **Objekt** (Hashtabelle/PSCustomObject) — in dieser Reihenfolg
 FillPDF, ob die Zeichenkette ein vorhandener Pfad ist, sonst ob sie gültiges JSON ist;
 anderes ist ein Fehler.
 
+Eine ausführliche Anleitung zum Erstellen von Mappings — `mapping.json` und
+PowerShell-Objekte, inklusive reserviertem Schlüssel `_fileName` und `counter` — mit
+Beispielen und Constraints steht in [docs/mapping.md](docs/mapping.md). Objekt-Eingaben
+erfordern den Aufruf von `FillPdf.ps1` im selben Prozess (`& ./FillPdf.ps1 …`); über
+`pwsh -File` eines neuen Prozesses werden Objekte zu Zeichenketten serialisiert und
+abgelehnt — dort JSON-Zeichenkette oder Dateipfad verwenden.
+
 Die Richtung ist festgelegt: **Schlüssel = PDF-Feldname**, **Wert = Spaltenname der
 Datendatei** (Kurzform) oder ein Objekt, das beschreibt, woher der Feldwert kommt —
 die Spalte darf aus einer CSV-Datei oder aus dem ersten Arbeitsblatt einer
@@ -193,18 +200,11 @@ Gültige Werte pro Feld lassen sich aus der Vorlage auslesen (`GetAppearanceStat
 #### Erweitertes Mapping (ADR 0007)
 
 Jeder Mapping-Wert ist entweder eine Zeichenkette (Spaltenname — Kurzform, wie oben) oder
-ein Objekt mit **genau einem** Quellschlüssel und optionalen Modifikatoren:
-
-| Schlüssel | Art | Beispiel | Bedeutung |
-|-----------|-----|----------|-----------|
-| `column` | Quelle | `{ "column": "AusgDatum", "dateFormat": "dd.MM.yyyy" }` | ein Wert der Datenzeile |
-| `variable` | Quelle | `{ "variable": "SchoolName" }` | ein Pro-Lauf-Wert aus `-Variables` |
-| `env` | Quelle | `{ "env": "DISTRICT" }` | eine Prozess-Umgebungsvariable |
-| `value` | Quelle | `{ "value": "Grundschule" }` | ein Literal aus dem Mapping |
-| `concat` | Quelle | `{ "concat": ["Vorname", "Nachname"], "separator": " " }` | zusammengesetzter Wert; jedes Element ist eine Zeichenkette (Spalten-Kurzform) oder ein Objekt mit einem der Quellschlüssel `column`/`variable`/`env`/`value` |
-| `dateFormat` | Modifikator | `{ "column": "AusgDatum", "dateFormat": "dd.MM.yyyy" }` | Format für datumstypisierte Werte (invariante Kultur) — Zeichenketten aus CSV bleiben unverändert |
-| `separator` | Modifikator | `{ "concat": [...], "separator": "|" }` | Trennzeichen der `concat`-Teile, Standard ein Leerzeichen (auch `""` möglich) |
-| `map` | Modifikator | `{ "column": "MarkierungHier", "map": { "ja": "/Yes", "nein": "/Off" } }` | strikte, case-sensitiv exakte Übersetzung des aufgelösten Werts (PDF-Namensnotation für `/Btn`, Exportwerte für `/Ch`); zusammengesetzte Schlüssel über `concat` + `separator`, z. B. `"7a|2"` |
+ein Objekt mit **genau einem** Quellschlüssel und optionalen Modifikatoren. Die
+vollständige Tabelle der Quellschlüssel (`column`/`variable`/`env`/`value`/`concat`/
+`counter`) und Modifikatoren (`dateFormat`/`separator`/`map`) — mit JSON- und
+PowerShell-Beispielen — steht in
+[docs/mapping.md — Erweitertes Mapping](docs/mapping.md#erweiterte-einträge-adr-0007).
 
 ```json
 {
@@ -219,19 +219,17 @@ ein Objekt mit **genau einem** Quellschlüssel und optionalen Modifikatoren:
 }
 ```
 
-Ablauf pro Eintrag: Teile auflösen → `null` wird zu `''` → datumstypisierte Teile mit
-`dateFormat` formatieren, alles andere als Zeichenkette → Teile mit `separator` verbinden →
-bei `map` strikte Suche des verbundenen Werts → in das Feld schreiben. Regeln:
+Ablauf pro Eintrag (Teile auflösen → `null` zu `''` → `dateFormat` bzw. `[string]` →
+`separator`-Join → strikte `map`-Suche → in das Feld schreiben) und die vollständigen
+Validierungsregeln — u. a. `dateFormat`+`map` auf einem Eintrag unzulässig, ungültiges
+`dateFormat` bricht vor dem ersten PDF ab, unbekannte Schlüssel / mehrere Quellschlüssel /
+leeres `concat` sind Fehler, fehlende Quellen und `map`-Fehltreffer nennen nur die
+Referenz, niemals den Wert — siehe
+[docs/mapping.md — Constraints und Validierungsregeln](docs/mapping.md#constraints-und-validierungsregeln).
 
-- `dateFormat` und `map` auf demselben Eintrag sind unzulässig; unbekannte Schlüssel,
-  mehrere Quellschlüssel und leere `concat`-Arrays sind Fehler.
-- Ein ungültiges `dateFormat` bricht den Lauf ab, bevor eine PDF geschrieben wird.
-- Fehlt eine Quelle (Spalte/Variable/Umgebungsvariable) oder hat der aufgelöste Wert keinen
-  `map`-Eintrag, bricht der Lauf mit einer Fehlermeldung ab, die nur die Referenz nennt,
-  niemals den Wert.
-- Das Mapping ist deklarativ — es wird niemals ausgewertet (kein `"code"`-Schlüssel, kein
-  `Invoke-Expression`). Per-Zeile-Logik macht das aufrufende Programm und gibt sie als
-  abgeleitetes `-Data`-Objekt oder über `-Variables` weiter.
+Das Mapping ist deklarativ — es wird niemals ausgewertet (kein `"code"`-Schlüssel, kein
+`Invoke-Expression`). Per-Zeile-Logik macht das aufrufende Programm und gibt sie als
+abgeleitetes `-Data`-Objekt oder über `-Variables` weiter.
 
 Die Feldnamen einer Vorlage lassen sich direkt auslesen:
 
@@ -363,6 +361,10 @@ Beide Testläufe müssen vor dem Abschluss einer Verhaltensänderung erfolgreich
 - [ADR 0007](docs/adr/0007-extended-mapping-schema.md) — erweitertes Mapping-Schema
   (Quellen `column`/`variable`/`env`/`value`/`concat`, Modifikatoren `dateFormat`/`separator`/`map`)
   und Pfad-|JSON-|Objekt-Eingaben für `-Mapping`/`-Data`/`-Variables`.
+- [ADR 0009](docs/adr/0009-output-file-name-template.md) — eigene Ausgabedateinamen über den
+  reservierten Mapping-Schlüssel `_fileName` + `counter`.
+- [docs/mapping.md](docs/mapping.md) — Anleitung zum Erstellen von Mappings (`mapping.json`
+  und PowerShell-Objekte) mit Beispielen und Constraints.
 - [docs/BACKLOG.md](docs/BACKLOG.md) — Ideen und Erweiterungen in Prüfung, mit Status,
   Priorität und offenen Fragen.
 

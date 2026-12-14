@@ -1,4 +1,27 @@
 ﻿{
+    "_filename" : {
+        "concat": [
+            {
+                "column": "Name"
+            },
+            {
+                "value":"_"
+            },
+            {
+                "column": "Vorname"
+            },
+            {
+                "value": "-"
+            },
+            {
+                "counter": {
+                    "start": 1,
+                    "pad": 1
+                }
+            }
+        ],
+        "separator": ""
+    },
     "Datum": {
         "column": "AusgDatum",
         "dateFormat": "dd.MM.yyyy"
