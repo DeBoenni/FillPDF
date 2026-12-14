@@ -1,12 +1,11 @@
 # Spec: AI knowledge layers — concrete extension points of the project's knowledge documentation
 
-Status: DRAFT — 2026-12-14, updated later the same day after the `.vibe/` update
+Status: Accepted — 2026-12-14 (answers locked at the bottom of this file; decision to
+be recorded as ADR 0010; implementation tracked in
+`docs/plans/ai-knowledge-layers/plan.md` and on hold until the human starts it). The
+status table under "Extension points" marks what the 2026-12-14 `.vibe/` update
 (subagent TOML profiles, hooks, delegation workflow — see
-`docs/specs/delegation-workflow.md`): the status table under "Extension points" marks
-what is already in place. Still awaiting human approval; on acceptance this becomes an
-ADR (coordinate the number with the planned ADR 0011 for the delegation workflow,
-BACKLOG P3) and the remaining extension points get implemented per
-`docs/plans/ai-knowledge-layers/plan.md`.
+`docs/specs/delegation-workflow.md`) already put in place.
 
 ## Objective
 
@@ -88,7 +87,8 @@ then E2 + E3 (graph depth + drift), then E5–E8 (rituals), E9 records the decis
 
 - **Target:** `docs/graphs/fillpdf-pipeline/build_pipeline_graph.py` (extend the
   one existing graph — do **not** create a second graph; one rebuild command
-  stays the source of truth).
+  stays the source of truth). **Decided 2026-12-14 (decision 3):** extend this one
+  graph; no separate `docs/graphs/decisions/` graph.
 - **Change:** add nodes with `file_type: "decision"` for ADR 0001–0009, the
   accepted spec(s), the four plans and the two `docs/analyses/ERROR_*` entries,
   each with `source_file` pointing at the real markdown. Edges: ADR
@@ -109,6 +109,9 @@ then E2 + E3 (graph depth + drift), then E5–E8 (rituals), E9 records the decis
   files), plus a new `tools/Check-GraphDrift.ps1` (verifies the hashes, clean
   error listing stale files) and a new `test/GraphDrift.Tests.ps1` (Pester:
   `sources.sha256` matches the working tree).
+- **Decided 2026-12-14 (decision 4):** drift is enforced via the Pester suite — the
+  graph-diff drift test fails on a stale graph; `Check-GraphDrift.ps1` is the manual
+  pre-commit check.
 - **Consumed by:** the Pester suite — a code change that invalidates the graph
   fails the test suite until `build_pipeline_graph.py` is re-run and
   `sources.sha256` refreshed (commands already in the graph README).
@@ -155,7 +158,8 @@ then E2 + E3 (graph depth + drift), then E5–E8 (rituals), E9 records the decis
   outcomes, unresolved questions / required approvals.
 - **Consumed by:** at a task boundary the agent writes the handoff note to the
   session scratchpad (ephemeral, never committed — no PII, no row data); the
-  next session reads it as the top of layer 5 before acting.
+  next session reads it as the top of layer 5 before acting. **Decided
+  2026-12-14 (decision 5):** scratchpad only — no `docs/sessions/` in the repo.
 - **Acceptance:** template exists; one real handoff note produced per the
   template in a pilot task.
 
@@ -172,9 +176,9 @@ then E2 + E3 (graph depth + drift), then E5–E8 (rituals), E9 records the decis
 
 ### E8 — Tooling decision ADR (records this spec)
 
-- **Target:** `docs/adr/0010-ai-knowledge-layers.md` (number to confirm, open question 6)
-  — created when this spec is
-  accepted. Records: curated local graphify graphs + layered markdown docs are the
+- **Target:** `docs/adr/0010-ai-knowledge-layers.md` (number confirmed, decision 6) —
+  written when the accepted spec is implemented. Records: curated local graphify
+  graphs + layered markdown docs are the
   knowledge layer; Neo4j/cloud/Eduba rejected (see table above); graphify-out
   ephemeral; GitNexus deferred to BACKLOG.
 - **Consumed by:** any future session researching "should we add a graph DB?" —
@@ -208,7 +212,7 @@ the two specs separate but cross-linked; do not merge them.
 - Context7 MCP for iText docs — optional, only when online; the vendored
   `lib/` + ADRs remain the offline source of truth.
 
-## Open questions for the human
+## Open questions for the human (answered 2026-12-14 — decisions below)
 
 1. Approve this spec together with `docs/specs/delegation-workflow.md` — they are
    cross-linked (see above)?
@@ -223,3 +227,19 @@ the two specs separate but cross-linked; do not merge them.
    under `docs/sessions/` for cross-session visibility?
 6. ADR numbering: this spec → ADR 0010, delegation workflow → ADR 0011 (as in
    BACKLOG P3) — confirm?
+
+**Decisions (human, 2026-12-14):**
+
+1. **Both specs approved** — this spec and `docs/specs/delegation-workflow.md`
+   together; they stay separate but cross-linked.
+2. **E1 remainder approved** — the `AGENTS.md` edit adding `docs/graphs/`,
+   `docs/analyses/` and the `graphify-out/` policy is approved.
+3. **E2: one graph** — extend the single curated graph with decision nodes; no
+   separate `docs/graphs/decisions/` graph.
+4. **E3: enforced in the suite** — drift is enforced via Pester; the graph-diff
+   drift test is `test/GraphDrift.Tests.ps1` (fails on a stale graph), plus
+   `tools/Check-GraphDrift.ps1` for manual checks.
+5. **E6: scratchpad only** — handoff notes live in the session scratchpad, never
+   committed under `docs/sessions/`.
+6. **ADR numbering confirmed** — this spec becomes ADR 0010; the delegation
+   workflow becomes ADR 0011 (BACKLOG P3).

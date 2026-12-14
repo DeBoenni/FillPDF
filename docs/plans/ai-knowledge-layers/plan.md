@@ -2,10 +2,10 @@
 
 ## Status
 
-**Planning — 2026-12-14. DRAFT, awaiting human review — do not implement before the
-spec is approved.** Spec: `docs/specs/ai-knowledge-layers-and-graphs.md` (DRAFT,
-updated 2026-12-14 with the status table reflecting the `.vibe/` update).
-Cross-linked spec: `docs/specs/delegation-workflow.md` (DRAFT, who does the work).
+**Approved — 2026-12-14, implementation ON HOLD until the human starts it.** Spec:
+`docs/specs/ai-knowledge-layers-and-graphs.md` (Accepted 2026-12-14; decisions locked
+at the bottom of the file; becomes ADR 0010). Cross-linked spec:
+`docs/specs/delegation-workflow.md` (Accepted 2026-12-14; becomes ADR 0011).
 
 This branch (`feature/output-file-name-template`) merges to `master` only after the
 AI-workflow extension is finished and a human approves the merge (existing human hold,
@@ -34,7 +34,7 @@ Remaining work = the open extension points of the spec. Priority: E1 + E4 remain
 
 ## Phases
 
-### Phase 1 — E1 remainder: knowledge map in AGENTS.md
+### Phase 1 — E1 remainder: knowledge map in AGENTS.md (approved 2026-12-14, decision 2)
 
 - [ ] Add `docs/graphs/`, `docs/analyses/` and the `graphify-out/` policy (ephemeral,
       gitignored, rebuild per session; committed graph lives in `docs/graphs/`) to the
@@ -57,7 +57,7 @@ Remaining work = the open extension points of the spec. Priority: E1 + E4 remain
 - [ ] Extend `test/Vibe-Config.Tests.ps1`: assert AGENTS.md names the new reference
 - Verification: every command in the reference runs as written
 
-### Phase 3 — E2: decision/incident nodes in the one curated graph
+### Phase 3 — E2: decision/incident nodes in the one curated graph (decided 2026-12-14, decision 3: single graph, no separate `docs/graphs/decisions/`)
 
 - [ ] Extend `docs/graphs/fillpdf-pipeline/build_pipeline_graph.py`: nodes
       (`file_type: "decision"`) for ADR 0001–0009, the accepted spec(s), the plans and
@@ -69,13 +69,14 @@ Remaining work = the open extension points of the spec. Priority: E1 + E4 remain
 - [ ] Assert in the drift tests (Phase 4) that every node's `source_file` exists
 - Verification: rebuild byte-identical; GRAPH_REPORT lists the new community
 
-### Phase 4 — E3: drift automation
+### Phase 4 — E3: drift automation (decided 2026-12-14, decision 4: enforced via the Pester suite)
 
 - [ ] Widen `docs/graphs/fillpdf-pipeline/sources.sha256` to all `functions/*.ps1`,
       `FillPdf.ps1` and `docs/adr/*.md`
 - [ ] Add `tools/Check-GraphDrift.ps1` (verify hashes, clean error listing stale files)
-- [ ] Add `test/GraphDrift.Tests.ps1` (pattern after `Vibe-Config.Tests.ps1`: optional
-      guard so the suite stays green in exports without the graph)
+- [ ] Add `test/GraphDrift.Tests.ps1` — the graph-diff drift test: fails on a stale
+      graph (pattern after `Vibe-Config.Tests.ps1`: optional guard so the suite stays
+      green in exports without the graph)
 - Verification: tamper one function file → test fails; refresh → passes; full
       Pester suite green
 
@@ -91,7 +92,7 @@ Remaining work = the open extension points of the spec. Priority: E1 + E4 remain
       path it names exists
 - Verification: Pester suite green
 
-### Phase 6 — E6: session handoff template
+### Phase 6 — E6: session handoff template (decided 2026-12-14, decision 5: scratchpad only)
 
 - [ ] Add `.vibe/references/session-handoff-template.md` implementing the
       `context-engineering` "Restartable Session Boundaries" contract (scope/decisions,
@@ -104,8 +105,8 @@ Remaining work = the open extension points of the spec. Priority: E1 + E4 remain
 
 - [ ] Add the header rule to `docs/BACKLOG.md`: an item that starts work needs
       `docs/specs/<slug>.md` (DRAFT) + `docs/plans/<slug>/plan.md` first
-- [ ] On human acceptance of the specs: write ADR 0010 (this spec; number per open
-      question 6) and let the delegation workflow become ADR 0011 (BACKLOG P3 entry)
+- [ ] Write ADR 0010 for this spec (number confirmed 2026-12-14, decision 6) and let
+      the delegation workflow become ADR 0011 (BACKLOG P3 entry)
 - Verification: ADRs follow the 0001–0009 format; BACKLOG entries updated
 
 ### Phase 8 — E9: deferred
@@ -115,10 +116,13 @@ Remaining work = the open extension points of the spec. Priority: E1 + E4 remain
 
 ## Human gates
 
-1. **Approve both specs** (`ai-knowledge-layers-and-graphs.md`,
-   `delegation-workflow.md`) — unlocks Phases 1–7. Answers needed for the six open
-   questions at the bottom of the spec.
-2. **Merge gate**: `feature/output-file-name-template` → `master` only after human
+1. **Spec approval — PASSED 2026-12-14.** Both specs accepted; the six open questions
+   are answered at the bottom of `docs/specs/ai-knowledge-layers-and-graphs.md`
+   (E1 approved; one graph for E2; Pester-enforced graph-diff test for E3; scratchpad
+   only for E6; ADR 0010/0011 numbering confirmed).
+2. **Implementation start — OPEN.** The specs are approved but this plan is not
+   started; begin Phases 1–7 only on the human's explicit go.
+3. **Merge gate**: `feature/output-file-name-template` → `master` only after human
    approval (existing hold).
 
 ## Verification (standing)
