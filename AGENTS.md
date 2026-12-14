@@ -17,13 +17,19 @@ network access at runtime.
   `test/test-data/test_Notenzeugnis.xlsx` and `test/test-mapping/mapping_Notenzeugnis.json`
   for the XLSX path (needs `ImportExcel`).
 - Extended mapping (ADR 0007): `-Mapping`/`-Data` also take a raw JSON string or an object,
-  and there is a new `-Variables` for per-run values, e.g.
-  `pwsh -File FillPdf.ps1 -Template t.pdf -Data $rows -Mapping @{ 'Schulname' = @{ variable = 'SchoolName' }; 'Datum' = @{ column = 'AusgDatum'; dateFormat = 'dd.MM.yyyy' } } -Variables @{ SchoolName = 'Grundschule' } -OutputDir out`.
+  and there is a new `-Variables` for per-run values. Object inputs only work when
+  `FillPdf.ps1` runs in the calling process (ADR 0006), so call it in-process, e.g.
+  `& ./FillPdf.ps1 -Template t.pdf -Data $rows -Mapping @{ 'Schulname' = @{ variable = 'SchoolName' }; 'Datum' = @{ column = 'AusgDatum'; dateFormat = 'dd.MM.yyyy' } } -Variables @{ SchoolName = 'Grundschule' } -OutputDir out`.
+  Across a `pwsh -File` process boundary objects are stringified and rejected — pass a JSON
+  string (`-Mapping ($mapping | ConvertTo-Json -Depth 10 -Compress)`) or a file path instead.
+  Full guide with examples and constraints: `docs/mapping.md`.
 - Run the main script's smoke test: `pwsh -File test/test_FillPDF.ps1` — runs `FillPdf.ps1`
   in a temp dir and asserts exit codes, written PDFs and the field values read back.
 - Run unit tests (Pester 5.7.1; Pester 6 is not supported): pin the version and run the suite in a
   fresh process — `pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test"` — see
-  `.vibe/references/testing-patterns.md`.
+  `.vibe/references/testing-patterns.md`. `test/Vibe-Config.Tests.ps1` guards the optional `.vibe/`
+  config (it discovers zero tests when `.vibe/` is absent); to skip it explicitly:
+  `Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1'` (see `docs/testing.md`).
 - PowerShell 7+ is required everywhere (`#Requires -Version 7.0`).
 
 ## Layout
@@ -211,15 +217,52 @@ the rest is used on demand:
   - Not applicable here and intentionally not shipped as references: web accessibility, web
     performance, service observability, web orchestration patterns.
 - **`.vibe/agents/`** — three persona definitions (`code-reviewer.md`, `security-auditor.md`,
-  `test-engineer.md`). Vibe does not auto-load markdown personas (it expects TOML profiles),
-  so to use one: read the file and spawn a child agent, passing the file's contents as the
-  child's instructions. The child returns a report; the main session presents it to the user.
-  Personas never invoke other personas — recommendations go in the report.
+  `test-engineer.md`) plus matching TOML subagent profiles (`code-reviewer.toml`,
+  `security-auditor.toml`, `test-engineer.toml`, each `agent_type = "subagent"`). Vibe loads
+  the TOML files (project-local `.vibe/` is read only when the folder is trusted); their
+  `instructions` just point at the `.md` file, so the markdown stays the single source of
+  truth. To use a persona manually, read the `.md` and spawn a child agent passing its
+  contents as the child's instructions; as a subagent, the model spawns it by config name
+  (`code-reviewer`, `security-auditor`, `test-engineer`). The reviewer and auditor profiles
+  disable `write_file`/`edit` and pin the shell tools to `permission = "ask"`, so they are
+  report-only even under an auto-approve session; `test-engineer` keeps the full tool set
+  because it writes `test/*.Tests.ps1` and runs Pester. The child returns a report; the main
+  session presents it to the user. Personas never invoke other personas — recommendations
+  go in the report.
+- **Built-in `explore` subagent** — Vibe's read-only exploration subagent (shell grep plus
+  file reading and skill loading). It is spawned by the model, not selectable as the session
+  agent. Approach: delegate codebase searches to it ("find all callers of `ConvertTo-FieldMap`",
+  "which ADRs constrain `Set-PdfFormFields`") and keep only its answer in the main context,
+  instead of loading grep/read output into the main session. Use the TOML personas above for
+  judgment work (review, audit, test design) that needs a report back.
+- **Delegation and sessions** — which mechanism when: child agent / TOML subagent for subtasks,
+  searches and reviews inside the current session; `start_session` (attached, `new_worktree`)
+  for independent parts that need their own branch/PR; small coherent changes stay in the main
+  session. Full decision table, pitfalls and the enforcing hooks:
+  `.vibe/references/delegation-workflow.md` (spec draft: `docs/specs/delegation-workflow.md`).
+- **`.vibe/hooks.toml`** + **`.vibe/hooks/`** — project hooks (loaded only when this folder is
+  trusted; helper scripts run in a fresh pwsh per event):
+  - `session-context` (`session_start`) — injects branch + `git status` as context into new sessions
+  - `pester-after-test-engineer` (`post_agent`, match `test-engineer`) — runs the Pester suite
+    after each test-engineer subagent turn and reports pass/fail counts
+  - `review-verdict-notice` (`post_agent`, match `code-reviewer`/`security-auditor`) — surfaces
+    REQUEST CHANGES / CRITICAL verdicts as a system message
+  - `guard-shell` (`pre_tool` on bash/git_bash/process_start, applies to subagents too) — denies
+    force pushes, writes into `lib/` (ADR 0001), `Invoke-Expression`/`iex`, `Install-Module`
+    (ADR 0003) and `rm -rf` of the working tree; known false positive: grepping for the literal
+    string `Invoke-Expression` is denied too — use a character class (`Invoke[-]Expression`)
+  - `validate-subagent-spawn` (`pre_tool` on `agents_spawn`) — only `explore` or the persona
+    config names may be spawned by name, and every spawn message must state task + expected report
+  - `guard-git-commit-push` (`pre_tool` on shell tools) — denies commits staging `out/`, `*.nupkg`,
+    logs or real PDFs/data outside `test/`, and any push targeting `master` (PR + human approval)
+  - all hook behavior is covered by `test/Vibe-Config.Tests.ps1`
 - **`.vibe/references/`** — read when relevant:
   - `security-checklist.md` — CLI/PowerShell security checklist for this tool
   - `testing-patterns.md` — Pester patterns + the existing harness, with commands
   - `definition-of-done.md` — the standing bar every change must clear (tests pass, docs/ADR
     updated, security reviewed, human approval before merge)
+  - `delegation-workflow.md` — when to use a subagent vs. a separate session, and which hooks
+    enforce it
 
 ### Removed on purpose
 

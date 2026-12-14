@@ -28,7 +28,7 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 | P0 | 0 |
 | P1 | 0 |
 | P2 | 1 |
-| P3 | 4 |
+| P3 | 5 |
 | P4 | 0 |
 
 ---
@@ -73,10 +73,37 @@ Nichts zu tun
 
 ## Dokumentation
 
-Noch keine Ideen.
+- 🟣 [P3|S] ADR 0011 zum Delegation-Workflow erstellen und Agenten-/Hook-Dokumentation abschließen
+  - Spec `docs/specs/delegation-workflow.md` (DRAFT, Entscheidungen zu 40-Zeichen-Spawn-Meldung und
+    master-Push-Verbot bereits beschlossen) nach allgemeiner Bestätigung, dass Agenten und Hooks
+    funktionieren, in ADR 0011 überführen. Agenten (`.vibe/agents/*.toml`) und Hooks
+    (`.vibe/hooks.toml`) sind durch `test/Vibe-Config.Tests.ps1` abgedeckt (aktuell 35 Tests, grün);
+    in künftigen Feature-Zyklen weiter testen, ADR bei Bedarf anpassen.
+  - Dokumentation des Agenten-/Hook-Setups bei der Gelegenheit prüfen und vervollständigen:
+    `AGENTS.md` (Abschnitte `.vibe/agents/`, `explore`, Delegation, Hooks), `.vibe/references/delegation-workflow.md`.
 
 ---
 
 ## Technisches
 
 - 🟣 [P3] ImportExcel Modul zu lib hinzufügen?
+
+---
+
+## Completed
+
+Abgeschlossene Einträge werden nicht gelöscht, sondern hierher verschoben — mit Verweis auf die
+verbindliche Dokumentation (ADR / Spec / Plan), in der die Entscheidung festgehalten ist.
+
+- Vendored NuGet-Pakete in `lib/` mit `Import-iText` → ADR 0001
+- XLSX-Eingabe über das externe Modul `ImportExcel` (erste Arbeitsmappe, nur `.xlsx`) → ADR 0003
+- Reparatur der Textgrundlinie in Auswahlfeldern (`/Ch`-Appearances nach `SetValue`) → ADR 0005,
+  Plan `docs/plans/choice-field-appearance-repair/plan.md` (abgeschlossen)
+- Unterstütztes Runtime auf pwsh 7.6 LTS (.NET 10) gepinnt, In-Process-Ausführung → ADR 0006
+- Erweiterte Mapping-Syntax: Objekte für `-Mapping`/`-Data`/`-Variables`, Quellen
+  `column`/`variable`/`env`/`value`/`concat`/`counter` plus `dateFormat`/`separator`/`map` →
+  ADR 0007, Plan `docs/plans/extended-mapping/plan.md` (abgeschlossen)
+- Benutzerdefinierte Ausgabedateinamen über reservierten `_fileName`-Schlüssel + `counter` →
+  ADR 0009, Spec `docs/specs/output-file-name-template.md`, Plan
+  `docs/plans/output-file-name-template/plan.md` (implementiert; Merge hält bis zur Freigabe
+  durch einen Menschen an)

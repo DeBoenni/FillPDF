@@ -108,6 +108,29 @@ Pester sucht unter `test/` nach Dateien mit dem Namensschema:
 
 Ein erfolgreicher Lauf endet ohne fehlgeschlagene Tests.
 
+### Vibe-Konfigurationstests (`Vibe-Config.Tests.ps1`)
+
+`test/Vibe-Config.Tests.ps1` prüft nicht den Produktivcode, sondern die Vibe-Konfiguration des
+Projekts: die Agenten-Profile unter `.vibe/agents/` (TOML vorhanden, `agent_type = "subagent"`,
+Verweis auf die Persona-`.md`, report-only-Personas ohne Schreibrechte), die Deklarationen in
+`.vibe/hooks.toml` (Hook-Kommandos verweisen auf existierende Skripte) und das Verhalten der
+Hook-Skripte (z. B. die Deny/Allow-Matrix des Shell-Guards) anhand von Beispiel-Payloads. Dafür
+werden nur PowerShell-Bordmittel benötigt.
+
+Das `.vibe/`-Verzeichnis ist für die Produktivtests optional. Fehlt es (z. B. in einem Export des
+Repos ohne KI-Setup), registriert `Vibe-Config.Tests.ps1` zur Discovery-Zeit keine Tests — der Lauf
+bleibt grün. Wer `.vibe/` hat, die Konfigurationstests aber gezielt überspringen möchte:
+
+```powershell
+Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1'
+```
+
+bzw. im frischen Prozess:
+
+```powershell
+pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1' -Output Detailed"
+```
+
 ### Einzelne Testdatei
 
 Während der Entwicklung kann eine einzelne Testdatei ausgeführt werden:
@@ -209,6 +232,7 @@ test/
 | Bereich | Zweck |
 |---|---|
 | `*.Tests.ps1` | Pester-Tests für Funktionen, Integrationspunkte und Regressionen |
+| `Vibe-Config.Tests.ps1` | Konfigurationstests für `.vibe/` (Agenten-Profile, Hooks); optional, siehe „Vibe-Konfigurationstests“ |
 | `test_FillPDF.ps1` | Smoke-Test des vollständigen CLI-Ablaufs |
 | `pdf-templates/` | synthetische PDF-Vorlagen |
 | `test-data/` | synthetische CSV- und XLSX-Testdaten |
@@ -836,6 +860,9 @@ Invoke-Pester `
     -Path ./test `
     -TestName 'loads assemblies' `
     -Output Detailed
+
+# Suite ohne die Vibe-Konfigurationstests (z. B. ohne .vibe/-Verzeichnis im Export)
+Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1'
 
 # Smoke-Test
 pwsh -File test/test_FillPDF.ps1

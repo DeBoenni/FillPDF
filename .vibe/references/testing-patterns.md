@@ -38,11 +38,16 @@ transfer to any ecosystem.
   ```powershell
   Install-Module Pester -Scope CurrentUser -Force -RequiredVersion 5.7.1    # once, requires pwsh 7
   Invoke-Pester -Path ./test -Output Detailed                               # full suite
+  Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1'         # suite without the .vibe config tests
   Invoke-Pester -Path ./test/Set-PdfFormFields.Tests.ps1                    # single file
   Invoke-Pester -Path ./test -TestName 'loads assemblies'                   # single It block
   ```
 
   Every test file starts with `#Requires -Version 7.0`.
+
+  `Vibe-Config.Tests.ps1` guards the `.vibe/` config itself (agent TOMLs, hooks.toml, hook
+  scripts). The `.vibe/` directory is optional: when it is absent, that file discovers zero
+  tests instead of failing, so the suite stays green without the AI setup (see `docs/testing.md`).
 
   `Read-ExcelData.Tests.ps1` additionally needs the `ImportExcel` module, because it creates its
   workbooks with `Export-Excel` from that module; without it those tests fail
