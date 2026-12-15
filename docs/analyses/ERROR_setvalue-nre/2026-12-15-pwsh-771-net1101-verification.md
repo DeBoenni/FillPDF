@@ -183,4 +183,14 @@ Resolution note in `2026-11-27-setvalue-nre.md`, optional exact-11.0.0 rejection
   the probe); Pester 5.7.1's `Invoke-Pester` overwrites `$P` in the caller scope (the
   Pester loop variable is therefore not named `$p`); the 25-row temp workbook must be
   exported **without** `-NoHeader` or the first data row comes back as duplicate headers.
+
+**Follow-up (implemented 2026-12-16 on `feature/pwsh-771-supported-runtime`, commit
+`5ebaefe`; merge to `master` pending human approval):** ADR 0012
+(`docs/adr/0012-support-pwsh-771-net1101-plus.md`, ADR 0006 superseded in part), spec
+`docs/specs/pwsh-771-supported-runtime.md`, plan
+`docs/plans/pwsh-771-supported-runtime/plan.md`, startup guard
+`functions/Test-SupportedRuntime.ps1` + tests, supported-runtime sections in `AGENTS.md`,
+`README.md`, `READMEs/README.de.md`, `docs/testing.md`, `docs/de/testing.md`, the
+Resolution note in `2026-11-27-setvalue-nre.md`, BACKLOG entries (EN/DE) and the curated
+graph (`docs/graphs/fillpdf-pipeline/`).
  

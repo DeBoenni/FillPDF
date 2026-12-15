@@ -90,6 +90,8 @@ docs/graphs/
                              # graph.html, GRAPH_REPORT.md, sources.sha256 drift file)
 docs/analyses/
   ERROR_*/                   # error/incident analyses with probe scripts — read first when debugging
+docs/ai-workflow/            # human-only visualization pages (HTML) — agents do not read, load or
+                             # modify them; see the exclusion note in the Knowledge map
 docs/BACKLOG.md              # feature ideas and enhancements under consideration
 tools/
   Check-GraphDrift.ps1       # manual pre-commit drift check for the curated graph (sources.sha256)
@@ -124,6 +126,9 @@ gitignored ephemeral dir) — enforced by `test/Vibe-Config.Tests.ps1`.
   by config name.
 - `graphify-out/` — ephemeral full-repo graph for ad-hoc whole-repo questions (via the
   `graphify`/`understand-*` skills); gitignored, rebuilt per session, never committed.
+- Not AI knowledge: `docs/ai-workflow/` — human-only visualization pages (HTML) for onboarding
+  humans to the AI workflow. Agents do not read, load or update these files; they are not part of
+  the per-task load order in `.vibe/references/ai-workflow.md`.
 
 ## Conventions
 
@@ -168,12 +173,14 @@ gitignored ephemeral dir) — enforced by `test/Vibe-Config.Tests.ps1`.
   `-OutputDir`. `counter` (start, optional `pad`) is valid in any entry and resolves to
   `start + rowIndex - 1`. Without `_fileName` the naming stays `<TemplateName>_filled_<Row>.pdf`;
   a within-run name collision is a hard error.
-- **Supported runtime (ADR 0006)**: PowerShell 7.6 LTS (.NET 10), enforced via
-  `#Requires -Version 7.6`. On .NET 11 (pwsh 7.7) iText can throw
-  NullReferenceExceptions from a JIT miscompilation after enough layout calls
-  (analysis: `docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`), so
-  runs execute in-process and must not be moved to .NET 11 until the runtime fix
-  ships. `-EncodingName` applies to CSV paths only.
+- **Supported runtime (ADR 0006, ADR 0012)**: PowerShell 7.6 LTS (.NET 10) or pwsh 7.7.1+
+  (.NET 11.0.1+), enforced via `#Requires -Version 7.6` plus a startup check
+  (`Test-SupportedRuntime` in `FillPdf.ps1`) that rejects exactly .NET 11.0.0 (pwsh 7.7.0) —
+  there iText can throw NullReferenceExceptions from a JIT miscompilation after enough
+  layout calls (analysis: `docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`;
+  upstream fix dotnet/runtime #137392 shipped in .NET 11.0.1 and was verified by the
+  2026-12-15 experiment `docs/analyses/ERROR_setvalue-nre/2026-12-15-pwsh-771-net1101-verification.md`).
+  Runs execute in-process on both supported lines. `-EncodingName` applies to CSV paths only.
 - **Choice-field baselines**: after `SetValue`, `Set-PdfFormFields` calls
   `Update-ChoiceFieldAppearances`, which rewrites negative first-`Td` baselines in `/Ch`
   appearance streams to the metric-centered position (guarded by `y < 0` and
@@ -230,8 +237,10 @@ error messages without stack traces or row data; inputs are not size-capped — 
 - Unit tests: Pester 5.x is required; Pester 6 is not supported. The test suite uses Pester 5 assertion
   syntax (Should -Be, Should -Throw, etc.). A bare `Invoke-Pester` loads the newest installed Pester, so
   always pin first (`Import-Module Pester -RequiredVersion 5.7.1`) and run each suite pass in a fresh
-  pwsh process — a long-lived session can fail process-wide with iText `SetValue` NREs (ADR 0004, see
-  `docs/analyses/ERROR_setvalue-nre/`). In test files, dot-source shared functions in one top-level
+  pwsh process — on the supported runtimes repeated in-process passes are verified safe (ADR 0012,
+  2026-12-15 experiment: 3 consecutive passes in one pwsh 7.7.1 process), and a fresh process keeps
+  runs isolated from any regression (the old process-wide `SetValue` NREs occurred only on .NET 11.0.0,
+  which is now rejected at startup — ADR 0006). In test files, dot-source shared functions in one top-level
   `BeforeAll` and use a single `BeforeAll` per `Describe` (Pester 5 runs only one `BeforeAll` per block).
   See .vibe/references/testing-patterns.md.
   Tests use the real iText from `lib/` and temp output dirs — never mock iText, never write into `out/`.

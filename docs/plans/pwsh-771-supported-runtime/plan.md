@@ -28,13 +28,14 @@ record. Update them as work proceeds.
       byte-identical `graph.json`; 49 nodes / 75 edges), `sources.sha256` regenerated
       (29 entries); `tools/Check-GraphDrift.ps1` OK; full Pester suite 197/197 green in a
       fresh pwsh 7.7.1 process; smoke harness `test_FillPDF.ps1` all checks passed.
-- [ ] Task 7 — user docs + knowledge layer: `README.md`, `READMEs/README.de.md`,
+- [x] Task 7 — user docs + knowledge layer: `README.md`, `READMEs/README.de.md`,
       `docs/testing.md`, `docs/de/testing.md`, `.vibe/references/testing-patterns.md`,
       `AGENTS.md` (supported-runtime + testing bullets), Resolution note in
       `docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`, BACKLOG completed
       entries (EN `docs/BACKLOG.md`, DE `docs/de/BACKLOG.md`), follow-up note in the
-      experiment file.
-- [ ] Task 8 — commit Tasks 3–7 on this branch; present evidence + diff.
+      experiment file. Full Pester suite re-run after these edits: 197/197 green.
+- [x] Task 8 — committed on this branch (code/ADR/graph commit `5ebaefe`, docs commit
+      follows); evidence presented to the human; `master` merge awaits approval.
 
 ## Human gates (blocking; approval is never assumed)
 

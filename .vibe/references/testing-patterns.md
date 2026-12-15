@@ -31,9 +31,11 @@ transfer to any ecosystem.
   This repository currently targets Pester 5. Pester 6 is not supported because the test suite uses the Pester 5 assertion syntax (Should -Be, Should -Throw, etc.).
   The verified/recommended version is Pester 5.7.1.
   A bare `Invoke-Pester` loads the newest installed Pester (6.x if present), so pin the version first with
-  `Import-Module Pester -RequiredVersion 5.7.1`. Run each suite pass in a fresh pwsh process: a long-lived
-  session can fail process-wide with iText `SetValue` NREs after a few runs (known iText/.NET 11 JIT issue,
-  ADR 0004, see docs/testing.md and docs/analyses/ERROR_setvalue-nre/).
+  `Import-Module Pester -RequiredVersion 5.7.1`. Run each suite pass in a fresh pwsh process. On the supported
+  runtimes (pwsh 7.6 LTS / .NET 10 and pwsh 7.7.1+ / .NET 11.0.1+, ADR 0012) repeated in-process passes are
+  verified safe (2026-12-15 experiment: 3 consecutive passes in one pwsh 7.7.1 process); .NET 11.0.0
+  (pwsh 7.7.0) is rejected at startup — there a long-lived session could fail process-wide with iText `SetValue`
+  NREs (ADR 0006, see docs/testing.md and docs/analyses/ERROR_setvalue-nre/).
 
   ```powershell
   Install-Module Pester -Scope CurrentUser -Force -RequiredVersion 5.7.1    # once, requires pwsh 7

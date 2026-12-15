@@ -109,11 +109,14 @@ For detailed output:
 Invoke-Pester -Path ./test -Output Detailed
 ```
 
-**Note:** run the suite in a fresh pwsh process each time, not repeatedly in the same
-interactive session. Due to a known iText/.NET 11 JIT bug (see
-`docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`, ADR 0004), a long-lived
-process can fail process-wide with a `NullReferenceException` in `SetValue` after a few
-test runs; a new process is error-free again. Fresh process per run:
+**Note:** run the suite in a fresh pwsh process each run (one-liner below). On the
+supported runtimes — pwsh 7.6 LTS (.NET 10) and pwsh 7.7.1+ (.NET 11.0.1+), ADR 0012 —
+repeated in-process runs are verified safe (2026-12-15 experiment: 3 consecutive
+`Invoke-Pester` passes in one pwsh 7.7.1 process, all green); a fresh process per run
+remains the recommended isolation. The old caveat applied to .NET 11.0.0 (pwsh 7.7.0),
+which is now rejected at startup: there a long-lived process could fail process-wide with
+a `NullReferenceException` in `SetValue` (see
+`docs/analyses/ERROR_setvalue-nre/` and ADR 0006). Fresh process per run:
 
 ```powershell
 pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -Output Detailed"

@@ -214,3 +214,16 @@ are drafted next to this document
 The runtime pin can be relaxed once a fixed .NET 11 servicing runtime
 (dotnet/runtime #137392) or a null-safe iText release is confirmed.
 
+**Update 2026-12-16:** that condition is now met and verified. The fix
+(dotnet/runtime #137392, merged into `release/11.0` on 2026-11-13, servicing-approved)
+shipped in **.NET 11.0.1** (2026-12-08 wave), which pwsh **7.7.1** bundles (coreclr
+11.0.126.57004). The verification experiment
+(`2026-12-15-pwsh-771-net1101-verification.md`, same directory) ran GREEN on exactly that
+runtime: zero NREs across 60 deterministic trigger probes (incl.
+`DOTNET_TieredCompilation=0`, which failed at the first layout call on 11.0.0), 30
+read-back-verified in-process fills, 9 XLSX runs and 9 consecutive in-process
+`Invoke-Pester` passes (191/191 each) across 3 fresh processes. ADR 0012 therefore relaxes
+the pin: pwsh 7.6 LTS (.NET 10) **and** pwsh 7.7.1+ (.NET 11.0.1+) are supported, while
+exactly .NET 11.0.0 (pwsh 7.7.0) is rejected at startup by `Test-SupportedRuntime`
+(`FillPdf.ps1`). In-process execution (ADR 0006) is unchanged.
+

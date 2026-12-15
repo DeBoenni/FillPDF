@@ -43,10 +43,10 @@ Not included:
 
 ## Requirements
 
-- PowerShell 7.6 LTS or newer (`#Requires -Version 7.6`). Verified with pwsh 7.6.10 on
-  Windows; other platforms are untested. On .NET 11 (pwsh 7.7) iText can crash due to a
-  runtime JIT bug (see `docs/analyses/ERROR_setvalue-nre/` and ADR 0006), so pwsh 7.6 LTS
-  is pinned as the runtime.
+- PowerShell 7.6 LTS or 7.7.1+ (`#Requires -Version 7.6`). Verified with pwsh 7.6.10 and
+  pwsh 7.7.1 (.NET 11.0.1) on Windows; other platforms are untested. Exactly .NET 11.0.0
+  (pwsh 7.7.0) is rejected at startup: its runtime JIT bug can crash iText (see
+  `docs/analyses/ERROR_setvalue-nre/` and ADR 0012).
 - For CSV data files nothing else: the iText assemblies and their dependencies are
   loaded from `lib/`.
 - For XLSX data files additionally the PowerShell module `ImportExcel`. If it is missing,

@@ -98,7 +98,7 @@ Für eine ausführliche Ausgabe:
 Invoke-Pester -Path ./test -Output Detailed
 ```
 
-**Hinweis:** Die Suite in einem jeweils frischen pwsh-Prozess ausführen, nicht wiederholt in derselben interaktiven Session. Aufgrund eines bekannten iText-/NET-11-JIT-Fehlers (siehe `docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md`, ADR 0004) kann ein langlebiger Prozess nach einigen Testläufen prozessweit mit `NullReferenceException` in `SetValue` ausfallen; ein neuer Prozess ist wieder fehlerfrei. Frischer Prozess pro Lauf:
+**Hinweis:** Die Suite pro Lauf in einem frischen pwsh-Prozess ausführen (One-Liner unten). Auf den unterstützten Laufzeiten — pwsh 7.6 LTS (.NET 10) und pwsh 7.7.1+ (.NET 11.0.1+), ADR 0012 — sind wiederholte In-Process-Läufe verifiziert sicher (Experiment 2026-12-15: 3 aufeinanderfolgende `Invoke-Pester`-Durchläufe in einem pwsh-7.7.1-Prozess, alle grün); ein frischer Prozess pro Lauf bleibt die empfohlene Isolation. Der alte Warnhinweis galt für .NET 11.0.0 (pwsh 7.7.0), das inzwischen beim Start abgelehnt wird: Dort kann ein langlebiger Prozess prozessweit mit `NullReferenceException` in `SetValue` ausfallen (siehe `docs/analyses/ERROR_setvalue-nre/` und ADR 0006). Frischer Prozess pro Lauf:
 
 ```powershell
 pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -Output Detailed"

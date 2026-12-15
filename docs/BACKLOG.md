@@ -111,7 +111,12 @@ documentation (ADR / spec / plan) in which the decision is recorded.
 - XLSX input via the external `ImportExcel` module (first worksheet, `.xlsx` only) → ADR 0003
 - Repair of the text baseline in choice fields (`/Ch` appearances after `SetValue`) → ADR 0005,
   plan `docs/plans/choice-field-appearance-repair/plan.md` (completed)
-- Supported runtime pinned to pwsh 7.6 LTS (.NET 10), in-process execution → ADR 0006
+- Supported runtime pinned to pwsh 7.6 LTS (.NET 10), in-process execution → ADR 0006;
+  relaxed 2026-12-16 to pwsh 7.6 LTS / 7.7.1+ (.NET 11.0.1+) with exactly .NET 11.0.0
+  (pwsh 7.7.0) rejected at startup → ADR 0012, spec
+  `docs/specs/pwsh-771-supported-runtime.md`, plan
+  `docs/plans/pwsh-771-supported-runtime/plan.md`, green verification experiment
+  `docs/analyses/ERROR_setvalue-nre/2026-12-15-pwsh-771-net1101-verification.md`
 - Extended mapping syntax: objects for `-Mapping`/`-Data`/`-Variables`, sources
   `column`/`variable`/`env`/`value`/`concat`/`counter` plus `dateFormat`/`separator`/`map` →
   ADR 0007, plan `docs/plans/extended-mapping/plan.md` (completed)

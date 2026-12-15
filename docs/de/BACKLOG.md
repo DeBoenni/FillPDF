@@ -110,7 +110,12 @@ verbindliche Dokumentation (ADR / Spec / Plan), in der die Entscheidung festgeha
 - XLSX-Eingabe über das externe Modul `ImportExcel` (erste Arbeitsmappe, nur `.xlsx`) → ADR 0003
 - Reparatur der Textgrundlinie in Auswahlfeldern (`/Ch`-Appearances nach `SetValue`) → ADR 0005,
   Plan `docs/plans/choice-field-appearance-repair/plan.md` (abgeschlossen)
-- Unterstütztes Runtime auf pwsh 7.6 LTS (.NET 10) gepinnt, In-Process-Ausführung → ADR 0006
+- Unterstütztes Runtime auf pwsh 7.6 LTS (.NET 10) gepinnt, In-Process-Ausführung → ADR 0006;
+  am 2026-12-16 aufgeweicht auf pwsh 7.6 LTS / 7.7.1+ (.NET 11.0.1+), genau .NET 11.0.0
+  (pwsh 7.7.0) wird beim Start abgelehnt → ADR 0012, Spec
+  `docs/specs/pwsh-771-supported-runtime.md`, Plan
+  `docs/plans/pwsh-771-supported-runtime/plan.md`, grünes Verifikationsexperiment
+  `docs/analyses/ERROR_setvalue-nre/2026-12-15-pwsh-771-net1101-verification.md`
 - Erweiterte Mapping-Syntax: Objekte für `-Mapping`/`-Data`/`-Variables`, Quellen
   `column`/`variable`/`env`/`value`/`concat`/`counter` plus `dateFormat`/`separator`/`map` →
   ADR 0007, Plan `docs/plans/extended-mapping/plan.md` (abgeschlossen)
