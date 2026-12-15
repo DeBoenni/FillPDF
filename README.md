@@ -376,6 +376,8 @@ Beide Testläufe müssen vor dem Abschluss einer Verhaltensänderung erfolgreich
 - Jede Verhaltensänderung bekommt einen Test, der ohne sie fehlschlägt; dazu laufen
   `Invoke-Pester -Path ./test` und `pwsh -File test/test_FillPDF.ps1`.
 - Designentscheidungen werden als fortlaufend nummerierte ADRs in `docs/adr/` festgehalten.
+- Das Branching-Modell (`master` als öffentlicher Release-Zweig, `dev` als Integrationszweig,
+  `feature/<slug>` für Arbeit) steht in [docs/branching-model.md](docs/branching-model.md).
 - Pakete unter `lib/` werden nicht gepatcht, sondern als Ganzes ersetzt und gegen die
   `.nupkg.sha512` geprüft (Vorgehen in ADR 0001).
 
@@ -399,3 +401,12 @@ Beide Testläufe müssen vor dem Abschluss einer Verhaltensänderung erfolgreich
 - iText steht unter AGPL v3. Die Lizenzdateien liegen in `lib/itext.9.8.1.1/` (`LICENSE.md`,
   `gnu-agpl-v3.0.md`); wer FillPDF weitergibt oder als Dienst betreibt, muss die Bedingungen
   der AGPL erfüllen.
+
+## Lizenz
+
+FillPDF selbst steht unter der **GNU Affero General Public License v3.0** (AGPL v3) — der
+vollständige Lizenztext liegt in [LICENSE](LICENSE). Das ist bewusst dieselbe Lizenz wie die
+des gebündelten iText (siehe „Sicherheit und Daten“): Wer FillPDF weitergibt, verändert oder
+als Dienst betreibt, muss die Bedingungen der AGPL erfüllen und den Quellcode verfügbar
+machen. Dieses Repository ist die Quelle — die Lizenzdateien der gebündelten Pakete liegen
+jeweils in `lib/<Paket>.<Version>/`.
