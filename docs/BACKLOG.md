@@ -83,15 +83,14 @@ Nichts zu tun
 ## Dokumentation
 
 - 🟠 [P1|M] Branching-Modell definieren und dokumentieren (Voraussetzung für das Public Release)
-  - `master` bleibt der öffentliche, immer grüne Release-Zweig: Code, README und die
-    Benutzerdokumentation in `docs/` sind dort versionsgleich mit den Funktionen.
-  - `dev` als Integrationszweig: `feature/<slug>` → PR nach `dev` → nach Review/Tests PR
-    `dev` → `master`; Branch-Protection auf `master` (PR-Pflicht, ggf. Status-Checks).
-  - `.vibe/` (Agenten-Konventionen, Hooks, Referenzen — Doku-Quelle für Mitentwickler) liegt nur
-    auf `dev`, nicht auf `master`. Konsequenz: `AGENTS.md` darf auf `master` nicht auf `.vibe/`
-    verweisen (entfällt dort oder bleibt selbst `dev`-only).
+  - Ganzes Repo wird public — kein Datei-Split zwischen den Branches nötig; `.vibe/` und
+    `AGENTS.md` bleiben auf `master` und `dev` (Doku-Quelle für Mitentwickler).
+  - `master` bleibt der öffentliche, immer grüne Release-Zweig: Code, README und `docs/`
+    sind dort versionsgleich mit den Funktionen.
+  - `dev` ist reiner Integrationszweig: `feature/<slug>` → PR nach `dev` → nach Review/Tests
+    PR `dev` → `master`; Branch-Protection auf `master` (PR-Pflicht, ggf. Status-Checks).
   - Reihenfolge: Branching-Modell dokumentieren (z. B. `docs/branching-model.md`), dann
-    `.vibe/` von `master` entfernen, dann Visibility auf public stellen.
+    Visibility auf public stellen.
 
 ---
 
