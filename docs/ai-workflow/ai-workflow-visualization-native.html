@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FillPDF &mdash; AI workflow explained (native HTML version)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --line: #e2e8f0;
+    --accent: #4f46e5;
+    --accent-soft: #eef2ff;
+    --amber: #b45309;
+    --amber-soft: #fef3c7;
+    --radius: 14px;
+    --shadow: 0 1px 2px rgba(15, 23, 42, .06), 0 8px 24px rgba(15, 23, 42, .08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Inter", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .hero {
+    background: linear-gradient(135deg, #312e81 0%, #4f46e5 55%, #0891b2 100%);
+    color: #fff;
+    padding: 3rem 1.5rem 2.4rem;
+  }
+  .hero-inner { max-width: 1080px; margin: 0 auto; }
+  .badge {
+    display: inline-block;
+    background: var(--amber-soft);
+    color: var(--amber);
+    font-weight: 700;
+    font-size: .75rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: .25rem .7rem;
+    border-radius: 999px;
+    margin-bottom: .9rem;
+  }
+  .hero h1 { margin: 0 0 .5rem; font-size: 2rem; line-height: 1.2; }
+  .hero p { margin: 0; max-width: 46rem; color: #e0e7ff; }
+  nav.toc {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: rgba(255, 255, 255, .92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav.toc-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: .6rem 1.5rem;
+    display: flex;
+    gap: .5rem;
+    flex-wrap: wrap;
+  }
+  nav.toc a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    padding: .3rem .75rem;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: #fff;
+  }
+  nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+  main { max-width: 1080px; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; }
+  section.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 1.6rem 1.8rem 1.4rem;
+    margin: 1.6rem 0;
+  }
+  .kicker {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 0 0 .2rem;
+  }
+  h2 { margin: 0 0 .7rem; font-size: 1.35rem; line-height: 1.3; }
+  .callout {
+    background: var(--accent-soft);
+    border-left: 4px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: .7rem 1rem;
+    font-size: .95rem;
+    color: #312e81;
+    margin: 0 0 1.1rem;
+  }
+  .diagram {
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #fff;
+  }
+  .diagram-bar {
+    display: flex;
+    align-items: center;
+    gap: .45rem;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--line);
+    padding: .45rem .8rem;
+    font-size: .78rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .dot.r { background: #fca5a5; } .dot.y { background: #fcd34d; } .dot.g { background: #86efac; }
+  .diagram-scroll { overflow: auto; padding: 1.2rem; cursor: grab; background:
+      radial-gradient(circle, #e2e8f0 1px, transparent 1px) 0 0 / 22px 22px, #fff; }
+  .diagram-scroll:active { cursor: grabbing; }
+  .flow-spacer { position: relative; }
+  .flow { position: absolute; top: 0; left: 0; transform-origin: 0 0; display: inline-block; min-width: 100%; }
+  .bar-name { font-weight: 700; color: var(--ink); }
+  .bar-actions { display: inline-flex; gap: .3rem; margin-left: auto; }
+  .zbtn {
+    font: inherit; font-size: .8rem; font-weight: 700; line-height: 1.3;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 6px; padding: .08rem .55rem; cursor: pointer;
+  }
+  .zbtn:hover { border-color: var(--accent); color: var(--accent); }
+  .bar-hint { font-weight: 500; white-space: nowrap; }
+
+  /* ---- native diagram building blocks ---- */
+  .nodes-v { display: flex; flex-direction: column; gap: 0; align-items: stretch; }
+  .nodes-v.center { align-items: center; max-width: 560px; margin: 0 auto; }
+  .node {
+    background: #fff;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 10px;
+    padding: .55rem .8rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, .06);
+    font-size: .92rem;
+  }
+  .node .t { font-weight: 700; display: block; }
+  .node .s { color: var(--muted); font-size: .83rem; display: block; }
+  .node.accent { background: var(--accent-soft); border-color: var(--accent); }
+  .node.decision { background: var(--accent-soft); border-color: var(--accent); border-width: 2px; text-align: center; font-weight: 700; max-width: 420px; }
+  .node.master { background: #ecfdf5; border-color: #059669; font-weight: 800; text-align: center; }
+  .node.denied { background: #fef2f2; border-color: #ef4444; }
+  .arr-v { display: flex; flex-direction: column; align-items: center; }
+  .arr-v .lbl {
+    font-size: .72rem; font-weight: 600; color: var(--muted);
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    padding: .02rem .6rem; margin-bottom: 1px; white-space: nowrap;
+  }
+  .arr-v { padding: .24rem 0; }
+  .arr-v .stem {
+    width: 10px; height: 20px; background: #9aa8bc;
+    clip-path: polygon(40% 0, 60% 0, 60% 62%, 100% 62%, 50% 100%, 0 62%, 40% 62%);
+  }
+  .arr-v.dashed .stem {
+    background: repeating-linear-gradient(to bottom, #9aa8bc 0 3px, transparent 3px 6px);
+  }
+  .arr-h { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .arr-h .lbl {
+    font-size: .7rem; font-weight: 600; color: var(--muted); white-space: nowrap;
+    background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 0 .55rem;
+  }
+  .arr-h .line {
+    width: 26px; height: 10px; background: #9aa8bc;
+    clip-path: polygon(0 40%, 62% 40%, 62% 0, 100% 50%, 62% 100%, 62% 60%, 0 60%);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .chip {
+    background: #fff; border: 1px solid rgba(15, 23, 42, .14);
+    border-radius: 8px; padding: .4rem .65rem; font-size: .86rem;
+  }
+  .chip .t { font-weight: 700; display: block; font-size: .88rem; }
+  .chip .s { color: var(--muted); font-size: .8rem; display: block; }
+  .band { border: 1.5px solid; border-radius: 12px; padding: .8rem 1rem; }
+  .band .band-title {
+    font-weight: 800; font-size: .78rem; text-transform: uppercase;
+    letter-spacing: .07em; margin-bottom: .55rem;
+  }
+  .band.l1 { background: #fef9c3; border-color: #a16207; } .band.l1 .band-title { color: #92400e; }
+  .band.l2 { background: #ede9fe; border-color: #6d28d9; } .band.l2 .band-title { color: #5b21b6; }
+  .band.l3 { background: #e0f2fe; border-color: #0369a1; } .band.l3 .band-title { color: #075985; }
+  .band.l4 { background: #fee2e2; border-color: #b91c1c; } .band.l4 .band-title { color: #991b1b; }
+  .band.l5 { background: #f1f5f9; border-color: #475569; } .band.l5 .band-title { color: #334155; }
+  .band.vib { background: #ecfdf5; border-color: #047857; } .band.vib .band-title { color: #065f46; }
+  .band.eph { background: #f8fafc; border-style: dashed; border-color: #94a3b8; } .band.eph .band-title { color: var(--muted); }
+  .flow-note { font-size: .82rem; color: var(--muted); margin: .7rem 0 0; }
+  .cols3 { display: grid; grid-template-columns: 1fr 110px 1.35fr 110px 1.25fr; gap: .6rem; align-items: start; }
+  .col-title {
+    font-weight: 800; font-size: .78rem; text-transform: uppercase; letter-spacing: .07em;
+    padding: .35rem .6rem; border-radius: 8px; margin-bottom: .6rem; text-align: center;
+  }
+  .col-title.human { background: #fef3c7; color: #92400e; }
+  .col-title.session { background: #e0e7ff; color: #3730a3; }
+  .col-title.repo { background: #d1fae5; color: #065f46; }
+  .gap-col { display: flex; flex-direction: column; gap: 1.1rem; padding-top: 2.9rem; }
+  .steps { list-style: none; margin: 0; padding: 0; max-width: 640px; }
+  .steps li { position: relative; padding: 0 0 1.1rem 2.7rem; }
+  .steps li:last-child { padding-bottom: 0; }
+  .steps li:not(:last-child)::after {
+    content: ""; position: absolute; left: 15px; top: 36px; bottom: 4px;
+    width: 2px; background: #cbd5e1;
+  }
+  .step-n {
+    position: absolute; left: 0; top: 2px;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: .9rem;
+  }
+  .branches { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-top: 1rem; }
+  .branch { border: 1px dashed #cbd5e1; border-radius: 10px; padding: .7rem; }
+  .branch-label { font-size: .75rem; font-weight: 700; color: var(--accent); margin-bottom: .6rem; }
+  .hook-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+  .hook-grid .chip { font-size: .82rem; }
+  .hook-grid .chip .t { font-size: .84rem; }
+  .outcome-row { display: flex; gap: 1.2rem; align-items: flex-start; margin-top: 1rem; }
+  .pipe { display: flex; align-items: center; gap: .5rem; }
+  .pipe .chip { min-width: 165px; }
+  .row2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: .8rem; margin-top: 1rem; }
+  @media (max-width: 860px) {
+    .cols3 { grid-template-columns: 1fr; }
+    .gap-col { flex-direction: row; padding-top: 0; justify-content: center; }
+    .branches, .hook-grid { grid-template-columns: 1fr; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+  table { border-collapse: collapse; width: 100%; font-size: .92rem; margin-top: .4rem; }
+  th, td { border: 1px solid var(--line); padding: .55rem .7rem; text-align: left; vertical-align: top; }
+  th { background: #f8fafc; font-weight: 700; }
+  tbody tr:hover { background: #f8fafc; }
+  code {
+    background: #f1f5f9;
+    border: 1px solid var(--line);
+    padding: .08rem .35rem;
+    border-radius: 5px;
+    font-size: .86em;
+    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  ul.sources { columns: 2; font-size: .9rem; color: var(--muted); }
+  footer {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 1.5rem 2.5rem;
+    color: var(--muted);
+    font-size: .85rem;
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="badge">Draft &middot; native HTML</span>
+    <h1>How AI works in the FillPDF project</h1>
+    <p>A visual entry point to the project's AI workflow: which parts and layers exist, how an agent session
+    uses them, and where the human stays in the loop. Diagrams are plain HTML/CSS (no rendering library),
+    zoomable with the buttons or the mouse wheel. Details live in the written docs listed at the bottom.</p>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="toc-inner">
+    <a href="#s1">1. Big picture</a>
+    <a href="#s2">2. Parts and layers</a>
+    <a href="#s3">3. Load order per task</a>
+    <a href="#s4">4. Who does the work</a>
+    <a href="#s5">5. Guard rails</a>
+    <a href="#s6">6. Feature knowledge trail</a>
+    <a href="#s7">7. Glossary</a>
+  </div>
+</nav>
+
+<main>
+
+<section class="card" id="s1">
+  <p class="kicker">Diagram 1</p>
+  <h2>Big picture: human + AI agent + repository</h2>
+  <p class="callout">One AI agent session works on the repo inside the human's project. Rules come in
+  automatically at session start; the agent reads the project's knowledge artifacts while working; decisions are
+  written back as docs; nothing reaches <code>master</code> without a PR and human approval.</p>
+  <div class="diagram">
+    <div class="diagram-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="bar-name">big-picture</span><span class="bar-actions"><button class="zbtn" data-zoom="out" title="Zoom out">&minus;</button><button class="zbtn" data-zoom="in" title="Zoom in">+</button><button class="zbtn" data-zoom="fit" title="Fit diagram to panel width">Fit</button></span><span class="bar-hint">drag to pan, wheel to zoom</span></div>
+    <div class="diagram-scroll"><div class="flow-spacer"><div class="flow">
+      <div class="cols3">
+        <div>
+          <div class="col-title human">Human</div>
+          <div class="nodes-v">
+            <div class="node"><span class="t">Sets the task and goals</span></div>
+            <div class="arr-v"><span class="stem"></span></div>
+            <div class="node"><span class="t">Reviews and approves</span><span class="s">Definition of Done</span></div>
+          </div>
+        </div>
+        <div class="gap-col">
+          <div class="arr-h"><span class="lbl">task</span><span class="line"></span></div>
+        </div>
+        <div>
+          <div class="col-title session">AI agent session</div>
+          <div class="nodes-v">
+            <div class="node"><span class="t">Session start</span><span class="s">AGENTS.md auto-loaded; session-context hook adds branch + git status</span></div>
+            <div class="arr-v"><span class="stem"></span></div>
+            <div class="node"><span class="t">Works on the repo</span><span class="s">reads the knowledge layers, edits code, runs tests</span></div>
+            <div class="arr-v"><span class="stem"></span></div>
+            <div class="node"><span class="t">Delegates subtasks</span><span class="s">to child agents and sessions (diagram 4)</span></div>
+          </div>
+        </div>
+        <div class="gap-col">
+          <div class="arr-h"><span class="lbl">reads / writes</span><span class="line"></span></div>
+        </div>
+        <div>
+          <div class="col-title repo">Repository</div>
+          <div class="chips">
+            <div class="chip"><span class="t">Code and tests</span><span class="s">FillPdf.ps1, functions/, test/</span></div>
+            <div class="chip"><span class="t">Decision docs</span><span class="s">docs/adr/, docs/specs/, docs/plans/</span></div>
+            <div class="chip"><span class="t">Curated graph</span><span class="s">docs/graphs/fillpdf-pipeline/</span></div>
+            <div class="chip"><span class="t">Incident analyses</span><span class="s">docs/analyses/ ERROR_ dirs</span></div>
+            <div class="chip"><span class="t">AI setup config</span><span class="s">.vibe/ skills, agents, hooks, references</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="nodes-v center" style="margin-top: 1.4rem;">
+        <div class="node"><span class="t">Change proposed as a PR</span><span class="s">push to master is denied by the guard-git-commit-push hook</span></div>
+        <div class="arr-v"><span class="lbl">review</span><span class="stem"></span></div>
+        <div class="node"><span class="t">Human reviews and approves</span><span class="s">Definition of Done: runtime-verified, tests, docs + ADR, security review</span></div>
+        <div class="arr-v"><span class="lbl">approve and merge</span><span class="stem"></span></div>
+        <div class="node master">master</div>
+      </div>
+    </div></div></div>
+  </div>
+</section>
+
+<section class="card" id="s2">
+  <p class="kicker">Diagram 2</p>
+  <h2>The parts and layers of the AI setup</h2>
+  <p class="callout">ADR 0010 defines five knowledge layers the agent reads, plus the <code>.vibe/</code> config that
+  glues it together. Guiding concepts: <strong>local-first and deterministic</strong> (the committed graph is built with
+  0 tokens, no LLM, no network), the <strong>context window is an index to query, not a dump to read whole</strong>,
+  and <strong>two graph lifetimes are kept distinct</strong> (committed curated graph vs. ephemeral
+  <code>graphify-out/</code>).</p>
+  <div class="diagram">
+    <div class="diagram-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="bar-name">knowledge-layers</span><span class="bar-actions"><button class="zbtn" data-zoom="out" title="Zoom out">&minus;</button><button class="zbtn" data-zoom="in" title="Zoom in">+</button><button class="zbtn" data-zoom="fit" title="Fit diagram to panel width">Fit</button></span><span class="bar-hint">drag to pan, wheel to zoom</span></div>
+    <div class="diagram-scroll"><div class="flow-spacer"><div class="flow">
+      <div class="nodes-v" style="max-width: 760px; margin: 0 auto;">
+        <div class="band l1">
+          <div class="band-title">Layer 1: Rules</div>
+          <div class="chips">
+            <div class="chip"><span class="t">AGENTS.md</span><span class="s">auto-loaded at every session start: layout, conventions, knowledge map</span></div>
+            <div class="chip"><span class="t">session-context hook</span><span class="s">injects branch + git status</span></div>
+          </div>
+        </div>
+        <div class="arr-v"><span class="stem"></span></div>
+        <div class="band l2">
+          <div class="band-title">Layer 2: Decisions &mdash; why it is built this way</div>
+          <div class="chips">
+            <div class="chip"><span class="t">docs/adr/ 0001 to 0011</span><span class="s">architecture decision records</span></div>
+            <div class="chip"><span class="t">docs/specs/</span><span class="s">feature specs, DRAFT until human-accepted</span></div>
+            <div class="chip"><span class="t">docs/plans/, one dir per plan</span><span class="s">plan.md is plan and task tracker in one file</span></div>
+            <div class="chip"><span class="t">docs/graphs/fillpdf-pipeline/</span><span class="s">ONE curated graph: code nodes + decision nodes; edges: decides, implements, diagnoses, affects</span></div>
+          </div>
+        </div>
+        <div class="arr-v"><span class="stem"></span></div>
+        <div class="band l3">
+          <div class="band-title">Layer 3: Source &mdash; what the code is</div>
+          <div class="chips">
+            <div class="chip"><span class="t">FillPdf.ps1 + functions/ .ps1 files</span></div>
+            <div class="chip"><span class="t">test/</span><span class="s">Pester unit tests + smoke harness</span></div>
+          </div>
+        </div>
+        <div class="arr-v"><span class="stem"></span></div>
+        <div class="band l4">
+          <div class="band-title">Layer 4: Known failures &mdash; read FIRST when debugging</div>
+          <div class="chips">
+            <div class="chip"><span class="t">docs/analyses/ ERROR_ dirs</span><span class="s">incident analyses with probe scripts</span></div>
+          </div>
+        </div>
+        <div class="arr-v"><span class="stem"></span></div>
+        <div class="band l5">
+          <div class="band-title">Layer 5: Conversation &mdash; ephemeral, never committed</div>
+          <div class="chips">
+            <div class="chip"><span class="t">Session scratchpad handoff note</span><span class="s">session-handoff-template.md; the next session reads it first</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="band vib">
+          <div class="band-title">.vibe/: the AI setup (feeds layer 1)</div>
+          <div class="chips">
+            <div class="chip"><span class="t">skills/</span><span class="s">20 process skills (TDD, review, security, planning, ...)</span></div>
+            <div class="chip"><span class="t">agents/</span><span class="s">3 personas (.md) + 3 TOML profiles: code-reviewer and security-auditor (report-only), test-engineer</span></div>
+            <div class="chip"><span class="t">hooks.toml + hooks/</span><span class="s">6 guard hooks (diagram 5)</span></div>
+            <div class="chip"><span class="t">references/</span><span class="s">ai-workflow, delegation-workflow, definition-of-done, security-checklist, testing-patterns</span></div>
+          </div>
+        </div>
+        <div class="band eph">
+          <div class="band-title">graphify-out/: ephemeral full-repo graph</div>
+          <div class="chips">
+            <div class="chip"><span class="s">gitignored, rebuilt per session, may use LLM; for ad-hoc whole-repo questions (the understand skills)</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="flow-note">The curated graph is queried for "which decisions constrain this file?" and points into
+      docs/adr/, docs/specs/, docs/plans/ and docs/analyses/ &mdash; the agent reads only what the edges lead to.</p>
+    </div></div></div>
+  </div>
+</section>
+
+<section class="card" id="s3">
+  <p class="kicker">Diagram 3</p>
+  <h2>Per-task load order: what the agent reads, in which order</h2>
+  <p class="callout">From <code>.vibe/references/ai-workflow.md</code> (E4). The agent does not read everything &mdash;
+  it follows the graph's edges to only the relevant decision docs, and checks known-failure analyses before debugging.</p>
+  <div class="diagram">
+    <div class="diagram-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="bar-name">load-order</span><span class="bar-actions"><button class="zbtn" data-zoom="out" title="Zoom out">&minus;</button><button class="zbtn" data-zoom="in" title="Zoom in">+</button><button class="zbtn" data-zoom="fit" title="Fit diagram to panel width">Fit</button></span><span class="bar-hint">drag to pan, wheel to zoom</span></div>
+    <div class="diagram-scroll"><div class="flow-spacer"><div class="flow">
+      <ol class="steps">
+        <li><span class="step-n">1</span><div class="node"><span class="t">Rules + working state (automatic)</span><span class="s">AGENTS.md + git status via the session-context hook</span></div></li>
+        <li><span class="step-n">2</span><div class="node"><span class="t">Locate the touched area in the curated graph</span><span class="s">GRAPH_REPORT.md communities + graphify query on docs/graphs/fillpdf-pipeline/graph.json (ephemeral graphify-out/ via the understand skills for whole-repo questions)</span></div></li>
+        <li><span class="step-n">3</span><div class="node"><span class="t">Read only the decision docs the graph points to</span><span class="s">incoming decides / affects edges lead to the relevant ADRs, specs, plans &mdash; not all of them</span></div></li>
+        <li><span class="step-n">4</span><div class="node"><span class="t">Read the source and its tests</span><span class="s">FillPdf.ps1, functions/ .ps1 files, test/ .Tests.ps1 files</span></div></li>
+        <li><span class="step-n">5</span><div class="node"><span class="t">On failure, check docs/analyses/ FIRST, then debug</span><span class="s">e.g. ERROR_setvalue-nre before touching Set-PdfFormFields</span></div></li>
+        <li><span class="step-n">6</span><div class="node"><span class="t">Compact context before the window fills</span><span class="s">context-engineering skill; keep task-critical content last</span></div></li>
+      </ol>
+      <p class="flow-note">After step 6 the loop restarts at step 1 for the next task.</p>
+    </div></div></div>
+  </div>
+</section>
+
+<section class="card" id="s4">
+  <p class="kicker">Diagram 4</p>
+  <h2>Who does the work: delegation (ADR 0011)</h2>
+  <p class="callout">Two mechanisms, matched to lifetime and cost: child agents inside the current session (cheap,
+  die with it) vs. separate sessions with their own worktree or branch (for work that must outlive the session).
+  Small coherent changes stay in the main session. Every spawned agent follows the load order in diagram 3;
+  personas have "Load first" preambles naming the exact files for their role.</p>
+  <div class="diagram">
+    <div class="diagram-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="bar-name">delegation</span><span class="bar-actions"><button class="zbtn" data-zoom="out" title="Zoom out">&minus;</button><button class="zbtn" data-zoom="in" title="Zoom in">+</button><button class="zbtn" data-zoom="fit" title="Fit diagram to panel width">Fit</button></span><span class="bar-hint">drag to pan, wheel to zoom</span></div>
+    <div class="diagram-scroll"><div class="flow-spacer"><div class="flow">
+      <div class="nodes-v center">
+        <div class="node"><span class="t">A task arrives in the main session</span></div>
+        <div class="arr-v"><span class="stem"></span></div>
+        <div class="node decision">Decision rule (ADR 0011): what kind of work?</div>
+      </div>
+      <div class="branches">
+        <div class="branch">
+          <div class="branch-label">own branch, PR or test run, or must outlive this session</div>
+          <div class="nodes-v">
+            <div class="node accent"><span class="t">start_session</span><span class="s">a separate session: own model, approval policy, todo list</span></div>
+            <div class="arr-v"><span class="stem"></span></div>
+            <div class="node"><span class="t">placement</span><span class="s">new_worktree (own branch, own files) or current_checkout (sees uncommitted changes)</span></div>
+            <div class="arr-v"><span class="stem"></span></div>
+            <div class="node"><span class="t">link</span><span class="s">attached (part of this task, reports back) or detached (outlives this session)</span></div>
+          </div>
+        </div>
+        <div class="branch">
+          <div class="branch-label">subtask, search or review within the current change</div>
+          <div class="nodes-v">
+            <div class="node accent"><span class="t">child agent in this session</span><span class="s">shares checkout + context, dies with it</span></div>
+            <div class="arr-v"><span class="stem"></span></div>
+            <div class="node"><span class="t">explore</span><span class="s">built-in, read-only: searches where only the answer is needed</span></div>
+            <div class="arr-v"><span class="stem"></span></div>
+            <div class="node"><span class="t">persona subagents by config name</span><span class="s">code-reviewer + security-auditor (report-only, no write/edit), test-engineer (writes tests)</span></div>
+            <div class="arr-v"><span class="stem"></span></div>
+            <div class="node"><span class="t">spawn contract</span><span class="s">validate-subagent-spawn hook: only explore/personas by name; every spawn states task + expected report (40-char floor)</span></div>
+            <div class="arr-v"><span class="stem"></span></div>
+            <div class="node"><span class="t">result returns as a message or report</span><span class="s">the main session fans out and merges</span></div>
+          </div>
+        </div>
+        <div class="branch">
+          <div class="branch-label">single coherent change or small edit</div>
+          <div class="nodes-v">
+            <div class="node accent"><span class="t">stay in the main session</span><span class="s">no delegation</span></div>
+          </div>
+        </div>
+      </div>
+    </div></div></div>
+  </div>
+</section>
+
+<section class="card" id="s5">
+  <p class="kicker">Diagram 5</p>
+  <h2>Guard rails: hooks enforce, humans approve</h2>
+  <p class="callout">Six hooks in <code>.vibe/hooks.toml</code> run on every event in a fresh pwsh process. Hooks fail
+  open (a broken hook warns, never blocks), but tool-boundary violations are denied outright. The final gate to
+  <code>master</code> is always a human: PR + approval per the Definition of Done.</p>
+  <div class="diagram">
+    <div class="diagram-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="bar-name">guard-rails</span><span class="bar-actions"><button class="zbtn" data-zoom="out" title="Zoom out">&minus;</button><button class="zbtn" data-zoom="in" title="Zoom in">+</button><button class="zbtn" data-zoom="fit" title="Fit diagram to panel width">Fit</button></span><span class="bar-hint">drag to pan, wheel to zoom</span></div>
+    <div class="diagram-scroll"><div class="flow-spacer"><div class="flow">
+      <div class="nodes-v center">
+        <div class="node"><span class="t">Agent action</span><span class="s">every action passes the hooks below</span></div>
+        <div class="arr-v"><span class="stem"></span></div>
+      </div>
+      <div class="band vib" style="max-width: 860px; margin: 0 auto;">
+        <div class="band-title">.vibe/hooks.toml: 6 hooks, each a fresh pwsh per event</div>
+        <div class="hook-grid">
+          <div class="chip"><span class="t">session-context (session_start)</span><span class="s">branch + git status into every new session</span></div>
+          <div class="chip"><span class="t">guard-shell (pre_tool on shell)</span><span class="s">deny force push, writes into lib/, Invoke-Expression, Install-Module, rm -rf of the tree</span></div>
+          <div class="chip"><span class="t">guard-git-commit-push</span><span class="s">deny commits staging out/, nupkg files, logs, real PDFs/data; deny any push to master</span></div>
+          <div class="chip"><span class="t">validate-subagent-spawn</span><span class="s">only explore / persona config names; spawn message needs task + report</span></div>
+          <div class="chip"><span class="t">pester-after-test-engineer (post_agent)</span><span class="s">run the Pester suite after each test-engineer turn</span></div>
+          <div class="chip"><span class="t">review-verdict-notice (post_agent)</span><span class="s">surface REQUEST CHANGES / CRITICAL verdicts</span></div>
+        </div>
+      </div>
+      <div class="outcome-row" style="max-width: 860px; margin-left: auto; margin-right: auto;">
+        <div class="nodes-v" style="flex: 1;">
+          <div class="arr-v"><span class="lbl">allowed</span><span class="stem"></span></div>
+          <div class="node"><span class="t">Work proceeds</span></div>
+          <div class="arr-v"><span class="stem"></span></div>
+          <div class="node"><span class="t">Tests green</span><span class="s">Pester, fresh process</span></div>
+          <div class="arr-v"><span class="stem"></span></div>
+          <div class="node"><span class="t">Pull request</span></div>
+          <div class="arr-v"><span class="stem"></span></div>
+          <div class="node"><span class="t">Human review + approval</span><span class="s">Definition of Done: runtime-verified, tests, docs + ADR, security review</span></div>
+          <div class="arr-v"><span class="lbl">merge</span><span class="stem"></span></div>
+          <div class="node master">master</div>
+        </div>
+        <div style="display: flex; align-items: flex-start; gap: .5rem; padding-top: .1rem;">
+          <div class="arr-h"><span class="lbl">denied at the tool boundary</span><span class="line"></span></div>
+          <div class="node denied"><span class="t">blocked</span></div>
+        </div>
+      </div>
+    </div></div></div>
+  </div>
+</section>
+
+<section class="card" id="s6">
+  <p class="kicker">Diagram 6</p>
+  <h2>How a feature travels through the knowledge layers</h2>
+  <p class="callout">The knowledge trail (E7/E8): an idea becomes a spec, a spec becomes a plan, the implemented
+  decision is recorded as an ADR and a node in the curated graph &mdash; and drift between code and graph is enforced
+  by tests, so the map never silently goes stale.</p>
+  <div class="diagram">
+    <div class="diagram-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="bar-name">knowledge-trail</span><span class="bar-actions"><button class="zbtn" data-zoom="out" title="Zoom out">&minus;</button><button class="zbtn" data-zoom="in" title="Zoom in">+</button><button class="zbtn" data-zoom="fit" title="Fit diagram to panel width">Fit</button></span><span class="bar-hint">drag to pan, wheel to zoom</span></div>
+    <div class="diagram-scroll"><div class="flow-spacer"><div class="flow">
+      <div class="pipe">
+        <div class="chip"><span class="t">docs/BACKLOG.md</span><span class="s">idea (P1-P4)</span></div>
+        <div class="arr-h"><span class="line"></span></div>
+        <div class="chip"><span class="t">docs/specs/ slug.md</span><span class="s">spec, DRAFT until the human locks the open decisions</span></div>
+        <div class="arr-h"><span class="line"></span></div>
+        <div class="chip"><span class="t">docs/plans/ slug/plan.md</span><span class="s">plan + task tracker (checkboxes are the progress record)</span></div>
+        <div class="arr-h"><span class="line"></span></div>
+        <div class="chip"><span class="t">implementation + failing-first tests</span><span class="s">red-green-refactor, Pester</span></div>
+        <div class="arr-h"><span class="line"></span></div>
+        <div class="chip"><span class="t">docs/adr/ NNNN-slug.md</span><span class="s">ADR, Accepted &mdash; the why, alternatives, consequences</span></div>
+        <div class="arr-h"><span class="line"></span></div>
+        <div class="chip"><span class="t">curated graph rebuilt</span><span class="s">decision node + edges into the code (deterministic, 0 tokens, byte-identical on re-run)</span></div>
+        <div class="arr-h"><span class="line"></span></div>
+        <div class="chip"><span class="t">drift enforced</span><span class="s">sources.sha256 refreshed; test/GraphDrift.Tests.ps1 fails on a stale graph; tools/Check-GraphDrift.ps1 manual pre-commit check</span></div>
+        <div class="arr-h"><span class="line"></span></div>
+        <div class="chip"><span class="t">code-reviewer / security-auditor reports</span><span class="s">persona subagents</span></div>
+        <div class="arr-h"><span class="line"></span></div>
+        <div class="chip"><span class="t">PR + human approval, then merge to master</span></div>
+      </div>
+    </div></div></div>
+  </div>
+</section>
+
+<section class="card" id="s7">
+  <p class="kicker">Reference</p>
+  <h2>Concepts used in this project (glossary)</h2>
+  <table>
+    <thead>
+      <tr><th>Concept</th><th>What it means here</th><th>Where it is defined</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Auto-loaded rules (<code>AGENTS.md</code>)</td><td>Project instructions loaded at every session start; contains the layout, conventions and the knowledge map.</td><td><code>AGENTS.md</code></td></tr>
+      <tr><td>Knowledge layers E1&ndash;E9</td><td>Five layers (rules, decisions, source, analyses, conversation) plus extension points; the graph is the index into them.</td><td>ADR 0010, spec <code>ai-knowledge-layers-and-graphs.md</code></td></tr>
+      <tr><td>Local-first, deterministic, 0-token graph</td><td>The committed curated graph is rebuilt without LLM/network; run twice, byte-identical. No graph server.</td><td>ADR 0010; <code>docs/graphs/fillpdf-pipeline/README.md</code></td></tr>
+      <tr><td>Context window as an index, not a dump</td><td>Docs and graph are queried for the relevant part; the agent does not read everything.</td><td>spec <code>ai-knowledge-layers-and-graphs.md</code>, <code>.vibe/references/ai-workflow.md</code></td></tr>
+      <tr><td>Two graph lifetimes</td><td>Committed curated graph (<code>docs/graphs/</code>, source of truth, drift-checked) vs. ephemeral <code>graphify-out/</code> (gitignored, per session).</td><td>ADR 0010, E4</td></tr>
+      <tr><td>Drift enforcement by tests</td><td><code>sources.sha256</code> + <code>test/GraphDrift.Tests.ps1</code> fail when code and graph diverge.</td><td>ADR 0010 (E3), <code>tools/Check-GraphDrift.ps1</code></td></tr>
+      <tr><td>Skills</td><td>20 process skills (TDD, review, security, planning, ...) loaded on demand by name.</td><td><code>.vibe/skills/</code></td></tr>
+      <tr><td>Personas / TOML subagents</td><td><code>code-reviewer</code>, <code>security-auditor</code> (report-only), <code>test-engineer</code>; spawned by config name, each with a "Load first" preamble.</td><td><code>.vibe/agents/</code>, ADR 0011 (E5)</td></tr>
+      <tr><td>Hooks</td><td>6 event hooks (session start, pre-tool guards, post-agent notices); fail open, but deny tool-boundary violations.</td><td><code>.vibe/hooks.toml</code>, ADR 0011</td></tr>
+      <tr><td>Spawn contract</td><td>Every spawned agent gets a message stating task + expected report; only known agents may be spawned by name.</td><td><code>.vibe/references/delegation-workflow.md</code></td></tr>
+      <tr><td>Child agent vs. session</td><td>Cheap in-session children for subtasks/searches/reviews vs. separate sessions (own worktree/branch) for work that must outlive the session.</td><td>ADR 0011, <code>.vibe/references/delegation-workflow.md</code></td></tr>
+      <tr><td>Human in the loop</td><td>Spec decisions locked by the human; PR + human approval is the only path to <code>master</code>; the Definition of Done is the standing bar.</td><td><code>.vibe/references/definition-of-done.md</code>, ADR 0011</td></tr>
+      <tr><td>Knowledge trail</td><td>BACKLOG idea &rarr; spec (DRAFT) &rarr; plan &rarr; ADR (Accepted) &rarr; graph node; one traceable chain per feature.</td><td>E7/E8, <code>docs/BACKLOG.md</code></td></tr>
+      <tr><td>Session handoff</td><td>At task boundaries a handoff note goes to the session scratchpad only &mdash; never committed (no PII, no row data).</td><td><code>.vibe/references/session-handoff-template.md</code>, ADR 0010 (E6)</td></tr>
+      <tr><td>Config guarded by tests</td><td><code>test/Vibe-Config.Tests.ps1</code> fails when paths named in AGENTS.md / personas / hooks stop existing.</td><td><code>test/Vibe-Config.Tests.ps1</code>, ADR 0010</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</main>
+
+<footer>
+  <p><strong>Written sources behind this page:</strong></p>
+  <ul class="sources">
+    <li><code>AGENTS.md</code></li>
+    <li><code>docs/adr/0010-ai-knowledge-layers.md</code></li>
+    <li><code>docs/adr/0011-delegation-workflow.md</code></li>
+    <li><code>docs/specs/ai-knowledge-layers-and-graphs.md</code></li>
+    <li><code>docs/specs/delegation-workflow.md</code></li>
+    <li><code>.vibe/references/ai-workflow.md</code></li>
+    <li><code>.vibe/references/delegation-workflow.md</code></li>
+    <li><code>.vibe/references/definition-of-done.md</code></li>
+    <li><code>.vibe/hooks.toml</code></li>
+    <li><code>docs/graphs/fillpdf-pipeline/README.md</code> + <code>GRAPH_REPORT.md</code></li>
+  </ul>
+  <p>Draft visualization, native HTML/CSS version &mdash; no rendering library needed, works offline. A Mermaid-based
+  variant lives in <code>ai-workflow-visualization.html</code>.</p>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+  // Zoom + pan for the native HTML diagrams: CSS transform scale on .flow,
+  // spacer keeps the scrollable area in sync, drag pans via scroll offsets.
+  document.querySelectorAll(".diagram").forEach(function (card) {
+    var scroller = card.querySelector(".diagram-scroll");
+    var spacer = card.querySelector(".flow-spacer");
+    var flow = card.querySelector(".flow");
+    if (!scroller || !flow) return;
+    var state = { scale: 1, userZoomed: false };
+
+    function naturalSize() {
+      return {
+        w: flow.offsetWidth || flow.scrollWidth || 0,
+        h: flow.offsetHeight || flow.scrollHeight || 0
+      };
+    }
+    function apply(scale) {
+      state.scale = Math.min(5, Math.max(0.2, scale));
+      flow.style.transformOrigin = "0 0";
+      flow.style.transform = "scale(" + state.scale + ")";
+      var n = naturalSize();
+      if (spacer) {
+        spacer.style.width = (n.w * state.scale) + "px";
+        spacer.style.height = (n.h * state.scale) + "px";
+      }
+    }
+    function fit() {
+      var n = naturalSize();
+      var avail = scroller.clientWidth - 24;
+      if (n.w > 0 && avail > 0) apply(Math.min(1, avail / n.w));
+      else apply(1);
+    }
+
+    card.querySelectorAll("[data-zoom]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var action = btn.getAttribute("data-zoom");
+        if (action === "in") { state.userZoomed = true; apply(state.scale * 1.3); }
+        else if (action === "out") { state.userZoomed = true; apply(state.scale / 1.3); }
+        else if (action === "fit") { state.userZoomed = false; apply(1); fit(); }
+      });
+    });
+    scroller.addEventListener("wheel", function (e) {
+      e.preventDefault();
+      state.userZoomed = true;
+      apply(state.scale * (e.deltaY < 0 ? 1.2 : 1 / 1.2));
+    }, { passive: false });
+
+    var drag = null;
+    scroller.addEventListener("pointerdown", function (e) {
+      if (e.target.closest("button")) return;
+      drag = { x: e.clientX, y: e.clientY, sl: scroller.scrollLeft, st: scroller.scrollTop };
+    });
+    window.addEventListener("pointermove", function (e) {
+      if (!drag) return;
+      scroller.scrollLeft = drag.sl - (e.clientX - drag.x);
+      scroller.scrollTop = drag.st - (e.clientY - drag.y);
+    });
+    window.addEventListener("pointerup", function () { drag = null; });
+
+    window.addEventListener("resize", function () {
+      if (!state.userZoomed) fit();
+    });
+    fit();
+  });
+})();
+</script>
+</body>
+</html>
