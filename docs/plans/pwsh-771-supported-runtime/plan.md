@@ -17,17 +17,17 @@ record. Update them as work proceeds.
 - [x] Task 1 — experiment run + recorded + committed (`85be0a7`: plan file + two probe
       scripts under `docs/analyses/ERROR_setvalue-nre/`).
 - [x] Task 2 — spec + this plan (BACKLOG trail rule), committed.
-- [ ] Task 3 — RED: `test/Test-SupportedRuntime.Tests.ps1` written first, fails
-      (function does not exist yet).
-- [ ] Task 4 — GREEN: `functions/Test-SupportedRuntime.ps1` + guard in `FillPdf.ps1`
+- [x] Task 3 — RED: `test/Test-SupportedRuntime.Tests.ps1` written first, failed 6/6
+      (function did not exist).
+- [x] Task 4 — GREEN: `functions/Test-SupportedRuntime.ps1` + guard in `FillPdf.ps1`
       (after the function library is loaded, before iText) + `.NOTES` update in
-      `FillPdf.ps1`.
-- [ ] Task 5 — ADR 0012 (new) + ADR 0006 status superseded-in-part.
-- [ ] Task 6 — curated graph: node/edge for ADR 0012 in `build_pipeline_graph.py`,
-      rebuild (`graphifyy` 0.9.55, run twice, byte-identical `graph.json`),
-      regenerate `sources.sha256`; `test/GraphDrift.Tests.ps1` + `tools/Check-GraphDrift.ps1`
-      green; full Pester suite (pinned 5.7.1, fresh process) + smoke harness green on
-      pwsh 7.7.1.
+      `FillPdf.ps1`. New tests 6/6 green; `FillPdf.Tests.ps1` still 24/24.
+- [x] Task 5 — ADR 0012 (new) + ADR 0006 status superseded-in-part.
+- [x] Task 6 — curated graph: nodes/edges for ADR 0012 + spec + plan + experiment added
+      to `build_pipeline_graph.py`, rebuilt with `graphifyy` 0.9.55 (two runs,
+      byte-identical `graph.json`; 49 nodes / 75 edges), `sources.sha256` regenerated
+      (29 entries); `tools/Check-GraphDrift.ps1` OK; full Pester suite 197/197 green in a
+      fresh pwsh 7.7.1 process; smoke harness `test_FillPDF.ps1` all checks passed.
 - [ ] Task 7 — user docs + knowledge layer: `README.md`, `READMEs/README.de.md`,
       `docs/testing.md`, `docs/de/testing.md`, `.vibe/references/testing-patterns.md`,
       `AGENTS.md` (supported-runtime + testing bullets), Resolution note in

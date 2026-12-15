@@ -90,9 +90,9 @@
     Exitcodes: 0, wenn jede Zeile geschrieben wurde, 1 bei ungültiger Eingabe oder einer
     fehlgeschlagenen Zeile. Fehlermeldungen gehen nach stderr und enthalten nie Feldwerte.
 
-    Unterstützte Laufzeit: PowerShell 7.6 LTS (.NET 10). Auf .NET 11 (pwsh 7.7) kann iText
-    durch einen JIT-Fehler der Laufzeit nach genügend Layout-Aufrufen NullReferenceExceptions
-    auslösen (siehe docs/analyses/ERROR_setvalue-nre/ und ADR 0006).
+    Unterstützte Laufzeit: PowerShell 7.6 LTS (.NET 10) oder pwsh 7.7.1+ (.NET 11.0.1+);
+    .NET 11.0.0 (pwsh 7.7.0) wird mit sauberem Fehler abgelehnt (siehe
+    docs/analyses/ERROR_setvalue-nre/ und ADR 0012).
 #>
 [CmdletBinding()]
 param(
@@ -126,6 +126,14 @@ try {
 
     # Funktionsbibliothek laden
     Get-ChildItem -Path (Join-Path $PSScriptRoot 'functions' '*.ps1') -File | ForEach-Object { . $_.FullName }
+
+    # Laufzeit prüfen: genau .NET 11.0.0 (pwsh 7.7.0) wird abgelehnt — dort miscompiliert der
+    # JIT iTexts SetValue (ADR 0012); .NET 10 (pwsh 7.6 LTS) und .NET 11.0.1+ (pwsh 7.7.1+)
+    # sind unterstützt. Sauberer Fehler vor jeder iText-Arbeit.
+    if (-not (Test-SupportedRuntime)) {
+        throw ("unsupported runtime: {0} — .NET 11.0.0 (pwsh 7.7.0) breaks iText SetValue through a JIT miscompilation " -f [System.Runtime.InteropServices.RuntimeInformation]::FrameworkDescription) +
+              '(see docs/analyses/ERROR_setvalue-nre/ and ADR 0012); use PowerShell 7.6 LTS (.NET 10) or pwsh 7.7.1+ (.NET 11.0.1+)'
+    }
 
     # iText und dessen Abhängigkeiten importieren
     $loadedAssemblies = @(Import-iText)

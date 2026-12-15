@@ -2,7 +2,12 @@
 
 ## Status
 
-Accepted — 2026-11-29
+Superseded in part — 2026-12-16 by [ADR 0012](0012-support-pwsh-771-net1101-plus.md):
+the supported runtime is now **pwsh 7.6 LTS (.NET 10) and pwsh 7.7.1+ (.NET 11.0.1+)**,
+with exactly .NET 11.0.0 (pwsh 7.7.0) rejected at startup. Verified by the 2026-12-15
+experiment (`docs/analyses/ERROR_setvalue-nre/2026-12-15-pwsh-771-net1101-verification.md`,
+GREEN). The in-process execution decision of this ADR stands unchanged. This ADR remains
+as the historical record of the pin and its rationale.
 
 ## Context
 
