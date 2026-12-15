@@ -1,5 +1,5 @@
 param(
-    [string]$Version = '7.6.10',
+    [string]$Version = '7.6.11',
     [string]$Rid = 'win-x64'
 )
 
@@ -9,7 +9,7 @@ $dest = Join-Path $PSScriptRoot "PowerShell-$Version-$Rid"
 
 if (Test-Path (Join-Path $dest 'pwsh.exe')) {
     Write-Host "already installed"
-    return 
+    return
 }
 
 $url = "https://github.com/PowerShell/PowerShell/releases/download/v$Version/PowerShell-$Version-$Rid.zip"
