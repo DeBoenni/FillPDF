@@ -354,60 +354,10 @@
       "source_file": "functions/Set-PdfFormFields.ps1"
     },
     {
-      "id": "adr_0007",
-      "label": "ADR 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateFormat/separator/map",
-      "community": 4,
-      "community_name": "Mapping #4 (column \u2192 PDF field)",
-      "description": "Declarative only \u2014 the mapping is never evaluated (no code property, no Invoke-Expression).",
-      "file_type": "decision",
-      "norm_label": "adr 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateformat/separator/map",
-      "source_file": "docs/adr/0007-extended-mapping-schema.md"
-    },
-    {
-      "id": "docs_plans_extended_mapping_plan_extended",
-      "label": "Plan extended-mapping (completed)",
-      "community": 4,
-      "community_name": "Mapping #4 (column \u2192 PDF field)",
-      "description": "Implements ADR 0007.",
-      "file_type": "decision",
-      "norm_label": "plan extended-mapping (completed)",
-      "source_file": "docs/plans/extended-mapping/plan.md"
-    },
-    {
-      "id": "test_test_mapping_mapping_json",
-      "label": "mapping.json \u2014 PDF field \u2192 data column, e.g. \"Textfeld 1\" \u2192 \"LangerText\"",
-      "community": 4,
-      "community_name": "Mapping #4 (column \u2192 PDF field)",
-      "description": "JSON mapping translated by ConvertFrom-Json -AsHashtable into $fieldToColumn.",
-      "file_type": "document",
-      "norm_label": "mapping.json \u2014 pdf field \u2192 data column, e.g. \"textfeld 1\" \u2192 \"langertext\"",
-      "source_file": "test/test-mapping/mapping.json"
-    },
-    {
-      "id": "load_mapping",
-      "label": "Get-Content mapping.json | ConvertFrom-Json -AsHashtable \u2192 $fieldToColumn (PDF field \u2192 column)",
-      "community": 4,
-      "community_name": "Mapping #4 (column \u2192 PDF field)",
-      "description": "Mapping keys are later validated against the template's real AcroForm fields.",
-      "file_type": "code",
-      "norm_label": "get-content mapping.json | convertfrom-json -ashashtable \u2192 $fieldtocolumn (pdf field \u2192 column)",
-      "source_file": "FillPdf.ps1"
-    },
-    {
-      "id": "docs_plans_date_format_parameter_plan_dateformat",
-      "label": "Plan date-format-parameter",
-      "community": 4,
-      "community_name": "Mapping #4 (column \u2192 PDF field)",
-      "description": "dateFormat modifier of the ADR 0007 mapping schema.",
-      "file_type": "decision",
-      "norm_label": "plan date-format-parameter",
-      "source_file": "docs/plans/date-format-parameter/plan.md"
-    },
-    {
       "id": "lib_itext",
       "label": "lib/ \u2014 vendored iText 9.8.1.1 assemblies (itext.kernel, itext.forms, ...)",
-      "community": 5,
-      "community_name": "Setup & validation #5",
+      "community": 4,
+      "community_name": "Setup & validation #4",
       "description": "53 unpacked NuGet packages; loaded by Import-iText via Assembly.LoadFrom.",
       "file_type": "code",
       "norm_label": "lib/ \u2014 vendored itext 9.8.1.1 assemblies (itext.kernel, itext.forms, ...)",
@@ -416,8 +366,8 @@
     {
       "id": "dot_source",
       "label": "dot-source functions/*.ps1 \u2014 load the function library",
-      "community": 5,
-      "community_name": "Setup & validation #5",
+      "community": 4,
+      "community_name": "Setup & validation #4",
       "description": "Get-ChildItem functions/*.ps1 | ForEach-Object { . $_.FullName }.",
       "file_type": "code",
       "norm_label": "dot-source functions/*.ps1 \u2014 load the function library",
@@ -426,22 +376,82 @@
     {
       "id": "functions_import_itext",
       "label": "Import-iText() \u2014 loads all itext*.dll from lib/ (best TFM per runtime) + AssemblyResolve fallback",
-      "community": 5,
-      "community_name": "Setup & validation #5",
+      "community": 4,
+      "community_name": "Setup & validation #4",
       "description": "Idempotent; must run before any iText type is used.",
       "file_type": "code",
       "norm_label": "import-itext() \u2014 loads all itext*.dll from lib/ (best tfm per runtime) + assemblyresolve fallback",
       "source_file": "functions/Import-iText.ps1"
     },
     {
+      "id": "adr_0013",
+      "label": "ADR 0013 \u2014 lib/ minimized to the 10 runtime-needed packages: duplicate versions, DLL-less placeholder packages and packages the pwsh 7 runtime itself provides are removed (safe on pwsh 7.6 and 7.7.1+)",
+      "community": 4,
+      "community_name": "Setup & validation #4",
+      "description": "Refines ADR 0001's full-closure vendoring; verified by TPA analysis against pwsh 7.6.11/7.7.1 plus a green Pester suite on the minimized lib/.",
+      "file_type": "decision",
+      "norm_label": "adr 0013 \u2014 lib/ minimized to the 10 runtime-needed packages: duplicate versions, dll-less placeholder packages and packages the pwsh 7 runtime itself provides are removed (safe on pwsh 7.6 and 7.7.1+)",
+      "source_file": "docs/adr/0013-minimize-lib-to-runtime-needed-packages.md"
+    },
+    {
       "id": "adr_0001",
       "label": "ADR 0001 \u2014 vendored NuGet packages in lib/ loaded via Import-iText (sha512-verified .nupkg, AGPL v3)",
-      "community": 5,
-      "community_name": "Setup & validation #5",
+      "community": 4,
+      "community_name": "Setup & validation #4",
       "description": "Why lib/ is vendored unpacked and how the DLLs are loaded; BouncyCastle deliberately absent.",
       "file_type": "decision",
       "norm_label": "adr 0001 \u2014 vendored nuget packages in lib/ loaded via import-itext (sha512-verified .nupkg, agpl v3)",
       "source_file": "docs/adr/0001-lib-nuget-vendoring-and-import.md"
+    },
+    {
+      "id": "adr_0007",
+      "label": "ADR 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateFormat/separator/map",
+      "community": 5,
+      "community_name": "Mapping #5 (column \u2192 PDF field)",
+      "description": "Declarative only \u2014 the mapping is never evaluated (no code property, no Invoke-Expression).",
+      "file_type": "decision",
+      "norm_label": "adr 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateformat/separator/map",
+      "source_file": "docs/adr/0007-extended-mapping-schema.md"
+    },
+    {
+      "id": "docs_plans_extended_mapping_plan_extended",
+      "label": "Plan extended-mapping (completed)",
+      "community": 5,
+      "community_name": "Mapping #5 (column \u2192 PDF field)",
+      "description": "Implements ADR 0007.",
+      "file_type": "decision",
+      "norm_label": "plan extended-mapping (completed)",
+      "source_file": "docs/plans/extended-mapping/plan.md"
+    },
+    {
+      "id": "test_test_mapping_mapping_json",
+      "label": "mapping.json \u2014 PDF field \u2192 data column, e.g. \"Textfeld 1\" \u2192 \"LangerText\"",
+      "community": 5,
+      "community_name": "Mapping #5 (column \u2192 PDF field)",
+      "description": "JSON mapping translated by ConvertFrom-Json -AsHashtable into $fieldToColumn.",
+      "file_type": "document",
+      "norm_label": "mapping.json \u2014 pdf field \u2192 data column, e.g. \"textfeld 1\" \u2192 \"langertext\"",
+      "source_file": "test/test-mapping/mapping.json"
+    },
+    {
+      "id": "load_mapping",
+      "label": "Get-Content mapping.json | ConvertFrom-Json -AsHashtable \u2192 $fieldToColumn (PDF field \u2192 column)",
+      "community": 5,
+      "community_name": "Mapping #5 (column \u2192 PDF field)",
+      "description": "Mapping keys are later validated against the template's real AcroForm fields.",
+      "file_type": "code",
+      "norm_label": "get-content mapping.json | convertfrom-json -ashashtable \u2192 $fieldtocolumn (pdf field \u2192 column)",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "docs_plans_date_format_parameter_plan_dateformat",
+      "label": "Plan date-format-parameter",
+      "community": 5,
+      "community_name": "Mapping #5 (column \u2192 PDF field)",
+      "description": "dateFormat modifier of the ADR 0007 mapping schema.",
+      "file_type": "decision",
+      "norm_label": "plan date-format-parameter",
+      "source_file": "docs/plans/date-format-parameter/plan.md"
     },
     {
       "id": "adr_0010",
@@ -832,6 +842,22 @@
       "source_file": "docs/adr/0012-support-pwsh-771-net1101-plus.md"
     },
     {
+      "source": "adr_0013",
+      "target": "functions_import_itext",
+      "relation": "decides",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/adr/0013-minimize-lib-to-runtime-needed-packages.md"
+    },
+    {
+      "source": "adr_0013",
+      "target": "lib_itext",
+      "relation": "decides",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/adr/0013-minimize-lib-to-runtime-needed-packages.md"
+    },
+    {
       "source": "analysis_771",
       "target": "itext_setvalue",
       "relation": "diagnoses",
@@ -1024,6 +1050,14 @@
       "source_file": "FillPdf.ps1"
     },
     {
+      "source": "adr_0013",
+      "target": "adr_0001",
+      "relation": "refines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/adr/0013-minimize-lib-to-runtime-needed-packages.md"
+    },
+    {
       "source": "dispatch",
       "target": "import_csv",
       "relation": "routes .csv",
@@ -1097,5 +1131,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "259ce230958e17812a2d369512404895907416a1"
+  "built_at_commit": "6251d9c4b140b1cf6a5dc6eabd028c2dadbc74d9"
 }

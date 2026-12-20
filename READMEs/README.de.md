@@ -315,7 +315,7 @@ Feldwerte.
 |---------------|-----------------------------------------------------------------------------------------|
 | `FillPdf.ps1` | Einstiegspunkt: validiert die Eingaben, lädt `functions/`, schreibt eine PDF je Zeile    |
 | `functions/`  | eine Datei je Funktion, siehe unten                                                     |
-| `lib/`        | iText 9.8.1.1 samt transitiver Abhängigkeiten — 53 entpackte NuGet-Pakete               |
+| `lib/`        | iText 9.8.1.1 Laufzeit-Abhängigkeiten — 10 entpackte NuGet-Pakete (nur das zur Laufzeit nötige, [ADR 0013](docs/adr/0013-minimize-lib-to-runtime-needed-packages.md)) |
 | `test/`       | Smoke-Test-Harness, Pester-Tests und synthetische Fixtures unter `test/pdf-templates/`, `test/test-data/` und `test/test-mapping/` |
 | `docs/adr/`   | Architektur-Entscheidungen (ADRs)                                                        |
 | `out/`        | Standard-Ausgabeverzeichnis, per `.gitignore` ausgeschlossen                            |

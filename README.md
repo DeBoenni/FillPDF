@@ -311,7 +311,7 @@ field values.
 |---------------|-----------------------------------------------------------------------------------------|
 | `FillPdf.ps1` | Entry point: validates the inputs, loads `functions/`, writes one PDF per row           |
 | `functions/`  | one file per function, see below                                                        |
-| `lib/`        | iText 9.8.1.1 with transitive dependencies — 53 unpacked NuGet packages                 |
+| `lib/`        | iText 9.8.1.1 runtime dependencies — 10 unpacked NuGet packages (runtime-needed subset, [ADR 0013](docs/adr/0013-minimize-lib-to-runtime-needed-packages.md)) |
 | `test/`       | Smoke-test harness, Pester tests and synthetic fixtures under `test/pdf-templates/`, `test/test-data/` and `test/test-mapping/` |
 | `docs/adr/`   | Architecture decision records (ADRs)                                                    |
 | `out/`        | Default output directory, excluded via `.gitignore`                                     |

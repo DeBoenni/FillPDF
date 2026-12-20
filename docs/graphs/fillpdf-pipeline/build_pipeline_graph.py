@@ -110,6 +110,8 @@ nodes = [
       "decision", "docs/adr/0011-delegation-workflow.md", "Who does the work (.vibe/agents + .vibe/hooks, guarded by test/Vibe-Config.Tests.ps1); what knowledge they load is ADR 0010."),
     n("adr_0012", "ADR 0012 — supported runtime: pwsh 7.6 LTS (.NET 10) and pwsh 7.7.1+ (.NET 11.0.1+); exactly .NET 11.0.0 (pwsh 7.7.0) rejected at startup (supersedes the ADR 0006 pin in part)",
       "decision", "docs/adr/0012-support-pwsh-771-net1101-plus.md", "Evidence: 2026-12-15 experiment on pwsh 7.7.1/.NET 11.0.1 was NRE-free (dotnet/runtime #137392 shipped in 11.0.1); in-process execution of ADR 0006 unchanged."),
+    n("adr_0013", "ADR 0013 — lib/ minimized to the 10 runtime-needed packages: duplicate versions, DLL-less placeholder packages and packages the pwsh 7 runtime itself provides are removed (safe on pwsh 7.6 and 7.7.1+)",
+      "decision", "docs/adr/0013-minimize-lib-to-runtime-needed-packages.md", "Refines ADR 0001's full-closure vendoring; verified by TPA analysis against pwsh 7.6.11/7.7.1 plus a green Pester suite on the minimized lib/."),
     n("spec_pwsh771", "Spec pwsh-771-supported-runtime — relax the runtime pin after the green 2026-12-15 verification experiment (Accepted 2026-12-16)",
       "decision", "docs/specs/pwsh-771-supported-runtime.md", "Locked answers behind ADR 0012."),
     n("plan_pwsh771", "Plan pwsh-771-supported-runtime (in progress on feature/pwsh-771-supported-runtime)",
@@ -174,6 +176,9 @@ edges = [
     # ---- the "why" layer: decisions/specs/plans/analyses -> the nodes they constrain ----
     e("adr_0001", "import_itext", "decides"),
     e("adr_0001", "lib_itext", "decides"),
+    e("adr_0013", "import_itext", "decides"),
+    e("adr_0013", "lib_itext", "decides"),
+    e("adr_0013", "adr_0001", "refines"),
     e("adr_0002", "validate_inputs", "affects"),
     e("adr_0002", "import_csv", "affects"),
     e("adr_0002", "read_excel", "affects"),

@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted — 2026-11-26
+Accepted — 2026-11-26. Updated 2026-12-20: the full 53-folder closure was minimized to the 10
+runtime-needed packages — see ADR 0013 (the removed folders are recoverable from nuget.org via
+the procedure below).
 
 ## Context
 

@@ -11,7 +11,7 @@ d31ee9587863e424a1154d9d38a3e4c977a1d7a856d5ea417786e0470812da6a *functions/Reso
 bda5c291244b529877d90ab25043a677af204348aa2cabd1be30cd0b5f5c269e *functions/Set-PdfFormFields.ps1
 d6e7496b46262d99cb866181de7fd8b6912062dcbd33559e99a82c6d434b8059 *functions/Test-SupportedRuntime.ps1
 5ce9cabbe8f98174c311d112283552d07fb937204523e4305f9ca1253422c2bb *functions/Update-ChoiceFieldAppearances.ps1
-078715e4db1eba6b6b9a5023460e90be59a80e48dec84693b652e35a6241cad9 *docs/adr/0001-lib-nuget-vendoring-and-import.md
+0e66196afbe9d3deb156b27eb5256a39565eb156bd0c3961e3b3f172e928f865 *docs/adr/0001-lib-nuget-vendoring-and-import.md
 e37eff730e924ed06df470a45226e6bddc77b460c8c04227e91daabd5d8a106d *docs/adr/0002-input-size-cap-deferred.md
 b9a5836b95573ed44171b0b178badee0dd4f282e288c4998a054d7b0dc442c52 *docs/adr/0003-add-xlsx-import-with-importexcel.md
 77e10c0bbdc57a00600d1c7a285755be1188c900730ffda75fa7e974b1b240af *docs/adr/0004-isolate-fill-run-in-child-process.md
@@ -23,6 +23,7 @@ f21e6edad41c9e1a1f88c8e4b8f16c15a094b27d302660e48a0ed29bf20628b9 *docs/adr/0009-
 53006869b0c67698bc7d7cff7d62e215e6295f05a62d88a83f6f67fe60743909 *docs/adr/0010-ai-knowledge-layers.md
 82f819f0bd761d5236d6d6f2a377837bbe8ae579b529ff58911684e679d691ff *docs/adr/0011-delegation-workflow.md
 1aa6f4ced82ac9d9e06f6aab0fe0261218abbd54ce44c313cebc63de36506a2b *docs/adr/0012-support-pwsh-771-net1101-plus.md
+cb8d66627db4e727d4787778ecabb71812e7ee8d4e52e692ad1ef6ac226a68e8 *docs/adr/0013-minimize-lib-to-runtime-needed-packages.md
 0c33673ac0e74c89c2ed500b3b37844f062ded2a6a94e48b53e3751d0d3e23fe *test/test-mapping/mapping.json
 a4d77d8bf3ee8c5aae234eeb089a8c6f0ac7afd8f67e61609dcf82c6f041b8f6 *test/test-data/data.csv
 26fcf50884af1d5f58ddf1fc320fe8cc5a29668e8738b7c8f41a8b545d00bbc2 *test/test-data/test_Notenzeugnis.xlsx

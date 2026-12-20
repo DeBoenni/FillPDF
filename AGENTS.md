@@ -6,7 +6,7 @@ this project. Keep it current: when the stack, layout, or conventions change, up
 ## What This Project Is
 
 FillPDF is a **PowerShell 7 tool that fills PDF AcroForm fields** using iText 9.8.1.1, which
-is vendored unpacked into `lib/` (53 NuGet packages, committed). Data comes from
+is vendored unpacked into `lib/` (10 NuGet packages — the runtime-needed subset per ADR 0013 —, committed). Data comes from
 semicolon-delimited CSV or from an Excel workbook (`.xlsx`, first worksheet only); XLSX input
 needs the PowerShell module `ImportExcel`. There is no `.csproj`, no NuGet restore, and no
 network access at runtime.
@@ -54,8 +54,9 @@ functions/
 lib/
   <PackageId>.<Version>/     # vendored NuGet packages, minimized to the TFM assets pwsh 7 can
                              # load (netstandard*, or best net4x as fallback); the .nupkg inside
-                             # each folder keeps the full original package. Transitive closure of
-                             # itext 9.8.1.1. BouncyCastle deliberately absent — see docs/adr/0001
+                             # each folder keeps the full original package. Only the runtime-needed
+                             # subset of the itext 9.8.1.1 closure stays vendored (10 packages,
+                             # ADR 0013). BouncyCastle deliberately absent — see docs/adr/0001
 test/
   test_FillPDF.ps1           # smoke-test harness for FillPdf.ps1: asserts exit codes, outputs,
                              # and field values read back from the filled PDFs
@@ -198,6 +199,11 @@ gitignored ephemeral dir) — enforced by `test/Vibe-Config.Tests.ps1`.
   folder if it has no netstandard), and drop `ref/`, `runtimes/`, `build*/`, `analyzers/`,
   `*.png`. Commit and record the change in a new ADR under `docs/adr/`. Full rationale:
   `docs/adr/0001-lib-nuget-vendoring-and-import.md`.
+- `lib/` holds only the runtime-needed subset of the iText closure (ADR 0013): packages the
+  pwsh 7 runtime itself provides (`System.*` facades, `System.Text.Json`,
+  `System.Security.Cryptography.*`, `Microsoft.Extensions.Primitives`, …), duplicate versions
+  and DLL-less placeholder packages are not vendored. Re-check against the pwsh runtime before
+  removing more; on pwsh 7.6 the `Microsoft.Extensions.*` abstractions must stay in `lib/`.
 - iText core is **AGPL v3** — keep the license files in `lib/`; distribution must comply.
 - Do not patch DLLs in place; replace whole packages.
 
