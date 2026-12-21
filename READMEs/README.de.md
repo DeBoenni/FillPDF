@@ -44,7 +44,8 @@ Nicht enthalten:
 ## Voraussetzungen
 
 - PowerShell 7.6 LTS oder 7.7.1+ (`#Requires -Version 7.6`). Geprüft ist der Lauf mit pwsh 7.6.10
-  und pwsh 7.7.1 (.NET 11.0.1) unter Windows; andere Plattformen sind nicht getestet.
+  und pwsh 7.7.1 (.NET 11.0.1) unter Windows sowie mit pwsh 7.7.1 (.NET 11.0.1) unter
+  Debian 12 (XLSX-Lauf über `ImportExcel`); andere Plattformen sind nicht getestet.
   Genau .NET 11.0.0 (pwsh 7.7.0) wird beim Start abgelehnt: sein JIT-Fehler der Laufzeit
   kann iText zum Absturz bringen (siehe `docs/analyses/ERROR_setvalue-nre/` und ADR 0012).
 - Für CSV-Datendateien sonst nichts: die iText-Assemblies und ihre Abhängigkeiten werden aus
