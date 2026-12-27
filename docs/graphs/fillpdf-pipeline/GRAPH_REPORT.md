@@ -1,11 +1,11 @@
-# Graph Report - FillPDF  (2026-12-20)
+# Graph Report - FillPDF  (2026-12-27)
 
 ## Corpus Check
-- 30 files · ~0 words
+- 31 files · ~0 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 50 nodes · 78 edges · 8 communities (7 shown, 1 thin omitted)
+- 51 nodes · 80 edges · 7 communities
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS
 - Token cost: 0 input · 0 output
 
@@ -14,10 +14,9 @@
 - Decisions & analyses #1 (ADR / spec / plan / analysis)
 - PDF write via iText #2
 - Mapping #3 (column → PDF field)
-- Setup & validation #4
-- Mapping #5 (column → PDF field)
-- Decisions & analyses #6 (ADR / spec / plan / analysis)
-- Decisions & analyses #7 (ADR / spec / plan / analysis)
+- Decisions & analyses #4 (ADR / spec / plan / analysis)
+- Setup & validation #5
+- Mapping #6 (column → PDF field)
 
 ## God Nodes (most connected - your core abstractions)
 1. `Set-PdfFormFields() — PdfDocument(PdfReader(template), PdfWriter(output)); GetAcroForm; validate keys; per field GetField(name); strip leading '/' for /Btn; SetValue` - 10 edges
@@ -46,7 +45,7 @@
 ## Import Cycles
 - None detected.
 
-## Communities (8 total, 1 thin omitted)
+## Communities (7 total, 0 thin omitted)
 
 ### Community 0 - "Data import #0 (CSV/XLSX → rows)"
 Cohesion: 0.29
@@ -64,31 +63,30 @@ Nodes (9): ADR 0005 — repair negative first-Td baselines in /Ch appearance str
 Cohesion: 0.38
 Nodes (7): ADR 0009 — custom output file names via reserved mapping key _fileName + counter, ConvertTo-FieldMap() — per mapping entry: $row.<column> → [string] value; missing column throws, null → '', Plan output-file-name-template (implemented; merge held for human approval), fieldValues — [ordered] map PDF field → value, e.g. 'Textfeld 1' → 'ä ü ö é à hallööchen', iText: PdfFormField.SetValue(value) — value written into the AcroForm field of the open PdfDocument, foreach ($row in $rows) — one output PDF per row, Spec output-file-name-template — custom output file names (Accepted 2026-12-08)
 
-### Community 4 - "Setup & validation #4"
+### Community 4 - "Decisions & analyses #4 (ADR / spec / plan / analysis)"
+Cohesion: 0.33
+Nodes (6): ADR 0010 — AI knowledge layers: one curated local graph + layered markdown docs; graphify-out ephemeral; drift enforced in the Pester suite, ADR 0011 — delegation workflow: child agents / TOML subagents vs. separate sessions; hook-enforced spawn + git guards, ADR 0014 — adopt vibe-stack 1.0.0 as the AI assistant system foundation: 71 skills, 6 personas, 7 bash hooks, bash config guard (supersedes the enforcement descriptions of ADR 0010/0011 in part), Plan ai-knowledge-layers (this extension of the graph is phase 3 of it), Spec ai-knowledge-layers-and-graphs — AI knowledge layers (Accepted 2026-12-14; recorded as ADR 0010), Spec delegation-workflow — subagents vs. sessions (Accepted 2026-12-14; recorded as ADR 0011)
+
+### Community 5 - "Setup & validation #5"
 Cohesion: 0.70
 Nodes (5): ADR 0001 — vendored NuGet packages in lib/ loaded via Import-iText (sha512-verified .nupkg, AGPL v3), ADR 0013 — lib/ minimized to the 10 runtime-needed packages: duplicate versions, DLL-less placeholder packages and packages the pwsh 7 runtime itself provides are removed (safe on pwsh 7.6 and 7.7.1+), dot-source functions/*.ps1 — load the function library, Import-iText() — loads all itext*.dll from lib/ (best TFM per runtime) + AssemblyResolve fallback, lib/ — vendored iText 9.8.1.1 assemblies (itext.kernel, itext.forms, ...)
 
-### Community 5 - "Mapping #5 (column → PDF field)"
+### Community 6 - "Mapping #6 (column → PDF field)"
 Cohesion: 0.50
 Nodes (5): ADR 0007 — extended mapping schema: column/variable/env/value/concat/counter + dateFormat/separator/map, Plan date-format-parameter, Plan extended-mapping (completed), Get-Content mapping.json | ConvertFrom-Json -AsHashtable → $fieldToColumn (PDF field → column), mapping.json — PDF field → data column, e.g. "Textfeld 1" → "LangerText"
 
-### Community 6 - "Decisions & analyses #6 (ADR / spec / plan / analysis)"
-Cohesion: 0.67
-Nodes (3): ADR 0010 — AI knowledge layers: one curated local graph + layered markdown docs; graphify-out ephemeral; drift enforced in the Pester suite, Plan ai-knowledge-layers (this extension of the graph is phase 3 of it), Spec ai-knowledge-layers-and-graphs — AI knowledge layers (Accepted 2026-12-14; recorded as ADR 0010)
-
 ## Knowledge Gaps
-- **11 isolated node(s):** `test_Notenzeugnis.xlsx — Excel workbook (first worksheet only)`, `ADR 0008 — XLSX decompression cap deferred`, `Spec delegation-workflow — subagents vs. sessions (Accepted 2026-12-14; recorded as ADR 0011)`, `ADR 0010 — AI knowledge layers: one curated local graph + layered markdown docs; graphify-out ephemeral; drift enforced in the Pester suite`, `ADR 0011 — delegation workflow: child agents / TOML subagents vs. separate sessions; hook-enforced spawn + git guards` (+6 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 11 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **1 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **9 isolated node(s):** `test_Notenzeugnis.xlsx — Excel workbook (first worksheet only)`, `ADR 0008 — XLSX decompression cap deferred`, `Spec delegation-workflow — subagents vs. sessions (Accepted 2026-12-14; recorded as ADR 0011)`, `Plan pwsh-771-supported-runtime (in progress on feature/pwsh-771-supported-runtime)`, `Plan choice-field-appearance-repair (completed)` (+4 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 9 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `Set-PdfFormFields() — PdfDocument(PdfReader(template), PdfWriter(output)); GetAcroForm; validate keys; per field GetField(name); strip leading '/' for /Btn; SetValue` connect `PDF write via iText #2` to `Mapping #3 (column → PDF field)`?**
-  _High betweenness centrality (0.057) - this node is a cross-community bridge._
-- **Why does `FillPdf.ps1 — entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); runs in-process on pwsh 7.6 LTS / 7.7.1+ (ADR 0006, ADR 0012)` connect `Decisions & analyses #1 (ADR / spec / plan / analysis)` to `Data import #0 (CSV/XLSX → rows)`, `PDF write via iText #2`, `Setup & validation #4`?**
-  _High betweenness centrality (0.052) - this node is a cross-community bridge._
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **Why does `FillPdf.ps1 — entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); runs in-process on pwsh 7.6 LTS / 7.7.1+ (ADR 0006, ADR 0012)` connect `Decisions & analyses #1 (ADR / spec / plan / analysis)` to `Data import #0 (CSV/XLSX → rows)`, `PDF write via iText #2`, `Setup & validation #5`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Why does `row object — one PSObject per data row; column name = property name` connect `Data import #0 (CSV/XLSX → rows)` to `Mapping #3 (column → PDF field)`?**
-  _High betweenness centrality (0.041) - this node is a cross-community bridge._
+  _High betweenness centrality (0.039) - this node is a cross-community bridge._
 - **What connects `test_Notenzeugnis.xlsx — Excel workbook (first worksheet only)`, `ADR 0008 — XLSX decompression cap deferred`, `Spec delegation-workflow — subagents vs. sessions (Accepted 2026-12-14; recorded as ADR 0011)` to the rest of the system?**
-  _11 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _9 weakly-connected nodes found - possible documentation gaps or missing edges._

@@ -130,29 +130,25 @@ Pester looks under `test/` for files matching the naming scheme:
 
 A successful run ends without failed tests.
 
-### Vibe configuration tests (`Vibe-Config.Tests.ps1`)
+### Vibe configuration tests (`test/vibe-config.tests.sh`)
 
-`test/Vibe-Config.Tests.ps1` does not test production code but the project's Vibe
-configuration: the agent profiles under `.vibe/agents/` (TOML present,
-`agent_type = \"subagent\"`, reference to the persona `.md`, report-only personas without
-write permissions), the declarations in `.vibe/hooks.toml` (hook commands reference existing
-scripts) and the behavior of the hook scripts (e.g. the deny/allow matrix of the shell
-guard) using sample payloads. Only PowerShell built-ins are needed for this.
+The `.vibe/` configuration is guarded by a bash suite, `test/vibe-config.tests.sh`
+(rendered by vibe-stack-init). It does not test production code but the project's Vibe
+configuration: the persona profiles under `.vibe/agents/` (every `.toml` has its `.md`
+sibling, `agent_type = "subagent"`, instructions point at the `.md`), the declarations in
+`.vibe/hooks.toml` (every hook command references an existing script), the AGENTS.md
+knowledge-map paths, and the behavior of the hook scripts (deny/allow matrices, the
+fast-check watchdog and debounce) using sample payloads. Only bash, jq and git are needed.
 
-The `.vibe/` directory is optional for the production tests. If it is missing (e.g. in an
-export of the repo without the AI setup), `Vibe-Config.Tests.ps1` registers no tests at
-discovery time — the run stays green. If you have `.vibe/` but want to skip the
-configuration tests specifically:
+Run it with:
 
-```powershell
-Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1'
+```bash
+bash test/vibe-config.tests.sh
 ```
 
-or in a fresh process:
-
-```powershell
-pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1' -Output Detailed"
-```
+The `.vibe/` directory is optional: when it is absent (e.g. in an export of the repo
+without the AI setup), the suite prints 0 tests and exits 0 — the run stays green. The
+suite is separate from Pester: `Invoke-Pester -Path ./test` does not include it.
 
 ### Single test file
 
@@ -252,6 +248,7 @@ The tests and test data live under `test/`:
 ```text
 test/
 ├── *.Tests.ps1
+├── vibe-config.tests.sh
 ├── test_FillPDF.ps1
 ├── pdf-templates/
 ├── test-data/
@@ -261,7 +258,7 @@ test/
 | Area | Purpose |
 |---|---|
 | `*.Tests.ps1` | Pester tests for functions, integration points and regressions |
-| `Vibe-Config.Tests.ps1` | Configuration tests for `.vibe/` (agent profiles, hooks); optional, see “Vibe configuration tests” |
+| `vibe-config.tests.sh` | Bash guard tests for `.vibe/` (personas, hooks, AGENTS.md paths); see “Vibe configuration tests” |
 | `test_FillPDF.ps1` | Smoke test of the complete CLI flow |
 | `pdf-templates/` | synthetic PDF templates |
 | `test-data/` | synthetic CSV and XLSX test data |
@@ -957,8 +954,8 @@ Invoke-Pester `
     -TestName 'loads assemblies' `
     -Output Detailed
 
-# Suite without the Vibe configuration tests (e.g. without .vibe/ directory in the export)
-Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1'
+# Vibe configuration guard tests (bash)
+bash test/vibe-config.tests.sh
 
 # Smoke test
 pwsh -File test/test_FillPDF.ps1

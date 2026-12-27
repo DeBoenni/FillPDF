@@ -39,35 +39,34 @@ Structure context from most persistent to most transient:
 
 Create a rules file that persists across sessions. This is the highest-leverage context you can provide.
 
-**AGENTS.md** (loaded automatically by Vibe at the project root, and by other agent harnesses):
+**AGENTS.md** (loaded automatically by Vibe at the project root):
 ```markdown
 # Project: [Name]
 
 ## Tech Stack
-- PowerShell 7+ (`#Requires -Version 7.0`); iText 9.8.1.1 vendored in `lib/`
+- [Language + minimum version]; [key dependency] pinned to an exact version
 
 ## Commands
-- Smoke test: `pwsh -File test/test_FillPDF.ps1`
-- Unit tests: `Invoke-Pester -Path ./test`
+- Run/build: [the project's main run/build command]
+- Tests: [the project's test-suite command]
 
 ## Code Conventions
-- Comment-based help on every function
-- Approved verbs, `-LiteralPath` for user-supplied paths, `$ErrorActionPreference = 'Stop'`
+- [Doc comments on public functions, in the project's style]
+- [Path-handling rule for caller-supplied paths], strict error handling
 
 ## Boundaries
 - Never commit secrets or real PII
-- Never modify the input PDF; outputs go to `out/`
-- Add vendored packages only via sha512-verified `.nupkg` plus an ADR
+- Never modify inputs; outputs go to the output location only
+- Add dependencies only pinned + hash-verified, recorded in an ADR
 
 ## Patterns
 [One short example of a well-written function in your style]
 ```
 
-**Equivalent files for other tools:**
-- `CLAUDE.md` (Claude Code)
-- `.cursorrules` or `.cursor/rules/*.md` (Cursor)
-- `.windsurfrules` (Windsurf)
-- `.github/copilot-instructions.md` (GitHub Copilot)
+**Equivalent rules files in other harnesses:** `CLAUDE.md` (Claude Code),
+`.cursorrules` or `.cursor/rules/*.md` (Cursor), `.windsurfrules` (Windsurf),
+`.github/copilot-instructions.md` (GitHub Copilot). In a vibe-stack project the rules file is
+`AGENTS.md` — do not create the others.
 
 ### Level 2: Specs and Architecture
 
@@ -122,7 +121,7 @@ A fresh session is safe at a completed task boundary, not at an arbitrary token 
 4. the exact verification commands and outcomes;
 5. unresolved questions, risks, and required approvals.
 
-Commit the completed task only when the user or repository workflow authorizes it. Otherwise, leave the working tree intact and record that the changes are uncommitted.
+Commit the completed task only when the project's commit policy authorizes the agent to commit (AGENTS.md → Git → `COMMIT_POLICY`; the `guard-git-commit-push` hook enforces it; the user can override per session in a prompt). Otherwise, leave the working tree intact and record that the changes are uncommitted.
 
 In the fresh session, read the rules, spec, plan, task status, and actual `git status` before acting. Re-run verification when its recorded baseline is missing, the code has moved, or the next task depends on it. Do not infer approval from a previous conversation unless the durable artifact records it.
 
@@ -343,3 +342,9 @@ After setting up context, confirm:
 - [ ] Context is refreshed when switching between major tasks
 - [ ] During long sessions, context is actively managed: failed attempts and replaced drafts removed, live error and task definition protected
 - [ ] Task-critical content (current error, active constraint) is positioned last in context, not buried under background material
+
+## Context Discipline Complements
+
+- `principle-guard-the-context-window`: route bulk reads and fan-out payloads to child agents; keep summaries in the main thread, not raw dumps.
+- `recall` rebuilds recent working context from session records and the shared record (PRs, tickets, reverted fixes) before resuming work.
+- The `vibe-mode` session-pickup playbook (`../vibe-mode/playbooks/session-pickup.md`) owns resuming one specific prior run; the layer-5 handoff (`../../references/session-handoff-template.md`) is the durable checkpoint between sessions.

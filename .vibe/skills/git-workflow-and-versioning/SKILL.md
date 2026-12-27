@@ -31,9 +31,14 @@ This is the recommended default. Teams using gitflow or long-lived branches can 
 - **Release branches are acceptable.** When you need to stabilize a release while main moves forward.
 - **Feature flags > long branches.** Prefer deploying incomplete work behind flags rather than keeping it on a branch for weeks.
 
-### 1. Commit Early, Commit Often
+### 1. Commit Early, Commit Often — Within the Project's Commit Policy
 
-Each successful increment gets its own commit. Don't accumulate large uncommitted changes.
+Each successful increment gets its own commit — when the project's commit policy lets the agent
+commit (AGENTS.md → Git → `COMMIT_POLICY`; the `guard-git-commit-push` hook enforces it). Under
+`pr-human-approval` (default) or `agent-commits-per-slice` the agent commits on its feature
+branch; under `human-commits-only` the agent instead leaves each verified increment as a clean,
+reviewable working-tree state for the human to commit. Don't accumulate large uncommitted changes
+either way.
 
 ```
 Work pattern:
@@ -176,7 +181,7 @@ Benefits:
 Agent starts work
     │
     ├── Makes a change
-    │   ├── Test passes? → Commit → Continue
+    │   ├── Test passes? → Commit (if COMMIT_POLICY allows) → Continue
     │   └── Test fails? → Revert to last commit → Investigate
     │
     ├── Makes another change
@@ -281,7 +286,7 @@ For anything with consumers, version `MAJOR.MINOR.PATCH` and let the number carr
   PATCH  bug fix, backward-compatible — safe to upgrade
 ```
 
-The number is a promise, so make the code match it. A "patch" that changes behavior consumers relied on is a major change wearing a disguise (Hyrum's Law — see the `api-and-interface-design` skill). When unsure whether a change is breaking, assume it is; a surprise major is far cheaper than a broken consumer.
+The number is a promise, so make the code match it. A "patch" that changes behavior consumers relied on is a major change wearing a disguise (Hyrum's Law). When unsure whether a change is breaking, assume it is; a surprise major is far cheaper than a broken consumer.
 
 ### Tag the release, and let the tag be the source of truth
 
@@ -353,3 +358,9 @@ For every release (anything with consumers):
 - [ ] The version bump matches the change: breaking → major, additive → minor, fix → patch
 - [ ] The release is tagged, and the version is derived from the tag, not hand-edited out of sync
 - [ ] The changelog has a curated, human-readable entry grouped by impact for this version
+
+## Playbook Complements (stacked PRs, landing)
+
+- Open PRs per the `vibe-mode` opening-a-pr playbook (`../vibe-mode/playbooks/opening-a-pr.md`): title `type(scope): subject`, body under 40 lines with `## Why`, `## What changed`, `## Scope`, `## Tradeoffs`, `## Blast Radius`, `## Verification`.
+- Drive a PR to merge-ready with the babysit playbook; never merge without the human. Land a verified stack with the shipping playbook (`../vibe-mode/playbooks/shipping.md`): independent verdicts per PR, land only the contiguous verified run bottom-up, patch-id rule for rebase drift, stop at the ceiling.
+- Multi-PR work: the multi-phase-plan playbook (`../vibe-mode/playbooks/multi-phase-plan.md`) writes the plan (one PR = one verifiable change) and does not implement it.

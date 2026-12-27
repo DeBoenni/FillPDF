@@ -27,9 +27,8 @@ network access at runtime.
   in a temp dir and asserts exit codes, written PDFs and the field values read back.
 - Run unit tests (Pester 5.7.1; Pester 6 is not supported): pin the version and run the suite in a
   fresh process — `pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test"` — see
-  `.vibe/references/testing-patterns.md`. `test/Vibe-Config.Tests.ps1` guards the optional `.vibe/`
-  config (it discovers zero tests when `.vibe/` is absent); to skip it explicitly:
-  `Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1'` (see `docs/testing.md`).
+  `.vibe/references/testing-patterns.md`. The `.vibe/` config itself is guarded by the bash suite
+  `test/vibe-config.tests.sh` (run `bash test/vibe-config.tests.sh`; see `docs/testing.md`).
 - PowerShell 7+ is required everywhere (`#Requires -Version 7.0`).
 
 ## Layout
@@ -77,6 +76,7 @@ test/
     mapping_Notenzeugnis.json # field mapping for test_Notenzeugnis.pdf + test_Notenzeugnis.xlsx
     mapping_CombinationFields.json # field mapping for test_CombinationFields.pdf + test_CombinationFields.csv
   *.Tests.ps1                # Pester unit tests (add these; see testing-patterns.md)
+  vibe-config.tests.sh       # bash guard suite for the .vibe/ config (49 tests; see docs/testing.md)
 docs/adr/
   0001-....md                # architecture decision records, numbered; 0003 records the XLSX import,
                              # 0004 the per-run process isolation, 0005 the choice-field baseline repair
@@ -105,7 +105,7 @@ out/                         # generated PDFs (gitignored)
 ## Knowledge map — where AI-relevant docs live
 
 One line per artifact. Every repo-relative path named in this section must exist (or be a
-gitignored ephemeral dir) — enforced by `test/Vibe-Config.Tests.ps1`.
+gitignored ephemeral dir) — enforced by `test/vibe-config.tests.sh`.
 
 - `docs/graphs/fillpdf-pipeline/` — the curated, deterministic graphify graph: the fill pipeline
   plus the decision/analysis nodes around it. Rebuild (0 tokens, deterministic) with
@@ -151,7 +151,7 @@ gitignored ephemeral dir) — enforced by `test/Vibe-Config.Tests.ps1`.
   path; never overwrite the input PDF — outputs go to the output directory only.
 - **CSV** is semicolon-delimited; encoding is explicit (register
   `CodePagesEncodingProvider` before `GetEncoding`, cf. `Import-SemicolonCsv`).
-- **XLSX** input is read by `Read-ExcelData` through `ImportExcel\Import-Excel`, first worksheet
+- **XLSX** input is read by `Read-ExcelData` through the ImportExcel module's Import-Excel command, first worksheet
   only, `.xlsx` only. `FillPdf.ps1` picks the reader from the resolved `-Data` extension and
   rejects anything else — no content sniffing, no fallback between readers. CSV runs must keep
   working without `ImportExcel` installed.
@@ -196,8 +196,8 @@ gitignored ephemeral dir) — enforced by `test/Vibe-Config.Tests.ps1`.
   `https://api.nuget.org/v3-flatcontainer/<id>/<version>/<id>.<version>.nupkg`, verify it
   against the `.nupkg.sha512`, unpack to `lib/<PackageId>.<Version>/`, then minimize: keep
   only the `netstandard*` folders under the package's `lib/` (or the single highest `net4x`
-  folder if it has no netstandard), and drop `ref/`, `runtimes/`, `build*/`, `analyzers/`,
-  `*.png`. Commit and record the change in a new ADR under `docs/adr/`. Full rationale:
+  folder if it has no netstandard), and drop the ref/, runtimes/, build*/, analyzers/ folders
+  and *.png files. Commit and record the change in a new ADR under `docs/adr/`. Full rationale:
   `docs/adr/0001-lib-nuget-vendoring-and-import.md`.
 - `lib/` holds only the runtime-needed subset of the iText closure (ADR 0013): packages the
   pwsh 7 runtime itself provides (`System.*` facades, `System.Text.Json`,
@@ -260,11 +260,12 @@ error messages without stack traces or row data; inputs are not size-capped — 
 
 ## AI Assistant System (`.vibe/`)
 
-The `.vibe/` directory is this project's AI setup. Vibe auto-loads `AGENTS.md` (this file);
-the rest is used on demand:
+The `.vibe/` directory is this project's AI setup (vibe-stack 1.0.0; installed file inventory
+with sha256 hashes: `.vibe/manifest.json`). Vibe auto-loads `AGENTS.md` (this file); the rest is
+used on demand:
 
 - **`.vibe/skills/`** — project skill pack (loaded via the `skill` tool; lowercase `skills`
-  is the directory Vibe discovers). All 20 skills are generic process skills and apply here.
+  is the directory Vibe discovers). 71 generic process skills (vibe-stack 1.0.0) apply here.
   Most relevant for this repo:
   - `test-driven-development`, `debugging-and-error-recovery` — always for behavior changes
   - `code-review-and-quality`, `code-simplification` — before merge / when cleaning up
@@ -273,22 +274,23 @@ the rest is used on demand:
   - `git-workflow-and-versioning` — for commits/branches/PRs
   - `spec-driven-development`, `planning-and-task-breakdown`, `incremental-implementation` — for larger features
   - `source-driven-development` — when using iText/.NET APIs, verify against official docs (docs.microsoft.com, iText docs)
-  - `using-agent-skills` — meta-skill for picking the right skill
-  - Not applicable here and intentionally not shipped as references: web accessibility, web
-    performance, service observability, web orchestration patterns.
-- **`.vibe/agents/`** — three persona definitions (`code-reviewer.md`, `security-auditor.md`,
-  `test-engineer.md`) plus matching TOML subagent profiles (`code-reviewer.toml`,
-  `security-auditor.toml`, `test-engineer.toml`, each `agent_type = "subagent"`). Vibe loads
-  the TOML files (project-local `.vibe/` is read only when the folder is trusted); their
-  `instructions` just point at the `.md` file, so the markdown stays the single source of
-  truth. To use a persona manually, read the `.md` and spawn a child agent passing its
-  contents as the child's instructions; as a subagent, the model spawns it by config name
-  (`code-reviewer`, `security-auditor`, `test-engineer`). The reviewer and auditor profiles
-  disable `write_file`/`edit` and pin the shell tools to `permission = "ask"`, so they are
-  report-only even under an auto-approve session; `test-engineer` keeps the full tool set
-  because it writes `test/*.Tests.ps1` and runs Pester. The child returns a report; the main
-  session presents it to the user. Personas never invoke other personas — recommendations
-  go in the report.
+  - `using-vibe-stack-skills` — meta-skill for picking the right skill
+  - Deliberately not installed from the upstream pack (web/CI-focused): frontend-ui-engineering,
+    api-and-interface-design, browser-testing-with-devtools, performance-optimization,
+    ci-cd-and-automation — see `using-vibe-stack-skills`
+- **`.vibe/agents/`** — six persona definitions with matching TOML subagent profiles (each
+  `agent_type = "subagent"`): `code-reviewer`, `security-auditor`, `test-engineer`
+  (project-specific) plus `delegate-worker`, `comment-hunter`, `interrogator`
+  (stack-rendered). Vibe loads the TOML files (project-local `.vibe/` is read only when the
+  folder is trusted); their `instructions` just point at the `.md` file, so the markdown
+  stays the single source of truth. To use a persona manually, read the `.md` and spawn a
+  child agent passing its contents as the child's instructions; as a subagent, the model
+  spawns it by config name. `code-reviewer`, `security-auditor`, `comment-hunter` and
+  `interrogator` are report-only (`write_file`/`edit` disabled, shell tools pinned to
+  `permission = "ask"`; `interrogator` is additionally pinned to a specific model);
+  `test-engineer` and `delegate-worker` keep the full tool set because they write files and
+  run tests. The child returns a report; the main session presents it to the user. Personas
+  never invoke other personas — recommendations go in the report.
 - **Built-in `explore` subagent** — Vibe's read-only exploration subagent (shell grep plus
   file reading and skill loading). It is spawned by the model, not selectable as the session
   agent. Approach: delegate codebase searches to it ("find all callers of `ConvertTo-FieldMap`",
@@ -301,21 +303,25 @@ the rest is used on demand:
   session. Full decision table, pitfalls and the enforcing hooks:
   `.vibe/references/delegation-workflow.md` (spec draft: `docs/specs/delegation-workflow.md`).
 - **`.vibe/hooks.toml`** + **`.vibe/hooks/`** — project hooks (loaded only when this folder is
-  trusted; helper scripts run in a fresh pwsh per event):
+  trusted; bash scripts (`.sh` + shared `lib.sh`, jq required — missing jq fails open with one
+  warning) run in a fresh bash per event):
   - `session-context` (`session_start`) — injects branch + `git status` as context into new sessions
-  - `pester-after-test-engineer` (`post_agent`, match `test-engineer`) — runs the Pester suite
+  - `run-tests-after-test-engineer` (`post_agent`, match `test-engineer`) — runs the Pester suite
     after each test-engineer subagent turn and reports pass/fail counts
-  - `review-verdict-notice` (`post_agent`, match `code-reviewer`/`security-auditor`) — surfaces
-    REQUEST CHANGES / CRITICAL verdicts as a system message
+  - `run-fast-checks` (`post_agent`, match `main`) — once per main-agent turn runs the project's
+    fast check (`pwsh -NoProfile -File tools/Check-GraphDrift.ps1`); skips silently on a clean
+    tree, a hard failure returns as a deny (retry message)
   - `guard-shell` (`pre_tool` on bash/git_bash/process_start, applies to subagents too) — denies
-    force pushes, writes into `lib/` (ADR 0001), `Invoke-Expression`/`iex`, `Install-Module`
+    force pushes, writes into `lib/` (ADR 0001), `Invoke-Expression`/`iex`/`eval`, `Install-Module`
     (ADR 0003) and `rm -rf` of the working tree; known false positive: grepping for the literal
     string `Invoke-Expression` is denied too — use a character class (`Invoke[-]Expression`)
-  - `validate-subagent-spawn` (`pre_tool` on `agents_spawn`) — only `explore` or the persona
-    config names may be spawned by name, and every spawn message must state task + expected report
+  - `guard-shell-audit` (`post_tool` on shell tools) — log-only audit of commands mentioning
+    protected dirs (`lib/`) to `.vibe/guard-audit.log`; never denies
+  - `guard-file-write` (`pre_tool` on write_file/edit) — denies file writes into protected
+    read-only dirs (`lib/`) by path identity
   - `guard-git-commit-push` (`pre_tool` on shell tools) — denies commits staging `out/`, `*.nupkg`,
     logs or real PDFs/data outside `test/`, and any push targeting `master` (PR + human approval)
-  - all hook behavior is covered by `test/Vibe-Config.Tests.ps1`
+  - all hook behavior is covered by `test/vibe-config.tests.sh` (49 tests)
 - **`.vibe/references/`** — read when relevant:
   - `ai-workflow.md` — per-task load order: AGENTS.md + `git status` → curated graph query →
     the ADRs/specs/plans the graph edges point to → source + tests → `docs/analyses/` first
@@ -332,8 +338,8 @@ the rest is used on demand:
 
 ### Removed on purpose
 
-The `.vibe/` pack originally also contained `references/accessibility-checklist.md`,
-`performance-checklist.md`, `observability-checklist.md`, and `orchestration-patterns.md`.
+The `.vibe/` pack originally also contained references/accessibility-checklist.md,
+performance-checklist.md, observability-checklist.md, and orchestration-patterns.md.
 They were deleted: the first three are web-app-only (WCAG/Core Web Vitals/service telemetry —
 this project has no UI or service), and the orchestration catalog described another harness's
 slash commands and plugin layout. For a local CLI tool, "observability" means clean

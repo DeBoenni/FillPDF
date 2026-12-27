@@ -15,8 +15,9 @@ sessions stay predictable, reviews happen before merge, and costs stay proportio
    `attached` when it is a part of this session's task, `detached` when it should outlive it).
 2. Subtasks, codebase searches and reviews within the current change → child agent in the
    current session: built-in `explore` for read-only searches (keep only the answer),
-   persona subagents `code-reviewer` / `security-auditor` / `test-engineer` (spawned by
-   config name, defined in `.vibe/agents/*.toml`) for work that must return a report.
+   persona subagents (`code-reviewer`, `security-auditor`, `test-engineer`, `delegate-worker`,
+   `comment-hunter`, `interrogator` — spawned by config name, defined in `.vibe/agents/*.toml`)
+   for work that must return a report.
 3. Single coherent changes, small edits, questions, reviews of small diffs → no
    delegation; stay in the main session.
 
@@ -32,17 +33,20 @@ sessions stay predictable, reviews happen before merge, and costs stay proportio
 
 | Rule | Mechanism |
 |---|---|
-| Only defined subagents spawnable; spawn message must state task + report | `validate-subagent-spawn` hook (`.vibe/hooks.toml`) |
+| Only defined subagents spawnable; spawn message must state task + report | spawn by config name only (the `validate-subagent-spawn` hook was removed in vibe-stack 1.0.0) |
 | No forbidden staged files, no push to master | `guard-git-commit-push` hook |
-| No force push / `lib/` writes / `iex` / `Install-Module` / `rm -rf` of the tree | `guard-shell` hook |
-| Pester runs after `test-engineer` turns; verdicts surfaced | `pester-after-test-engineer`, `review-verdict-notice` hooks |
-| Config stays consistent (agents ↔ personas ↔ hooks ↔ docs) | `test/Vibe-Config.Tests.ps1` |
+| No force push / `lib/` writes / `iex` / `Install-Module` / `rm -rf` of the tree | `guard-shell` hook; `lib/` writes also denied by `guard-file-write` |
+| Pester runs after `test-engineer` turns | `run-tests-after-test-engineer` hook |
+| Fast checks run once per main-agent turn | `run-fast-checks` hook |
+| Config stays consistent (agents ↔ personas ↔ hooks ↔ docs) | `test/vibe-config.tests.sh` (bash, 49 tests) |
+
+Enforcement mapping refreshed 2026-12-27 for vibe-stack 1.0.0 (bash hooks in `.vibe/hooks/*.sh`).
 | Documentation | `AGENTS.md` (auto-loaded), `.vibe/references/delegation-workflow.md` |
 
 ## Acceptance
 
 - `.vibe/references/delegation-workflow.md` exists and matches the hooks in `.vibe/hooks.toml`.
-- `test/Vibe-Config.Tests.ps1` passes (35 tests) in a fresh pwsh process with Pester 5.7.1.
+- `test/vibe-config.tests.sh` passes (49 tests) via `bash test/vibe-config.tests.sh`.
 - Every hook command in `hooks.toml` references an existing script (also asserted by the test).
 
 ## Decisions on the open questions (human, 2026-12-14)

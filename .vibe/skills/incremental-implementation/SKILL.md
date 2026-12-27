@@ -25,7 +25,7 @@ Build in thin vertical slices — implement one piece, test it, verify it, then 
 │                                      │
 │   Implement ──→ Test ──→ Verify ──┐  │
 │       ▲                           │  │
-│       └───── Commit ◄─────────────┘  │
+│       └── Commit (if policy allows)◄┘
 │              │                       │
 │              ▼                       │
 │          Next slice                  │
@@ -38,7 +38,11 @@ For each slice:
 1. **Implement** the smallest complete piece of functionality
 2. **Test** — run the test suite (or write a test if none exists)
 3. **Verify** — confirm the slice works as expected (tests pass, build succeeds, manual check)
-4. **Commit** -- save your progress with a descriptive message (see `git-workflow-and-versioning` for atomic commit guidance)
+4. **Commit** — only as the project's commit policy allows (AGENTS.md → Git → `COMMIT_POLICY`,
+   enforced by the `guard-git-commit-push` hook; default `pr-human-approval` commits on the
+   feature branch). Save progress with a descriptive message (see
+   `git-workflow-and-versioning` for atomic commit guidance). Under `human-commits-only`,
+   leave the verified slice in the working tree for the human to commit.
 5. **Move to the next slice** — carry forward, don't restart
 
 ## Slicing Strategies
@@ -206,7 +210,7 @@ After each increment, verify with the repository's own commands (see the test-dr
 - [ ] Type checking passes, where the stack has one (`npx tsc --noEmit`, `mypy`, ...)
 - [ ] Linting passes (the repository's lint command)
 - [ ] The new functionality works as expected
-- [ ] The change is committed with a descriptive message
+- [ ] The change is committed with a descriptive message if `COMMIT_POLICY` allows the agent to commit; otherwise the verified working tree is left for the human
 
 **Note:** Run each verification command after a change that could affect it. After a successful run, don't repeat the same command unless the code has changed since — re-running on unchanged code adds no information.
 
@@ -238,12 +242,16 @@ After each increment, verify with the repository's own commands (see the test-dr
 
 After completing all increments for a task:
 
-- [ ] Each increment was individually tested and committed
+- [ ] Each increment was individually tested, and committed if the commit policy allows
 - [ ] The full test suite passes
 - [ ] The build is clean
 - [ ] The feature works end-to-end as specified
-- [ ] No uncommitted changes remain
+- [ ] No unintended uncommitted changes remain (uncommitted work is expected under `human-commits-only`)
 
 ## See Also
 
 Per-increment verification is the local check. Before declaring a task done, apply the project-wide Definition of Done as the final gate, the standing bar every increment clears regardless of the task. See `../../references/definition-of-done.md`.
+
+## Verifiable-Unit Sequencing
+
+- `principle-sequence-verifiable-units`: each unit is a bracket — known-good state, one change, run the check, proceed. Deliver in the order that proves the work (failing test first, subtraction before reshape), each commit landing on its own.

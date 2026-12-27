@@ -24,18 +24,18 @@ Apply this skill when:
 - An agent is producing volume nobody is reading line by line
 - CI has checks but nobody can say which ones block a merge and which ones are decoration
 - Coverage, performance, or accessibility numbers get argued about per-PR instead of decided once
-- You're about to run `/build auto` or any autonomous loop, and the only thing standing between it and main is a test suite the agent also wrote
+- You're about to run an autonomous loop (in Vibe: a `cron` schedule), and the only thing standing between it and the default branch is a test suite the agent also wrote
 
 **When NOT to use:**
 
 - The project already has a `CONSTRAINTS.md` and the user isn't changing it — read it and follow it instead
 - One-off scripts, spikes, throwaway prototypes
-- The user wants a code review right now (`code-review-and-quality`) or a CI pipeline built (`ci-cd-and-automation`)
+- The user wants a code review right now (`code-review-and-quality`) — the upstream `ci-cd-and-automation` skill is not installed in vibe-stack
 - Pre-product-market-fit code with a two-week expected lifetime — the floor below is still worth it, the rest isn't
 
 ## Loading Constraints
 
-The interview needs a live user. **Don't run it in non-interactive contexts** (CI, `/loop`, autonomous runs). If constraints are missing and you're in one of those, apply the Floor below, note that you did, and flag the rest for a human.
+The interview needs a live user. **Don't run it in non-interactive contexts** (CI, scheduled runs — in Vibe, `cron` — or other autonomous loops). If constraints are missing and you're in one of those, apply the Floor below, note that you did, and flag the rest for a human.
 
 ## The Process
 
@@ -50,7 +50,7 @@ Never ask what you can read. Before the first question, gather:
 | Existing linters | `eslint.config.*`, `biome.json`, `.ruff.toml` |
 | Coverage today | `coverage/` output, or run the suite once |
 | CI | `.github/workflows/`, `.gitlab-ci.yml` |
-| Agent harness | `.claude/`, `.codex/`, `AGENTS.md` |
+| Agent harness | `.vibe/`, `AGENTS.md`, `CONSTRAINTS.md` if present |
 
 Report what you found in two lines, then ask only what's left.
 
@@ -92,7 +92,7 @@ Stop at four. A twelve-question intake produces a config nobody understands and 
 
 ### Step 3: Write CONSTRAINTS.md
 
-One file at the repo root. Any agent on any harness can read it, and a change to it shows up in review where it belongs.
+One file at the repo root. Any agent on any harness can read it, and a change to it shows up in review where it belongs. (In a vibe-stack-initialized project, a starter `CONSTRAINTS.md` already exists at the root, rendered from `templates/constraints-md.template` by `vibe-stack-init` — extend it; don't start a second file.)
 
 ```markdown
 # Constraints
@@ -137,7 +137,9 @@ number and no command in this column is an aspiration, not a constraint.
 | W1 | `no-explicit-any` | `src/legacy/**` | Rewrite tracked in ENG-441 | @addy | 2026-11-01 |
 ```
 
-Then add one line to `AGENTS.md` and `CLAUDE.md`: `Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.`
+Then add one line to `AGENTS.md`: `Read CONSTRAINTS.md before writing code. Do not weaken it to make a change pass.`
+
+**How CONSTRAINTS.md relates to the Definition of Done:** `.vibe/references/definition-of-done.md` is the per-change bar every change clears ("is this finished to our standard?" — tests, runtime verification, docs, security review, human approval). `CONSTRAINTS.md` is the standing, measurable floor ("what is good enough to ship, with numbers and the commands that enforce them"). The DoD's ship-readiness section points at CONSTRAINTS.md; this skill maintains CONSTRAINTS.md. One is a checklist per change, the other is the enforced floor across all changes — they do not replace each other.
 
 ### Step 4: Install what each dimension needs
 
@@ -194,12 +196,15 @@ The commands now live in two places — the `Checked by` column in `CONSTRAINTS.
 
 The single biggest mistake is running everything everywhere. A check that stalls the agent gets switched off, and a gate people switched off is worse than no gate, because the bar still looks like it exists.
 
-| Phase | Command | What runs | Budget |
-|-------|---------|-----------|--------|
-| BUILD | `/build` | Types, lint, secrets, the floor | under 5s, changed file only |
-| VERIFY | `/test` | Related tests, coverage on changed lines | under 90s |
-| REVIEW | `/review` | Everything, plus the guards below | minutes |
-| SHIP | `/ship` | Direction checks, no regressions | CI |
+| Phase | What runs | Budget |
+|-------|-----------|--------|
+| After each agent turn (once-per-turn hook) | Types, lint, secrets, the floor — the project's fast-check command | under 5s, changed file only |
+| Task end (verify) | Related tests, coverage on changed lines — the project's test command | under 90s |
+| Review | Everything, plus the guards below | minutes |
+| Ship / CI | Direction checks, no regressions | CI |
+
+(In Vibe there are no `/build` / `/test` / `/review` / `/ship` slash commands — the phases map
+to the project's own commands, configured in AGENTS.md and wired into `.vibe/hooks.toml`.)
 
 Two rules that keep this tolerable:
 
@@ -261,8 +266,8 @@ State the number and the reason together. A threshold without a rationale gets d
 Constraints work at three levels of teeth. Start at the first.
 
 1. **Written only.** `CONSTRAINTS.md` exists and agents read it. Costs nothing, catches the honest mistakes, relies on the agent complying.
-2. **Scripted.** An `npm run check` (or `make check`) that runs the fast checks, wired into your agent's post-edit hook and your CI. Deterministic, no new dependency.
-3. **Tool-backed.** A dedicated runner that handles diff scoping, budgets, ratchets, and the guard checks. Use when the config outgrows a shell script. The floor-guard reference in [references/floor-guard.md](references/floor-guard.md) is the starting point for the guard-checks half of this.
+2. **Scripted.** A fast-check command (types, lint, floor guard) wired into the agent's once-per-turn hook and CI. Deterministic, no new dependency. In a vibe-stack project this is realizable out of the box: the `run-fast-checks` hook (`.vibe/hooks.toml`) runs `FAST_CHECK_COMMAND` once per main-agent turn (`post_agent` match `main` — a hard failure returns as a deny, injected as a retry message so the agent fixes its own output; a commented-out `post_tool` per-edit alternative sits in the same file). The command must complete in seconds, never the full test suite; point it at e.g. `node <floor-guard> --base <default branch from AGENTS.md>` plus your linter.
+3. **Tool-backed.** A dedicated runner that handles diff scoping, budgets, ratchets, and the guard checks. Use when the config outgrows a shell script. The floor-guard reference in [references/floor-guard.md](references/floor-guard.md) is the starting point for the guard-checks half of this; its `--base` defaults to the remote's default branch (`origin/HEAD`), so pass it explicitly to match `AGENTS.md`.
 
 Most projects should stop at 2. Move to 3 when you're maintaining more than about thirty lines of check-running shell.
 
@@ -305,7 +310,7 @@ The skill was applied correctly when:
 - [ ] At least one constraint is external (not judged by this project's own tests)
 - [ ] Measured-only metrics record today's value and a direction
 - [ ] Exceptions have an owner and an expiry date
-- [ ] `AGENTS.md` or `CLAUDE.md` points at the file
+- [ ] `AGENTS.md` points at the file
 - [ ] A trial run on the current branch produces no failures the user disagrees with
 - [ ] Each enforced command fails on a deliberate violation and scanner error, passes a clean control, and preserves the agreed severity threshold
 
@@ -313,7 +318,14 @@ The skill was applied correctly when:
 
 - `interview-me` — the one-question-at-a-time discipline this skill's intake borrows
 - `code-review-and-quality` — how to review; this skill decides what the review enforces
-- `ci-cd-and-automation` — building the pipeline these constraints run in
 - `test-driven-development` — the suite that coverage and mutation constraints measure
 - `security-and-hardening` — what the security dimension should contain
-- `performance-optimization` — where the performance numbers come from
+- Performance numbers come from measurement (Lighthouse, bundle budgets, profiling) folded into
+  `code-review-and-quality`'s performance axis — the upstream `performance-optimization` skill
+  is not installed in vibe-stack.
+
+## Enforcement Complements
+
+- When a correction recurs, run `correct`: make the mistake impossible at the highest level that works (architecture, then types, then a lint whose error names the fix, then a test), and prove each check fails on a real past mistake.
+- `principle-encode-lessons-in-structure`: if the fix is structural, use only the structural fix — the instruction is the symptom.
+- `no-prose` for pruning the instruction text itself under blinded ablation.

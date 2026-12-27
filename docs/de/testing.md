@@ -112,28 +112,25 @@ Pester sucht unter `test/` nach Dateien mit dem Namensschema:
 
 Ein erfolgreicher Lauf endet ohne fehlgeschlagene Tests.
 
-### Vibe-Konfigurationstests (`Vibe-Config.Tests.ps1`)
+### Vibe-Konfigurationstests (`test/vibe-config.tests.sh`)
 
-`test/Vibe-Config.Tests.ps1` prüft nicht den Produktivcode, sondern die Vibe-Konfiguration des
-Projekts: die Agenten-Profile unter `.vibe/agents/` (TOML vorhanden, `agent_type = "subagent"`,
-Verweis auf die Persona-`.md`, report-only-Personas ohne Schreibrechte), die Deklarationen in
-`.vibe/hooks.toml` (Hook-Kommandos verweisen auf existierende Skripte) und das Verhalten der
-Hook-Skripte (z. B. die Deny/Allow-Matrix des Shell-Guards) anhand von Beispiel-Payloads. Dafür
-werden nur PowerShell-Bordmittel benötigt.
+Die `.vibe/`-Konfiguration wird durch eine Bash-Suite abgesichert, `test/vibe-config.tests.sh`
+(von vibe-stack-init gerendert). Sie prüft nicht den Produktivcode, sondern die Vibe-Konfiguration
+des Projekts: die Persona-Profile unter `.vibe/agents/` (jede `.toml` hat ihre `.md`-Schwesterdatei,
+`agent_type = "subagent"`, Instructions verweisen auf die `.md`), die Deklarationen in
+`.vibe/hooks.toml` (jedes Hook-Kommando verweist auf ein existierendes Skript), die
+Knowledge-Map-Pfade in der AGENTS.md sowie das Verhalten der Hook-Skripte (Deny/Allow-Matrizen,
+Fast-Check-Watchdog und Debounce) anhand von Beispiel-Payloads. Benötigt werden nur bash, jq und git.
 
-Das `.vibe/`-Verzeichnis ist für die Produktivtests optional. Fehlt es (z. B. in einem Export des
-Repos ohne KI-Setup), registriert `Vibe-Config.Tests.ps1` zur Discovery-Zeit keine Tests — der Lauf
-bleibt grün. Wer `.vibe/` hat, die Konfigurationstests aber gezielt überspringen möchte:
+Ausführen mit:
 
-```powershell
-Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1'
+```bash
+bash test/vibe-config.tests.sh
 ```
 
-bzw. im frischen Prozess:
-
-```powershell
-pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1' -Output Detailed"
-```
+Das `.vibe/`-Verzeichnis ist optional: Fehlt es (z. B. in einem Export des Repos ohne KI-Setup),
+gibt die Suite 0 Tests aus und endet mit Exit 0 — der Lauf bleibt grün. Die Suite ist von Pester
+getrennt: `Invoke-Pester -Path ./test` enthält sie nicht.
 
 ### Einzelne Testdatei
 
@@ -227,6 +224,7 @@ Die Tests und Testdaten liegen unter `test/`:
 ```text
 test/
 ├── *.Tests.ps1
+├── vibe-config.tests.sh
 ├── test_FillPDF.ps1
 ├── pdf-templates/
 ├── test-data/
@@ -236,7 +234,7 @@ test/
 | Bereich | Zweck |
 |---|---|
 | `*.Tests.ps1` | Pester-Tests für Funktionen, Integrationspunkte und Regressionen |
-| `Vibe-Config.Tests.ps1` | Konfigurationstests für `.vibe/` (Agenten-Profile, Hooks); optional, siehe „Vibe-Konfigurationstests“ |
+| `vibe-config.tests.sh` | Bash-Guard-Tests für `.vibe/` (Personas, Hooks, AGENTS.md-Pfade); siehe „Vibe-Konfigurationstests“ |
 | `test_FillPDF.ps1` | Smoke-Test des vollständigen CLI-Ablaufs |
 | `pdf-templates/` | synthetische PDF-Vorlagen |
 | `test-data/` | synthetische CSV- und XLSX-Testdaten |
@@ -865,8 +863,8 @@ Invoke-Pester `
     -TestName 'loads assemblies' `
     -Output Detailed
 
-# Suite ohne die Vibe-Konfigurationstests (z. B. ohne .vibe/-Verzeichnis im Export)
-Invoke-Pester -Path ./test -ExcludePath '*Vibe-Config.Tests.ps1'
+# Vibe-Konfigurations-Guard-Tests (Bash)
+bash test/vibe-config.tests.sh
 
 # Smoke-Test
 pwsh -File test/test_FillPDF.ps1

@@ -86,7 +86,13 @@ Nichts zu tun
 
 ## Dokumentation
 
-Nichts zu tun
+- 🟣 [P3|S] Die Visualisierungsseiten in `docs/ai-workflow/` für vibe-stack 1.0.0 neu erstellen
+  - Die nur für Menschen bestimmten Onboarding-Seiten zeigen noch das AI-Setup vor 1.0.0: Hooks
+    `validate-subagent-spawn`, `pester-after-test-engineer`, `review-verdict-notice` und die
+    gelöschte `test/Vibe-Config.Tests.ps1` (aktuell: 7 Bash-Hooks in `.vibe/hooks/*.sh`,
+    `test/vibe-config.tests.sh`, 6 Personas — siehe ADR 0014).
+  - Reine Menschenaufgabe: Agenten dürfen diese Dateien nicht lesen, laden oder bearbeiten
+    (Knowledge Map in AGENTS.md).
 
 ---
 
@@ -126,8 +132,12 @@ verbindliche Dokumentation (ADR / Spec / Plan), in der die Entscheidung festgeha
 - Delegation-Workflow (wann Child-Agent/Subagent, wann eigene Session; Hook-Enforcement) →
   ADR 0011, Spec `docs/specs/delegation-workflow.md`, Referenz `.vibe/references/delegation-workflow.md`;
   Agenten (`.vibe/agents/*.toml`) und Hooks (`.vibe/hooks.toml`) sind durch
-  `test/Vibe-Config.Tests.ps1` abgedeckt
+  `test/vibe-config.tests.sh` abgedeckt
 - AI-Wissensschichten (E1–E9): kuratierter Graph inklusive Entscheidungs-Knoten (ADR/Spec/Plan/
   Analyse), Drift-Prüfung über `sources.sha256`, `ai-workflow.md`, Persona-Preambles,
   Handoff-Template → ADR 0010, Spec `docs/specs/ai-knowledge-layers-and-graphs.md`,
   Plan `docs/plans/ai-knowledge-layers/plan.md`
+- AI-Assistentensystem auf vibe-stack 1.0.0 aktualisiert (71 Skills, 6 Personas, 7 Bash-Hooks,
+  Bash-Konfig-Guard `test/vibe-config.tests.sh`, Inventar in `.vibe/manifest.json`) → ADR 0014;
+  lebende Doku (AGENTS.md, dieser Backlog, Delegations-Spec, kuratierter Graph) am 2026-12-27
+  aktualisiert

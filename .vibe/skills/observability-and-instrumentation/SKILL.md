@@ -19,7 +19,7 @@ Code you can't observe is code you can't operate. Observability is the ability t
 
 **NOT for:**
 - Diagnosing a failure happening right now — use the `debugging-and-error-recovery` skill (observability is what makes that skill fast next time)
-- Profiling and optimizing measured slowness — use the `performance-optimization` skill
+- Profiling and optimizing measured slowness — fold measurement into `code-review-and-quality`'s performance axis (the upstream `performance-optimization` skill is not installed in vibe-stack)
 - Launch-day monitoring checklists and rollback triggers — see the `shipping-and-launch` skill; this skill covers the instrumentation that feeds them
 
 ## Process
@@ -236,3 +236,8 @@ After instrumenting a feature, confirm:
 - [ ] An induced failure in staging was located via telemetry alone, without reading the source
 
 For the at-a-glance version of this list, including the pre-launch instrumentation gate, see `../../references/observability-checklist.md`.
+
+## Forensics and Numbers Complements
+
+- When a live process misbehaves, the `vibe-mode` runtime-forensics playbook (`../vibe-mode/playbooks/runtime-forensics.md`) captures the real signal (profile, heap snapshot, trace) and reduces it to the smoking gun before theorizing.
+- Before reporting or acting on any measured number, apply `principle-explain-the-number` and `benchmark-checklist`: name the limiter, rule out that the number measured something else, keep run count and spread with the number.

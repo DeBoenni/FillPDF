@@ -24,6 +24,7 @@ f21e6edad41c9e1a1f88c8e4b8f16c15a094b27d302660e48a0ed29bf20628b9 *docs/adr/0009-
 82f819f0bd761d5236d6d6f2a377837bbe8ae579b529ff58911684e679d691ff *docs/adr/0011-delegation-workflow.md
 1aa6f4ced82ac9d9e06f6aab0fe0261218abbd54ce44c313cebc63de36506a2b *docs/adr/0012-support-pwsh-771-net1101-plus.md
 cb8d66627db4e727d4787778ecabb71812e7ee8d4e52e692ad1ef6ac226a68e8 *docs/adr/0013-minimize-lib-to-runtime-needed-packages.md
+f13d4b63c94e2af1671706c97d817067c8bfcb6972d6255c13edbea7ac2cf91e *docs/adr/0014-adopt-vibe-stack-1-0-0.md
 0c33673ac0e74c89c2ed500b3b37844f062ded2a6a94e48b53e3751d0d3e23fe *test/test-mapping/mapping.json
 a4d77d8bf3ee8c5aae234eeb089a8c6f0ac7afd8f67e61609dcf82c6f041b8f6 *test/test-data/data.csv
 26fcf50884af1d5f58ddf1fc320fe8cc5a29668e8738b7c8f41a8b545d00bbc2 *test/test-data/test_Notenzeugnis.xlsx

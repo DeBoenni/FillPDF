@@ -1,106 +1,91 @@
-# Security Checklist — FillPDF (PowerShell / local CLI)
+# Security checklist
 
-Quick reference for securing this project. FillPDF is a local PowerShell 7 tool that parses
-untrusted PDF files and fills their AcroForm fields using iText (vendored in `lib/`). There is
-no web server, no database, and no auth — the checklist below replaces the usual web-app one.
-Use it alongside the `security-and-hardening` skill.
+Quick reference for securing this project. Use it alongside the `security-and-hardening` skill.
+Fill in the threat model from the interview (`- Input PDFs (arbitrary bytes handed to iText)
+- Data files: semicolon-delimited CSV and .xlsx workbooks (contents become PDF field values and output file names)
+- Mapping files, raw JSON strings and objects (declarative only — never evaluated)
+- CLI arguments and paths from the caller (resolved output names are sanitized and containment-checked under -OutputDir)`) — the sections below are the
+generic frame.
 
-## Threat Model (Start Here)
+## Threat model (start here)
 
 Trust boundaries — where untrusted data enters:
 
-- [ ] **Input PDF files** — arbitrary bytes parsed by iText (`PdfReader`). A malicious PDF is the main attack surface: parser bugs, decompression bombs, huge embedded objects.
-- [ ] **Data files** — CSV (`Import-SemicolonCsv`) and XLSX (`Read-ExcelData` via `ImportExcel`). Column names, cell values and worksheet contents come from data the user supplies; they are written into the output PDF and, in the test harness, echoed to the console.
-- [ ] **CLI arguments / paths** — `-Template`, `-Data`, `-Mapping`, `-OutputDir` (entry point) and `-LibPath` (`Import-iText`) are paths and strings from the caller (or from a job payload on a shared machine).
-- [ ] **Vendored assemblies in `lib/`** — trusted only as far as their provenance is verified (sha512) and pinned.
-- [ ] **External `ImportExcel` module** — not vendored; it is resolved from the machine's module path and parses the workbook. Its provenance and version are outside this repo's control.
+- Input PDFs (arbitrary bytes handed to iText)
+- Data files: semicolon-delimited CSV and .xlsx workbooks (contents become PDF field values and output file names)
+- Mapping files, raw JSON strings and objects (declarative only — never evaluated)
+- CLI arguments and paths from the caller (resolved output names are sanitized and containment-checked under -OutputDir)
 
 Assets worth protecting:
 
-- [ ] Filled output PDFs — they can contain **PII** (names, addresses, …) once real data is used.
-- [ ] The machine running pwsh — the tool writes files and loads assemblies; keep both contained.
+- [ ] Output artifacts — they can contain **PII** once real data is used.
+- [ ] The machine running the tool — it writes files and loads code; keep both contained.
 - [ ] The repo — no secrets, no real PII in fixtures.
 
 Run STRIDE per boundary (Spoofing, Tampering, Repudiation, Info disclosure, DoS, Elevation).
 
-## Input Validation
+## Input validation
 
-- [ ] Validate every path argument with `Test-Path -LiteralPath ... -PathType Leaf` before use; use `-LiteralPath` everywhere so wildcard characters in filenames are not interpreted.
-- [ ] Resolve paths with `Resolve-Path` before acting on them; never concatenate untrusted names into a path without checking the result stays under the intended root.
-- [ ] Validate field names against the PDF's actual form fields (unknown names must throw — `Set-PdfFormFields` already does this; keep it).
-- [ ] Treat data values (CSV and XLSX) as data, never as code: no `Invoke-Expression`, no passing values to a shell or to .NET APIs that interpret markup (iText field values are plain strings — keep it that way).
-- [ ] Do not evaluate workbook formulas, macros or external links from an XLSX file; `.xlsm` is not an accepted format at all.
-- [ ] Handle parser exceptions from iText (and from the XLSX reader) as expected input errors, not crashes: a malformed PDF or workbook must produce a clean error message and a non-zero exit, not an unhandled stack trace.
+- [ ] Validate every path argument before use; resolve paths before acting on them; never
+      concatenate untrusted names into a path without checking the result stays under the
+      intended root.
+- [ ] Treat all file contents and data values as **data, never as code**: no evaluation of
+      input as expressions, shell commands, formulas, macros or markup.
+- [ ] Validate identifiers against the system's real vocabulary (e.g. known fields/columns) —
+      unknown names must throw.
+- [ ] Handle parser exceptions as expected input errors, not crashes: a malformed input must
+      produce a clean error message and a non-zero exit, not an unhandled stack trace.
+- [ ] Reject absurd inputs early (size cap) before handing them to a parser — or record the
+      deferral in an ADR under `docs/adr/`.
 
-## Destructive Path Operations (writing output PDFs)
+## Destructive path operations (writing outputs)
 
 Resolve first, then decide — and treat the result as a candidate, not as authorization:
 
-```powershell
-# Containment for an output path named by data: resolve symlinks BEFORE the check.
-$target = (Resolve-Path -LiteralPath $candidate).Path   # fails cleanly if missing
-$root   = (Resolve-Path -LiteralPath $OutputDir).Path
-$rel    = [System.IO.Path]::GetRelativePath($root, $target)
-if ($rel -eq '..' -or $rel.StartsWith("..$([System.IO.Path]::DirectorySeparatorChar)") -or [System.IO.Path]::IsPathRooted($rel)) {
-    throw "refusing: output path outside '$root' ($target)"
-}
-```
+1. Resolve the candidate target and the output root.
+2. Compute the relative path from root to target.
+3. Refuse if it escapes the root (`..` segments, rooted paths).
 
-- [ ] Never overwrite the input PDF — always write to a separate output directory (`out/`).
-- [ ] Create the output directory explicitly (`New-Item -ItemType Directory -Force`) instead of relying on iText to create it.
-- [ ] Check/use TOCTOU: prefer overwriting a file you created in this run over deleting anything named by data.
+- [ ] Never overwrite an input file — always write to a separate output location.
+- [ ] Create the output directory explicitly instead of relying on a library to create it.
+- [ ] Check TOCTOU: prefer overwriting a file you created in this run over deleting anything
+      named by data. Never delete anything named by untrusted data.
 
-## Secrets, PII, and Logging
+## Secrets, PII, and logging
 
-- [ ] No secrets in code, scripts, or git history (`git diff --cached -i -G'password|secret|api_key|token' --name-only` before committing; any output means review first).
-- [ ] `.gitignore` already covers `.env`-style files and NuGet artifacts — keep it that way; never add a `.env`.
-- [ ] **Do not log row data or field values in production paths** — the entry point prints only row counts and output paths; `test/test_FillPDF.ps1` prints the expected and actual values of its synthetic fixtures. Real PII must never land in console logs or committed files.
-- [ ] Test fixtures (`test/pdf-templates/`, `test/test-data/`) must stay synthetic — no real personal data.
-- [ ] Error messages go to stderr with a clean prefix (`[Console]::Error.WriteLine("Error: ...")`), exit code 1 — no stack traces or internal paths leaked to casual output.
+- [ ] No secrets in code, scripts, or git history (search the staged diff for
+      `password|secret|api_key|token` patterns before committing; any hit means review first).
+- [ ] `.gitignore` covers env-style files and build artifacts — keep it that way.
+- [ ] **Do not log user data in production paths** — print counts and paths only. Real PII
+      must never land in console logs or committed files.
+- [ ] Test fixtures must stay synthetic — no real personal data.
+- [ ] Error messages go to stderr with a clean prefix and exit code 1 — no stack traces or
+      internal paths leaked to casual output.
 
-## Dependency Security (vendored NuGet in `lib/`)
+## Dependency security
 
-For iText there is no package manager at runtime: `lib/` is its supply chain. See `docs/adr/0001`
-for the layout. `ImportExcel` is a separate, external dependency — see below.
+- Dependencies are pinned to exact versions
+- Downloaded artifacts are hash-verified before use
+- Every added/removed dependency is recorded in an ADR under `docs/adr/`
+- The tool never downloads, installs or updates dependencies at runtime; that stays with the user
 
-- [ ] Add/update packages only by downloading the `.nupkg` from `https://api.nuget.org/v3-flatcontainer/<id>/<version>/<id>.<version>.nupkg` and unpacking to `lib/<PackageId>.<Version>/`.
-- [ ] Verify the committed `.nupkg.sha512` against the downloaded `.nupkg` before committing a new package.
-- [ ] Keep versions pinned; record every added/removed package in a new ADR under `docs/adr/`.
-- [ ] License: iText core is **AGPL v3** (`lib/itext.9.8.1.1/gnu-agpl-v3.0.md`) — any distribution of this tool (or of modified iText) must comply; keep the license files in `lib/`.
-- [ ] `itext.sign` is deliberately unusable (BouncyCastle packages not vendored, per ADR 0001) — do not "fix" this silently; it is a recorded decision.
-- [ ] If a vulnerability is reported against iText, update the vendored package and re-verify the sha512; do not patch DLLs in place.
+- [ ] Keep pinned versions current; known CVEs against them are a release blocker.
+- [ ] If a vulnerability is reported, update the pinned version and re-verify the hash;
+      do not patch vendored artifacts in place.
 
-## Dependency Security (`ImportExcel`, external module)
+## OWASP Top 10 quick reference
 
-XLSX parsing is not covered by `lib/`: `Read-ExcelData` loads the `ImportExcel` module from the
-machine's module path.
-
-- [ ] Install it only from the PowerShell Gallery (`Install-Module ImportExcel -Scope CurrentUser`) on a machine you control; never from an arbitrary path or a copy inside the repo.
-- [ ] FillPDF must not install, update or download modules at runtime — it only checks `Get-Module -ListAvailable`. Keep it that way (ADR 0003).
-- [ ] CSV-only runs must not require or import the module; keep the check inside `Read-ExcelData`.
-- [ ] Treat the module like any other parser dependency: keep it current, and note its version alongside any XLSX-related bug report.
-
-## Malicious-PDF Handling
-
-- [ ] Keep the vendored iText version current; parser CVEs are the realistic risk.
-- [ ] Reject absurd inputs early (size cap on input PDF and data file) before handing them to iText or the XLSX reader. Not currently enforced by `FillPdf.ps1` — deferred to an opt-in parameter, see `docs/adr/0002-input-size-cap-deferred.md`; the XLSX decompression-bomb vector (Sunfire Review F1, CWE-409) is the same accepted deferral, see `docs/adr/0008-xlsx-decompression-cap-deferred.md`.
-- [ ] Wrap the whole fill operation in try/catch; on parser failure, report the file name and exit non-zero without writing a partial output PDF.
-- [ ] Do not auto-open generated PDFs; the user opens them.
-
-## OWASP Top 10 Quick Reference
-
-Kept for compatibility with `skills/security-and-hardening/references/hardening-patterns.md`.
 Only the rows that can apply to a local file-processing tool are marked.
 
 | # | Vulnerability | Applies here? | Prevention |
 |---|---|---|---|
 | 1 | Broken Access Control | No (no auth) | — |
-| 2 | Cryptographic Failures | No (no crypto; signing intentionally unsupported) | — |
-| 3 | Injection | **Yes** — field values / paths must never reach a shell or evaluator | Treat all input as data; validate paths; no `Invoke-Expression` |
+| 2 | Cryptographic Failures | No (no crypto) | — |
+| 3 | Injection | **Yes** — input values / paths must never reach a shell or evaluator | Treat all input as data; validate paths |
 | 4 | Insecure Design | **Yes** | Threat model above; ADR for design decisions |
-| 5 | Security Misconfiguration | Limited | Pinned, verified vendored deps; no secrets in repo |
-| 6 | Vulnerable Components | **Yes** — iText parses untrusted PDFs, `ImportExcel` parses untrusted workbooks | Keep `lib/` current; verify sha512; ADRs for changes; keep the module current |
+| 5 | Security Misconfiguration | Limited | Pinned, verified deps; no secrets in repo |
+| 6 | Vulnerable Components | **Yes** — parsers of untrusted files | Keep them current; verify hashes; ADRs for changes |
 | 7 | Auth Failures | No | — |
-| 8 | Data Integrity Failures | **Yes** — output PDFs are the product | Never overwrite input; resolve paths before write; verify reads |
+| 8 | Data Integrity Failures | **Yes** — outputs are the product | Never overwrite inputs; resolve paths before write |
 | 9 | Logging Failures | **Yes** — no PII/secrets in logs | Clean stderr messages; synthetic fixtures only |
 | 10 | SSRF | No (no outbound requests) | Do not add network calls without an ADR |

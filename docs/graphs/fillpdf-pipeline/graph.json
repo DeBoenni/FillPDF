@@ -354,110 +354,20 @@
       "source_file": "functions/Set-PdfFormFields.ps1"
     },
     {
-      "id": "lib_itext",
-      "label": "lib/ \u2014 vendored iText 9.8.1.1 assemblies (itext.kernel, itext.forms, ...)",
+      "id": "adr_0014",
+      "label": "ADR 0014 \u2014 adopt vibe-stack 1.0.0 as the AI assistant system foundation: 71 skills, 6 personas, 7 bash hooks, bash config guard (supersedes the enforcement descriptions of ADR 0010/0011 in part)",
       "community": 4,
-      "community_name": "Setup & validation #4",
-      "description": "53 unpacked NuGet packages; loaded by Import-iText via Assembly.LoadFrom.",
-      "file_type": "code",
-      "norm_label": "lib/ \u2014 vendored itext 9.8.1.1 assemblies (itext.kernel, itext.forms, ...)",
-      "source_file": "lib"
-    },
-    {
-      "id": "dot_source",
-      "label": "dot-source functions/*.ps1 \u2014 load the function library",
-      "community": 4,
-      "community_name": "Setup & validation #4",
-      "description": "Get-ChildItem functions/*.ps1 | ForEach-Object { . $_.FullName }.",
-      "file_type": "code",
-      "norm_label": "dot-source functions/*.ps1 \u2014 load the function library",
-      "source_file": "FillPdf.ps1"
-    },
-    {
-      "id": "functions_import_itext",
-      "label": "Import-iText() \u2014 loads all itext*.dll from lib/ (best TFM per runtime) + AssemblyResolve fallback",
-      "community": 4,
-      "community_name": "Setup & validation #4",
-      "description": "Idempotent; must run before any iText type is used.",
-      "file_type": "code",
-      "norm_label": "import-itext() \u2014 loads all itext*.dll from lib/ (best tfm per runtime) + assemblyresolve fallback",
-      "source_file": "functions/Import-iText.ps1"
-    },
-    {
-      "id": "adr_0013",
-      "label": "ADR 0013 \u2014 lib/ minimized to the 10 runtime-needed packages: duplicate versions, DLL-less placeholder packages and packages the pwsh 7 runtime itself provides are removed (safe on pwsh 7.6 and 7.7.1+)",
-      "community": 4,
-      "community_name": "Setup & validation #4",
-      "description": "Refines ADR 0001's full-closure vendoring; verified by TPA analysis against pwsh 7.6.11/7.7.1 plus a green Pester suite on the minimized lib/.",
+      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
+      "description": "Bash hook surface (.vibe/hooks/*.sh + lib.sh, jq), config guard moved to test/vibe-config.tests.sh; living docs updated 2026-12-27.",
       "file_type": "decision",
-      "norm_label": "adr 0013 \u2014 lib/ minimized to the 10 runtime-needed packages: duplicate versions, dll-less placeholder packages and packages the pwsh 7 runtime itself provides are removed (safe on pwsh 7.6 and 7.7.1+)",
-      "source_file": "docs/adr/0013-minimize-lib-to-runtime-needed-packages.md"
-    },
-    {
-      "id": "adr_0001",
-      "label": "ADR 0001 \u2014 vendored NuGet packages in lib/ loaded via Import-iText (sha512-verified .nupkg, AGPL v3)",
-      "community": 4,
-      "community_name": "Setup & validation #4",
-      "description": "Why lib/ is vendored unpacked and how the DLLs are loaded; BouncyCastle deliberately absent.",
-      "file_type": "decision",
-      "norm_label": "adr 0001 \u2014 vendored nuget packages in lib/ loaded via import-itext (sha512-verified .nupkg, agpl v3)",
-      "source_file": "docs/adr/0001-lib-nuget-vendoring-and-import.md"
-    },
-    {
-      "id": "adr_0007",
-      "label": "ADR 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateFormat/separator/map",
-      "community": 5,
-      "community_name": "Mapping #5 (column \u2192 PDF field)",
-      "description": "Declarative only \u2014 the mapping is never evaluated (no code property, no Invoke-Expression).",
-      "file_type": "decision",
-      "norm_label": "adr 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateformat/separator/map",
-      "source_file": "docs/adr/0007-extended-mapping-schema.md"
-    },
-    {
-      "id": "docs_plans_extended_mapping_plan_extended",
-      "label": "Plan extended-mapping (completed)",
-      "community": 5,
-      "community_name": "Mapping #5 (column \u2192 PDF field)",
-      "description": "Implements ADR 0007.",
-      "file_type": "decision",
-      "norm_label": "plan extended-mapping (completed)",
-      "source_file": "docs/plans/extended-mapping/plan.md"
-    },
-    {
-      "id": "test_test_mapping_mapping_json",
-      "label": "mapping.json \u2014 PDF field \u2192 data column, e.g. \"Textfeld 1\" \u2192 \"LangerText\"",
-      "community": 5,
-      "community_name": "Mapping #5 (column \u2192 PDF field)",
-      "description": "JSON mapping translated by ConvertFrom-Json -AsHashtable into $fieldToColumn.",
-      "file_type": "document",
-      "norm_label": "mapping.json \u2014 pdf field \u2192 data column, e.g. \"textfeld 1\" \u2192 \"langertext\"",
-      "source_file": "test/test-mapping/mapping.json"
-    },
-    {
-      "id": "load_mapping",
-      "label": "Get-Content mapping.json | ConvertFrom-Json -AsHashtable \u2192 $fieldToColumn (PDF field \u2192 column)",
-      "community": 5,
-      "community_name": "Mapping #5 (column \u2192 PDF field)",
-      "description": "Mapping keys are later validated against the template's real AcroForm fields.",
-      "file_type": "code",
-      "norm_label": "get-content mapping.json | convertfrom-json -ashashtable \u2192 $fieldtocolumn (pdf field \u2192 column)",
-      "source_file": "FillPdf.ps1"
-    },
-    {
-      "id": "docs_plans_date_format_parameter_plan_dateformat",
-      "label": "Plan date-format-parameter",
-      "community": 5,
-      "community_name": "Mapping #5 (column \u2192 PDF field)",
-      "description": "dateFormat modifier of the ADR 0007 mapping schema.",
-      "file_type": "decision",
-      "norm_label": "plan date-format-parameter",
-      "source_file": "docs/plans/date-format-parameter/plan.md"
+      "norm_label": "adr 0014 \u2014 adopt vibe-stack 1.0.0 as the ai assistant system foundation: 71 skills, 6 personas, 7 bash hooks, bash config guard (supersedes the enforcement descriptions of adr 0010/0011 in part)",
+      "source_file": "docs/adr/0014-adopt-vibe-stack-1-0-0.md"
     },
     {
       "id": "adr_0010",
       "label": "ADR 0010 \u2014 AI knowledge layers: one curated local graph + layered markdown docs; graphify-out ephemeral; drift enforced in the Pester suite",
-      "community": 6,
-      "community_name": "Decisions & analyses #6 (ADR / spec / plan / analysis)",
+      "community": 4,
+      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
       "description": "Decides the knowledge layer this graph is part of (E1\u2013E9); query commands in docs/graphs/fillpdf-pipeline/README.md.",
       "file_type": "decision",
       "norm_label": "adr 0010 \u2014 ai knowledge layers: one curated local graph + layered markdown docs; graphify-out ephemeral; drift enforced in the pester suite",
@@ -466,8 +376,8 @@
     {
       "id": "docs_plans_ai_knowledge_layers_plan_ai",
       "label": "Plan ai-knowledge-layers (this extension of the graph is phase 3 of it)",
-      "community": 6,
-      "community_name": "Decisions & analyses #6 (ADR / spec / plan / analysis)",
+      "community": 4,
+      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
       "description": "Implements the ai-knowledge-layers spec (E1\u2013E9).",
       "file_type": "decision",
       "norm_label": "plan ai-knowledge-layers (this extension of the graph is phase 3 of it)",
@@ -476,8 +386,8 @@
     {
       "id": "spec_ai",
       "label": "Spec ai-knowledge-layers-and-graphs \u2014 AI knowledge layers (Accepted 2026-12-14; recorded as ADR 0010)",
-      "community": 6,
-      "community_name": "Decisions & analyses #6 (ADR / spec / plan / analysis)",
+      "community": 4,
+      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
       "description": "This graph + the layered markdown docs are the knowledge layer; Neo4j/cloud rejected.",
       "file_type": "decision",
       "norm_label": "spec ai-knowledge-layers-and-graphs \u2014 ai knowledge layers (accepted 2026-12-14; recorded as adr 0010)",
@@ -486,9 +396,9 @@
     {
       "id": "adr_0011",
       "label": "ADR 0011 \u2014 delegation workflow: child agents / TOML subagents vs. separate sessions; hook-enforced spawn + git guards",
-      "community": 7,
-      "community_name": "Decisions & analyses #7 (ADR / spec / plan / analysis)",
-      "description": "Who does the work (.vibe/agents + .vibe/hooks, guarded by test/Vibe-Config.Tests.ps1); what knowledge they load is ADR 0010.",
+      "community": 4,
+      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
+      "description": "Who does the work (.vibe/agents + .vibe/hooks, guarded by test/vibe-config.tests.sh); what knowledge they load is ADR 0010.",
       "file_type": "decision",
       "norm_label": "adr 0011 \u2014 delegation workflow: child agents / toml subagents vs. separate sessions; hook-enforced spawn + git guards",
       "source_file": "docs/adr/0011-delegation-workflow.md"
@@ -496,12 +406,112 @@
     {
       "id": "spec_delegation",
       "label": "Spec delegation-workflow \u2014 subagents vs. sessions (Accepted 2026-12-14; recorded as ADR 0011)",
-      "community": 7,
-      "community_name": "Decisions & analyses #7 (ADR / spec / plan / analysis)",
+      "community": 4,
+      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
       "description": "Who does the work; cross-linked with the ai-knowledge-layers spec.",
       "file_type": "decision",
       "norm_label": "spec delegation-workflow \u2014 subagents vs. sessions (accepted 2026-12-14; recorded as adr 0011)",
       "source_file": "docs/specs/delegation-workflow.md"
+    },
+    {
+      "id": "lib_itext",
+      "label": "lib/ \u2014 vendored iText 9.8.1.1 assemblies (itext.kernel, itext.forms, ...)",
+      "community": 5,
+      "community_name": "Setup & validation #5",
+      "description": "53 unpacked NuGet packages; loaded by Import-iText via Assembly.LoadFrom.",
+      "file_type": "code",
+      "norm_label": "lib/ \u2014 vendored itext 9.8.1.1 assemblies (itext.kernel, itext.forms, ...)",
+      "source_file": "lib"
+    },
+    {
+      "id": "dot_source",
+      "label": "dot-source functions/*.ps1 \u2014 load the function library",
+      "community": 5,
+      "community_name": "Setup & validation #5",
+      "description": "Get-ChildItem functions/*.ps1 | ForEach-Object { . $_.FullName }.",
+      "file_type": "code",
+      "norm_label": "dot-source functions/*.ps1 \u2014 load the function library",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "functions_import_itext",
+      "label": "Import-iText() \u2014 loads all itext*.dll from lib/ (best TFM per runtime) + AssemblyResolve fallback",
+      "community": 5,
+      "community_name": "Setup & validation #5",
+      "description": "Idempotent; must run before any iText type is used.",
+      "file_type": "code",
+      "norm_label": "import-itext() \u2014 loads all itext*.dll from lib/ (best tfm per runtime) + assemblyresolve fallback",
+      "source_file": "functions/Import-iText.ps1"
+    },
+    {
+      "id": "adr_0013",
+      "label": "ADR 0013 \u2014 lib/ minimized to the 10 runtime-needed packages: duplicate versions, DLL-less placeholder packages and packages the pwsh 7 runtime itself provides are removed (safe on pwsh 7.6 and 7.7.1+)",
+      "community": 5,
+      "community_name": "Setup & validation #5",
+      "description": "Refines ADR 0001's full-closure vendoring; verified by TPA analysis against pwsh 7.6.11/7.7.1 plus a green Pester suite on the minimized lib/.",
+      "file_type": "decision",
+      "norm_label": "adr 0013 \u2014 lib/ minimized to the 10 runtime-needed packages: duplicate versions, dll-less placeholder packages and packages the pwsh 7 runtime itself provides are removed (safe on pwsh 7.6 and 7.7.1+)",
+      "source_file": "docs/adr/0013-minimize-lib-to-runtime-needed-packages.md"
+    },
+    {
+      "id": "adr_0001",
+      "label": "ADR 0001 \u2014 vendored NuGet packages in lib/ loaded via Import-iText (sha512-verified .nupkg, AGPL v3)",
+      "community": 5,
+      "community_name": "Setup & validation #5",
+      "description": "Why lib/ is vendored unpacked and how the DLLs are loaded; BouncyCastle deliberately absent.",
+      "file_type": "decision",
+      "norm_label": "adr 0001 \u2014 vendored nuget packages in lib/ loaded via import-itext (sha512-verified .nupkg, agpl v3)",
+      "source_file": "docs/adr/0001-lib-nuget-vendoring-and-import.md"
+    },
+    {
+      "id": "adr_0007",
+      "label": "ADR 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateFormat/separator/map",
+      "community": 6,
+      "community_name": "Mapping #6 (column \u2192 PDF field)",
+      "description": "Declarative only \u2014 the mapping is never evaluated (no code property, no Invoke-Expression).",
+      "file_type": "decision",
+      "norm_label": "adr 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateformat/separator/map",
+      "source_file": "docs/adr/0007-extended-mapping-schema.md"
+    },
+    {
+      "id": "docs_plans_extended_mapping_plan_extended",
+      "label": "Plan extended-mapping (completed)",
+      "community": 6,
+      "community_name": "Mapping #6 (column \u2192 PDF field)",
+      "description": "Implements ADR 0007.",
+      "file_type": "decision",
+      "norm_label": "plan extended-mapping (completed)",
+      "source_file": "docs/plans/extended-mapping/plan.md"
+    },
+    {
+      "id": "test_test_mapping_mapping_json",
+      "label": "mapping.json \u2014 PDF field \u2192 data column, e.g. \"Textfeld 1\" \u2192 \"LangerText\"",
+      "community": 6,
+      "community_name": "Mapping #6 (column \u2192 PDF field)",
+      "description": "JSON mapping translated by ConvertFrom-Json -AsHashtable into $fieldToColumn.",
+      "file_type": "document",
+      "norm_label": "mapping.json \u2014 pdf field \u2192 data column, e.g. \"textfeld 1\" \u2192 \"langertext\"",
+      "source_file": "test/test-mapping/mapping.json"
+    },
+    {
+      "id": "load_mapping",
+      "label": "Get-Content mapping.json | ConvertFrom-Json -AsHashtable \u2192 $fieldToColumn (PDF field \u2192 column)",
+      "community": 6,
+      "community_name": "Mapping #6 (column \u2192 PDF field)",
+      "description": "Mapping keys are later validated against the template's real AcroForm fields.",
+      "file_type": "code",
+      "norm_label": "get-content mapping.json | convertfrom-json -ashashtable \u2192 $fieldtocolumn (pdf field \u2192 column)",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "docs_plans_date_format_parameter_plan_dateformat",
+      "label": "Plan date-format-parameter",
+      "community": 6,
+      "community_name": "Mapping #6 (column \u2192 PDF field)",
+      "description": "dateFormat modifier of the ADR 0007 mapping schema.",
+      "file_type": "decision",
+      "norm_label": "plan date-format-parameter",
+      "source_file": "docs/plans/date-format-parameter/plan.md"
     }
   ],
   "links": [
@@ -1098,6 +1108,22 @@
       "source_file": "docs/adr/0012-support-pwsh-771-net1101-plus.md"
     },
     {
+      "source": "adr_0014",
+      "target": "adr_0010",
+      "relation": "supersedes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/adr/0014-adopt-vibe-stack-1-0-0.md"
+    },
+    {
+      "source": "adr_0014",
+      "target": "adr_0011",
+      "relation": "supersedes",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/adr/0014-adopt-vibe-stack-1-0-0.md"
+    },
+    {
       "source": "test_test_mapping_mapping_json",
       "target": "convert_map",
       "relation": "supplies field\u2192column lookup",
@@ -1131,5 +1157,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "6251d9c4b140b1cf6a5dc6eabd028c2dadbc74d9"
+  "built_at_commit": "8795fccb2d1fb3216a297a4897cdf740cb479807"
 }
