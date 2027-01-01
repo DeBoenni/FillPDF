@@ -9,7 +9,9 @@
     docs/graphs/fillpdf-pipeline/ (ADR 0010, spec E3). Reads sources.sha256
     (sha256sum format, entries like '<hash>  *<repo-relative path>') and:
 
-      1. re-hashes every listed file and compares it with the recorded hash;
+      1. re-hashes every listed file and compares it with the recorded hash
+         (line-ending-independent: CRLF/CR are normalized to LF before hashing,
+         so checkouts with different core.autocrlf settings compare equal);
       2. checks coverage: every functions/*.ps1, FillPdf.ps1 and docs/adr/*.md
          must be listed (a new source file without a hash entry is drift, too).
 
@@ -17,8 +19,8 @@
     unlisted files (never file contents) to stderr and exits 1. The same checks
     run in the Pester suite as test/GraphDrift.Tests.ps1; this script is the
     manual variant. After changing a hashed source: re-run
-    build_pipeline_graph.py, then refresh sources.sha256 (commands in
-    docs/graphs/fillpdf-pipeline/README.md).
+    build_pipeline_graph.py — it rebuilds the graph and rewrites sources.sha256
+    with line-ending-normalized hashes (see docs/graphs/fillpdf-pipeline/README.md).
 
 .PARAMETER RepoRoot
     Repository root. Defaults to the parent of this script's directory.
@@ -47,14 +49,24 @@ if (-not $Manifest) {
 
 function Get-FileSha256 {
     param([string]$Path)
+    # Line-ending-independent hash: CRLF and lone CR are normalized to LF at the byte
+    # level before hashing, so the manifest matches on every checkout regardless of
+    # core.autocrlf or the editor's eol setting. Must stay in sync with the
+    # normalization in test/GraphDrift.Tests.ps1 and build_pipeline_graph.py.
+    $bytes = [System.IO.File]::ReadAllBytes($Path)
+    $normalized = [System.Collections.Generic.List[byte]]::new($bytes.Length)
+    for ($i = 0; $i -lt $bytes.Length; $i++) {
+        if ($bytes[$i] -eq 0x0D) {
+            if ($i + 1 -lt $bytes.Length -and $bytes[$i + 1] -eq 0x0A) { $i++ }
+            $normalized.Add(0x0A)
+        }
+        else {
+            $normalized.Add($bytes[$i])
+        }
+    }
     $sha = [System.Security.Cryptography.SHA256]::Create()
     try {
-        $stream = [System.IO.File]::OpenRead($Path)
-        try {
-            return ([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-', '').ToLowerInvariant()
-        } finally {
-            $stream.Dispose()
-        }
+        return ([BitConverter]::ToString($sha.ComputeHash($normalized.ToArray()))).Replace('-', '').ToLowerInvariant()
     } finally {
         $sha.Dispose()
     }

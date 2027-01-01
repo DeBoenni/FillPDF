@@ -11,9 +11,12 @@ function ConvertTo-SafeOutputPath {
 
         1. Sanitizing auf ein einziges Pfadsegment: Führende/nachfolgende Leerzeichen
            und Punkte werden abgeschnitten; beim Zerlegen an / und \ wird ein Segment,
-           das genau .. ist, zu _ ; jedes Zeichen aus
-           [System.IO.Path]::GetInvalidFileNameChars() (auf Windows inkl. : \ / * ? " < > |)
-           wird zu _ ersetzt.
+           das genau .. ist, zu _ ; jedes Zeichen aus der festen Windows-Menge
+           ungueltiger Dateinamen-Zeichen (Steuerzeichen 0-31 sowie : \ / * ? " < > |)
+           wird zu _ ersetzt — bewusst nicht [System.IO.Path]::GetInvalidFileNameChars(),
+           das plattformabhaengig ist (unter Linux nur \0 und /), damit auf jedem OS
+           dieselben Namen entstehen und z. B. unter Linux erzeugte Ausgaben auch auf
+           Windows sicher sind.
         2. Reservierte Windows-Gerätenamen (CON, PRN, AUX, NUL, COM1-9, LPT1-9 — auch
            mit Endung, z. B. CON.pdf) erhalten ein angehängtes _.
         3. Leeres Ergebnis (z. B. nur .. oder nur Punkte/Leerzeichen) -> Fehler.
@@ -55,7 +58,10 @@ function ConvertTo-SafeOutputPath {
     }
 
     # Schritt 2: In Segmente zerlegen; '..'-Segmente und ungültige Zeichen -> '_'.
-    $invalidChars = [System.IO.Path]::GetInvalidFileNameChars()
+    # Feste, plattformunabhängige Menge statt [System.IO.Path]::GetInvalidFileNameChars()
+    # (das ist unter Linux nur "\0" und "/" und liesse z. B. ':' stehen): Steuerzeichen
+    # 0-31 sowie die Windows-Sonderzeichen " < > | : * ? \ /.
+    $invalidChars = [char[]](0..31 | ForEach-Object { [char]$_ }) + [char[]]'"<>|:*?/\'
     $segments = $trimmed -split '[\\/]'
     $cleanSegments = foreach ($segment in $segments) {
         if ($segment -eq '..') {

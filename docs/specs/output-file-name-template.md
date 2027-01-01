@@ -70,8 +70,10 @@ translations all work in file names without new syntax.
 
 The resolved name comes from CSV/XLSX cells, so before any write it is:
 
-1. **Sanitized to a single path segment**: path separators, `..`, and
-   `[System.IO.Path]::GetInvalidFileNameChars()` are replaced with `_`;
+1. **Sanitized to a single path segment**: path separators, `..`, and the fixed
+   Windows set of invalid file name characters (control characters 0-31 plus
+   `: \ / * ? " < > |`) are replaced with `_` — platform-independent, so the
+   result is equally safe on every OS;
    leading/trailing whitespace and dots are trimmed; Windows reserved device
    names (`CON`, `PRN`, `AUX`, `NUL`, `COM1-9`, `LPT1-9`) get a `_` appended.
    If nothing usable remains → clean error naming only the row number.

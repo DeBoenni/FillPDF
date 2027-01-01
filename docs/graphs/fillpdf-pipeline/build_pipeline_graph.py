@@ -6,6 +6,7 @@
 # (source_file points at real files; test/GraphDrift.Tests.ps1 asserts they exist).
 import json
 import os
+import hashlib
 from pathlib import Path
 
 from graphify.build import build_from_json
@@ -287,3 +288,17 @@ print("graph.html written:", ok)
 (OUT / ".graphify_labels.json").write_text(json.dumps({str(k): v for k, v in labels.items()}, ensure_ascii=False), encoding="utf-8")
 print(f"nodes={G.number_of_nodes()} edges={G.number_of_edges()} communities={len(communities)}")
 print("labels:", labels)
+
+# Drift manifest: sha256 of every hashed source with CRLF/lone-CR normalized to LF
+# at the byte level, so sources.sha256 matches on every checkout regardless of
+# core.autocrlf / editor eol (regression fix for the platform-dependent raw-byte
+# hashing that failed the drift test on the CI runners). Keep in sync with the
+# normalization in test/GraphDrift.Tests.ps1 and tools/Check-GraphDrift.ps1.
+def _normalized_sha256(path):
+    data = Path(path).read_bytes().replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+    return hashlib.sha256(data).hexdigest()
+
+_manifest_files = _code_files + _doc_files + _fixture_files
+_manifest_lines = [f"{_normalized_sha256(ROOT / f)} *{Path(f).as_posix()}" for f in _manifest_files]
+(OUT / "sources.sha256").write_text("\n".join(_manifest_lines) + "\n", encoding="utf-8")
+print("sources.sha256 written:", len(_manifest_lines), "entries")

@@ -5,7 +5,9 @@
 #
 #   1. every entry in sources.sha256 must match the working-tree hash of the file
 #      (a code change that invalidates the graph fails the suite until the graph is
-#      rebuilt and the manifest refreshed);
+#      rebuilt and the manifest refreshed); hashes are line-ending-independent
+#      (CRLF/CR normalized to LF at the byte level), so the check is stable across
+#      platforms and core.autocrlf settings;
 #   2. coverage: every functions/*.ps1, FillPdf.ps1 and docs/adr/*.md must be listed
 #      in sources.sha256;
 #   3. every node in graph.json must carry a source_file that exists, and the
@@ -35,14 +37,24 @@ BeforeAll {
 
     function Get-FileSha256 {
         param([string]$Path)
+        # Line-ending-independent hash: CRLF and lone CR are normalized to LF at the
+        # byte level before hashing, so sources.sha256 matches on every checkout
+        # regardless of core.autocrlf or the editor's eol setting (regression guard
+        # for the CI drift failures caused by raw-byte hashing).
+        $bytes = [System.IO.File]::ReadAllBytes($Path)
+        $normalized = [System.Collections.Generic.List[byte]]::new($bytes.Length)
+        for ($i = 0; $i -lt $bytes.Length; $i++) {
+            if ($bytes[$i] -eq 0x0D) {
+                if ($i + 1 -lt $bytes.Length -and $bytes[$i + 1] -eq 0x0A) { $i++ }
+                $normalized.Add(0x0A)
+            }
+            else {
+                $normalized.Add($bytes[$i])
+            }
+        }
         $sha = [System.Security.Cryptography.SHA256]::Create()
         try {
-            $stream = [System.IO.File]::OpenRead($Path)
-            try {
-                return ([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-', '').ToLowerInvariant()
-            } finally {
-                $stream.Dispose()
-            }
+            return ([BitConverter]::ToString($sha.ComputeHash($normalized.ToArray()))).Replace('-', '').ToLowerInvariant()
         } finally {
             $sha.Dispose()
         }
@@ -88,6 +100,21 @@ Describe 'curated graph drift — sources.sha256 vs working tree' {
             }
         }
         $stale | Should -BeNullOrEmpty
+    }
+
+    It 'hashing is line-ending independent: CRLF and LF of the same content hash equally' {
+        # Regression guard: sources.sha256 must match on every checkout
+        # (core.autocrlf / editor eol must not cause drift).
+        $tmp = Join-Path ([System.IO.Path]::GetTempPath()) ("fillpdf-drift-eol-" + [guid]::NewGuid().ToString('N') + '.txt')
+        try {
+            [System.IO.File]::WriteAllText($tmp, "line1`r`nline2`r`n", [System.Text.UTF8Encoding]::new($false))
+            $crlfHash = Get-FileSha256 -Path $tmp
+            [System.IO.File]::WriteAllText($tmp, "line1`nline2`n", [System.Text.UTF8Encoding]::new($false))
+            $lfHash = Get-FileSha256 -Path $tmp
+            $crlfHash | Should -Be $lfHash
+        } finally {
+            Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+        }
     }
 
     It 'covers all functions/*.ps1, FillPdf.ps1 and docs/adr/*.md' {

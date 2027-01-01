@@ -55,8 +55,8 @@ today. Full contract: `docs/specs/output-file-name-template.md`.
    (`ConvertTo-SafeOutputPath -OutputRoot <resolved> -Name <resolved name>`),
    one function per file per repo convention, dot-sourced automatically by
    `FillPdf.ps1`'s `functions/*.ps1` glob. It does, in order: sanitize the name
-   to a single segment (path separators, `..` segments and
-   `[System.IO.Path]::GetInvalidFileNameChars()` → `_`; trim leading/trailing
+   to a single segment (path separators, `..` segments and the fixed Windows
+   invalid-name set (control chars 0-31 plus `: \ / * ? " < > |`) → `_`; trim leading/trailing
    whitespace and dots; append `_` to Windows reserved device names `CON`,
    `PRN`, `AUX`, `NUL`, `COM1-9`, `LPT1-9`; empty remainder → throw), enforce
    the 200-char cap on the name part (throw), strip a trailing `.pdf`
