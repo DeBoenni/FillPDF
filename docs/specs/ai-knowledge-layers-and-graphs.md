@@ -64,7 +64,7 @@ then E2 + E3 (graph depth + drift), then E5–E8 (rituals), E9 records the decis
 | E1 | Partially done — AGENTS.md now maps the `.vibe/` config; still missing: `docs/graphs/`, `docs/analyses/`, `graphify-out/` policy |
 | E2 | Open |
 | E3 | Open — the pattern to copy exists: `test/Vibe-Config.Tests.ps1` guards `.vibe/` the same way |
-| E4 | Partially done — step 1 (branch + `git status` at session start) is automated by the `session-context` hook (`hooks.toml` cites "spec E4 step 1"); the load-order reference `.vibe/references/ai-workflow.md` is still missing |
+| E4 | Done 2027-01-01 — step 1 (branch + `git status` at session start) is automated by the `session-context` hook (`hooks.toml` cites "spec E4 step 1"); the load-order reference `.vibe/references/ai-workflow.md` exists and implements the six-step load order plus the `graphify-out/` policy below |
 | E5 | Partially done — TOML profiles make the personas spawnable by config name and their instructions say "read the `.md` first"; the `.md` files still lack the project-artifact preamble |
 | E6 | Open — `delegation-workflow.md` defines session mechanics, not the handoff artifact |
 | E7 | Partially done — BACKLOG gained a "Completed" section with the ADR/spec/plan trail; the header rule for new items is still to add |

@@ -22,27 +22,73 @@ file exist yet.
 - [ ] **Task 3: Branch rulesets protecting the default branch** — human-owned (GitHub
   side, not repo content): PR required, status checks (CI from Task 4) green, no
   force pushes on `master`.
-- [ ] **Task 4: CI test workflow** — `.github/workflows/test.yml`: on push/PR to
+- [x] **Task 4: CI test workflow** — `.github/workflows/test.yml`: on push/PR to
   `dev` and `master`, run the smoke harness
   `pwsh -File test/test_FillPDF.ps1` and the unit suite in a fresh process
   (`Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test`) on a
   pwsh 7.6 LTS or 7.7.1+ runner (ADR 0012 runtime rule).
-- [ ] **Task 5: Release zip workflow** — `.github/workflows/release.yml`: on tag
+  - Done 2027-01-01, commit `1e7799d`. Matrix ubuntu-latest + windows-latest
+    (runner images preinstall pwsh 7.6 LTS, actions/runner-images#14150) with an
+    explicit ADR 0012 guard step that fails loudly on an unsupported runtime;
+    Pester 5.7.1 and ImportExcel 7.8.10 pinned to the locally verified versions
+    (install happens in CI only — ADR 0003 keeps the tool itself install-free);
+    smoke harness and Pester suite each in a fresh pwsh process; least-privilege
+    `permissions: contents: read`. YAML validated with js-yaml; guard logic
+    exercised locally on pwsh 7.7.1. The workflow runs only once the branch is
+    pushed and a PR into `dev` exists (human-side).
+- [x] **Task 5: Release zip workflow** — `.github/workflows/release.yml`: on tag
   `v*`, build a minimal zip (`FillPdf.ps1`, `functions/`, `lib/`, `README.md`,
   `READMEs/`, license files; exclude `test/`, `docs/`, `out/`, `.vibe/`, `.github/`)
   and attach it as an asset to the GitHub Release.
-- [ ] **Task 6: Compose the repo description** — GitHub "About" short description +
+  - Done 2027-01-01, commit `2154b6a`. Stages the listed paths into a
+    `FillPDF-<tag>/` top-level folder, zips, and attaches via the preinstalled
+    `gh` CLI (no third-party release action; `permissions: contents: write`).
+    Deviation from the literal plan text, flagged for human veto: `*.nupkg*`
+    provenance files inside `lib/` are excluded from the zip (the unpacked runtime
+    assets they contain are already present; the originals remain in the repo) —
+    all license/NOTICE files stay in. Staging verified locally: 124 zip entries,
+    ~3.4 MB. Producing the zip on a test tag before the real `v1.0.0` is
+    human-side (requires pushing a tag).
+- [x] **Task 6: Compose the repo description** — GitHub "About" short description +
   topics for the repository page.
-- [ ] **Task 7: Project-level `LICENSE`** — AGPL v3 at repo root, matching the vendored
+  - Drafted 2027-01-01 (applying it in the GitHub About settings is human-side):
+    - Description: "Fill PDF AcroForm fields from CSV or Excel data — PowerShell 7
+      tool with vendored iText, one filled PDF per data row"
+    - Topics: `powershell` `pdf` `acroform` `itext` `csv` `xlsx` `excel`
+      `pdf-forms` `document-automation`
+- [x] **Task 7: Project-level `LICENSE`** — AGPL v3 at repo root, matching the vendored
   iText license (`lib/itext.9.8.1.1/LICENSE.md`, `gnu-agpl-v3.0.md`); README already
   carries the AGPL compliance note.
+  - Done 2027-01-01, commit `04ac785`: root `LICENSE` is the canonical AGPL v3
+    plain text (gnu.org/licenses/agpl-3.0.txt, fetched 2027-01-01; all 18 sections
+    + END OF TERMS AND CONDITIONS verified against the vendored markdown copy),
+    CRLF per repo convention.
 - [ ] **Task 8: v1 scope decisions** — resolve the P2 missing-`-Data` error message
   (format-neutral, smoke-tested), decide the held ADR 0009 merge
   (`docs/plans/output-file-name-template/plan.md`), refresh the human-only
   `docs/ai-workflow/` pages for vibe-stack 1.0.0, add the missing
   `.vibe/references/ai-workflow.md` (spec `ai-knowledge-layers-and-graphs.md`, E4).
+  - Partially done 2027-01-01:
+    - P2 missing-`-Data` message: resolved — the message was already format-neutral
+      since `574a79d` (names CSV and XLSX equally); the missing smoke-test check
+      was added (exit 1, stderr names `missing -Data`, no regression to the old
+      CSV-only wording) and is green — commit `012affb`; BACKLOG P2 moved to
+      Completed (EN + DE).
+    - Held ADR 0009 merge: already resolved before this session — merged to
+      `master` via PR #3 on 2026-12-14 (`7e41d97`) after human approval; the stale
+      "merge held" BACKLOG lines were corrected (EN + DE).
+    - `.vibe/references/ai-workflow.md`: already exists and implements spec E4
+      (six-step load order + `graphify-out/` policy); the stale spec status row
+      was updated to "Done 2027-01-01".
+    - `docs/ai-workflow/` pages refresh: NOT done — human-only per the AGENTS.md
+      knowledge map (agents must not read, load or modify these files); remains
+      with the human (BACKLOG P3).
 - [ ] **Task 9: CHANGELOG + first tag** — add `CHANGELOG.md` (Keep a Changelog style),
   tag `v1.0.0` on `master` after merging `dev`; the tag triggers Task 5.
+  - CHANGELOG done 2027-01-01, commit `77e2179` (Keep a Changelog; the v1 scope is
+    curated under `[Unreleased]` with a note to rename the section to `[1.0.0]`
+    at tag time). Tagging `v1.0.0` on `master` after merging `dev` is the human
+    gate (a push to `master` is hook-denied).
 
 ## Verification
 
@@ -51,3 +97,9 @@ file exist yet.
 - `pwsh -File test/test_FillPDF.ps1` and the pinned Pester suite green on the branch.
 - GitHub Actions: test workflow green on the `feature/go-public` PR into `dev`;
   release workflow produces the zip on a test tag before the real `v1.0.0`.
+
+Results 2027-01-01 on `feature/go-public` (pwsh 7.7.1, local): vibe-config suite
+49 passed / 0 failed; graph drift OK (32 hashed sources match); smoke harness
+"All checks passed." (incl. the new missing-`-Data` checks); Pester 5.7.1 fresh
+process 154 passed / 0 failed / 0 skipped. The two GitHub Actions lines stay open
+until the branch is pushed and a PR into `dev` / a test tag exists (human-side).

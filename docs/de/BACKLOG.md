@@ -125,8 +125,8 @@ verbindliche Dokumentation (ADR / Spec / Plan), in der die Entscheidung festgeha
   ADR 0007, Plan `docs/plans/extended-mapping/plan.md` (abgeschlossen)
 - Benutzerdefinierte Ausgabedateinamen über reservierten `_fileName`-Schlüssel + `counter` →
   ADR 0009, Spec `docs/specs/output-file-name-template.md`, Plan
-  `docs/plans/output-file-name-template/plan.md` (implementiert; Merge hält bis zur Freigabe
-  durch einen Menschen an)
+  `docs/plans/output-file-name-template/plan.md` (implementiert; am 2026-12-14 nach
+  menschlicher Freigabe per PR #3 in `master` gemergt)
 - Delegation-Workflow (wann Child-Agent/Subagent, wann eigene Session; Hook-Enforcement) →
   ADR 0011, Spec `docs/specs/delegation-workflow.md`, Referenz `.vibe/references/delegation-workflow.md`;
   Agenten (`.vibe/agents/*.toml`) und Hooks (`.vibe/hooks.toml`) sind durch

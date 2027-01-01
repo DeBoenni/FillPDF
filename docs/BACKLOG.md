@@ -124,8 +124,8 @@ documentation (ADR / spec / plan) in which the decision is recorded.
   ADR 0007, plan `docs/plans/extended-mapping/plan.md` (completed)
 - Custom output file names via the reserved `_fileName` key + `counter` →
   ADR 0009, spec `docs/specs/output-file-name-template.md`, plan
-  `docs/plans/output-file-name-template/plan.md` (implemented; merge held until released
-  by a human)
+  `docs/plans/output-file-name-template/plan.md` (implemented; merged to `master` via
+  PR #3 on 2026-12-14 after human approval)
 - Delegation workflow (when child agent/subagent, when own session; hook enforcement) →
   ADR 0011, spec `docs/specs/delegation-workflow.md`, reference `.vibe/references/delegation-workflow.md`;
   agents (`.vibe/agents/*.toml`) and hooks (`.vibe/hooks.toml`) are covered by
