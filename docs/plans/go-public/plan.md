@@ -93,6 +93,17 @@ file exist yet.
     curated under `[Unreleased]` with a note to rename the section to `[1.0.0]`
     at tag time). Tagging `v1.0.0` on `master` after merging `dev` is the human
     gate (a push to `master` is hook-denied).
+- [x] **Task 10: Keep ImportExcel external (ADR 0016)** — decision from go-public
+  planning 2027-01-01: do not vendor ImportExcel/EPPlus into `lib/`; the bundled
+  EPPlus.dll is Polyform Noncommercial 1.0.0 (commercial use requires a paid EPPlus
+  license; EPPlus 5+ also requires a license context set in code). Recorded in
+  `docs/adr/0016-keep-importexcel-external.md`; README already documents
+  `Install-Module ImportExcel` as the XLSX-only prerequisite. Curated graph updated:
+  new `plan_gopublic` node (the go-public plan was the only plan under `docs/plans/`
+  missing from the graph) with implements-edges to ADR 0015/0016; adr_0016 keeps
+  `refines adr_0003`, drops the redundant `affects read_excel` edge, and moves to
+  the Decisions & analyses community.
+  - Done 2027-01-01.
 
 ## Verification
 

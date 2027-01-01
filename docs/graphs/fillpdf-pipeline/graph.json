@@ -4,110 +4,10 @@
   "graph": {},
   "nodes": [
     {
-      "id": "data_xlsx",
-      "label": "test_Notenzeugnis.xlsx \u2014 Excel workbook (first worksheet only)",
-      "community": 0,
-      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
-      "description": "Alternative untrusted input format; read via ImportExcel.",
-      "file_type": "document",
-      "norm_label": "test_notenzeugnis.xlsx \u2014 excel workbook (first worksheet only)",
-      "source_file": "test/test-data/test_Notenzeugnis.xlsx"
-    },
-    {
-      "id": "row_object",
-      "label": "row object \u2014 one PSObject per data row; column name = property name",
-      "community": 0,
-      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
-      "description": "Common contract of both readers: Import-SemicolonCsv and Read-ExcelData return one object per row.",
-      "file_type": "concept",
-      "norm_label": "row object \u2014 one psobject per data row; column name = property name",
-      "source_file": "FillPdf.ps1"
-    },
-    {
-      "id": "adr_0003",
-      "label": "ADR 0003 \u2014 XLSX input via the external ImportExcel module (first worksheet, .xlsx only)",
-      "community": 0,
-      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
-      "description": "ImportExcel stays external; never auto-installed; CSV runs work without it.",
-      "file_type": "decision",
-      "norm_label": "adr 0003 \u2014 xlsx input via the external importexcel module (first worksheet, .xlsx only)",
-      "source_file": "docs/adr/0003-add-xlsx-import-with-importexcel.md"
-    },
-    {
-      "id": "dispatch",
-      "label": "format dispatch \u2014 switch on -Data extension: .csv \u2192 Import-SemicolonCsv, .xlsx \u2192 Read-ExcelData, else throw",
-      "community": 0,
-      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
-      "description": "No content sniffing; -EncodingName applies to CSV only.",
-      "file_type": "code",
-      "norm_label": "format dispatch \u2014 switch on -data extension: .csv \u2192 import-semicoloncsv, .xlsx \u2192 read-exceldata, else throw",
-      "source_file": "FillPdf.ps1"
-    },
-    {
-      "id": "adr_0002",
-      "label": "ADR 0002 \u2014 input size cap deferred (untrusted inputs are not size-capped)",
-      "community": 0,
-      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
-      "description": "Records the conscious deferral of a size cap on untrusted PDFs/data files.",
-      "file_type": "decision",
-      "norm_label": "adr 0002 \u2014 input size cap deferred (untrusted inputs are not size-capped)",
-      "source_file": "docs/adr/0002-input-size-cap-deferred.md"
-    },
-    {
-      "id": "import_csv",
-      "label": "Import-SemicolonCsv() \u2014 File.ReadAllLines(encoding) | ConvertFrom-Csv -Delimiter ';' \u2192 rows",
-      "community": 0,
-      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
-      "description": "Registers CodePagesEncodingProvider for windows-1252 etc.; empty file throws.",
-      "file_type": "code",
-      "norm_label": "import-semicoloncsv() \u2014 file.readalllines(encoding) | convertfrom-csv -delimiter ';' \u2192 rows",
-      "source_file": "functions/Import-SemicolonCsv.ps1"
-    },
-    {
-      "id": "read_excel",
-      "label": "Read-ExcelData() \u2014 ImportExcel\\Import-Excel -Path \u2026 \u2192 first worksheet rows",
-      "community": 0,
-      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
-      "description": "Requires the external ImportExcel module; throws if not installed.",
-      "file_type": "code",
-      "norm_label": "read-exceldata() \u2014 importexcel\\import-excel -path ... \u2192 first worksheet rows",
-      "source_file": "functions/Read-ExcelData.ps1"
-    },
-    {
-      "id": "test_test_data_data_csv",
-      "label": "data.csv \u2014 semicolon CSV; row 1: LangerText='\u00e4 \u00fc \u00f6 \u00e9 \u00e0 hall\u00f6\u00f6chen', MarkierungHier='/Yes', MarkierungDa='/Off', ComicText='Donald Duck', Auswahl='Eintrag2'",
-      "community": 0,
-      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
-      "description": "Untrusted input data file; first non-empty line = column headers.",
-      "file_type": "document",
-      "norm_label": "data.csv \u2014 semicolon csv; row 1: langertext='a u o e a halloochen', markierunghier='/yes', markierungda='/off', comictext='donald duck', auswahl='eintrag2'",
-      "source_file": "test/test-data/data.csv"
-    },
-    {
-      "id": "validate_inputs",
-      "label": "input validation \u2014 Test-Path / Resolve-Path on -Template, -Data, -Mapping",
-      "community": 0,
-      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
-      "description": "Untrusted paths resolved before use; missing files throw.",
-      "file_type": "code",
-      "norm_label": "input validation \u2014 test-path / resolve-path on -template, -data, -mapping",
-      "source_file": "FillPdf.ps1"
-    },
-    {
-      "id": "adr_0008",
-      "label": "ADR 0008 \u2014 XLSX decompression cap deferred",
-      "community": 0,
-      "community_name": "Data import #0 (CSV/XLSX \u2192 rows)",
-      "description": "Zip-bomb risk of .xlsx recorded as a conscious deferral.",
-      "file_type": "decision",
-      "norm_label": "adr 0008 \u2014 xlsx decompression cap deferred",
-      "source_file": "docs/adr/0008-xlsx-decompression-cap-deferred.md"
-    },
-    {
       "id": "flatten",
       "label": "form.FlattenFields() \u2014 merges field appearances into the page content (skipped with -NoFlatten)",
-      "community": 1,
-      "community_name": "Mapping #1 (column \u2192 PDF field)",
+      "community": 0,
+      "community_name": "Mapping #0 (column \u2192 PDF field)",
       "description": "Default: output PDF is no longer an editable form.",
       "file_type": "code",
       "norm_label": "form.flattenfields() \u2014 merges field appearances into the page content (skipped with -noflatten)",
@@ -116,8 +16,8 @@
     {
       "id": "docs_plans_output_file_name_template_plan_output",
       "label": "Plan output-file-name-template (implemented; merge held for human approval)",
-      "community": 1,
-      "community_name": "Mapping #1 (column \u2192 PDF field)",
+      "community": 0,
+      "community_name": "Mapping #0 (column \u2192 PDF field)",
       "description": "Implements the output-file-name spec / ADR 0009.",
       "file_type": "decision",
       "norm_label": "plan output-file-name-template (implemented; merge held for human approval)",
@@ -126,8 +26,8 @@
     {
       "id": "set_fields",
       "label": "Set-PdfFormFields() \u2014 PdfDocument(PdfReader(template), PdfWriter(output)); GetAcroForm; validate keys; per field GetField(name); strip leading '/' for /Btn; SetValue",
-      "community": 1,
-      "community_name": "Mapping #1 (column \u2192 PDF field)",
+      "community": 0,
+      "community_name": "Mapping #0 (column \u2192 PDF field)",
       "description": "Input PDF is never overwritten; writes only to OutputPath.",
       "file_type": "code",
       "norm_label": "set-pdfformfields() \u2014 pdfdocument(pdfreader(template), pdfwriter(output)); getacroform; validate keys; per field getfield(name); strip leading '/' for /btn; setvalue",
@@ -136,8 +36,8 @@
     {
       "id": "field_map",
       "label": "fieldValues \u2014 [ordered] map PDF field \u2192 value, e.g. 'Textfeld 1' \u2192 '\u00e4 \u00fc \u00f6 \u00e9 \u00e0 hall\u00f6\u00f6chen'",
-      "community": 1,
-      "community_name": "Mapping #1 (column \u2192 PDF field)",
+      "community": 0,
+      "community_name": "Mapping #0 (column \u2192 PDF field)",
       "description": "Output of ConvertTo-FieldMap; passed to Set-PdfFormFields as -Data.",
       "file_type": "concept",
       "norm_label": "fieldvalues \u2014 [ordered] map pdf field \u2192 value, e.g. 'textfeld 1' \u2192 'a u o e a halloochen'",
@@ -146,8 +46,8 @@
     {
       "id": "adr_0009",
       "label": "ADR 0009 \u2014 custom output file names via reserved mapping key _fileName + counter",
-      "community": 1,
-      "community_name": "Mapping #1 (column \u2192 PDF field)",
+      "community": 0,
+      "community_name": "Mapping #0 (column \u2192 PDF field)",
       "description": "Resolved per row, sanitized by ConvertTo-SafeOutputPath, within-run collisions are a hard error.",
       "file_type": "decision",
       "norm_label": "adr 0009 \u2014 custom output file names via reserved mapping key _filename + counter",
@@ -156,8 +56,8 @@
     {
       "id": "output_pdf",
       "label": "out/test_filled_1.pdf \u2014 one filled PDF per data row (<template>_filled_<row>.pdf)",
-      "community": 1,
-      "community_name": "Mapping #1 (column \u2192 PDF field)",
+      "community": 0,
+      "community_name": "Mapping #0 (column \u2192 PDF field)",
       "description": "Result file written by PdfWriter; AcroForm flattened unless -NoFlatten.",
       "file_type": "concept",
       "norm_label": "out/test_filled_1.pdf \u2014 one filled pdf per data row (<template>_filled_<row>.pdf)",
@@ -166,8 +66,8 @@
     {
       "id": "loop_rows",
       "label": "foreach ($row in $rows) \u2014 one output PDF per row",
-      "community": 1,
-      "community_name": "Mapping #1 (column \u2192 PDF field)",
+      "community": 0,
+      "community_name": "Mapping #0 (column \u2192 PDF field)",
       "description": "Row index drives the output name test_filled_<n>.pdf.",
       "file_type": "code",
       "norm_label": "foreach ($row in $rows) \u2014 one output pdf per row",
@@ -176,8 +76,8 @@
     {
       "id": "convert_map",
       "label": "ConvertTo-FieldMap() \u2014 per mapping entry: $row.<column> \u2192 [string] value; missing column throws, null \u2192 ''",
-      "community": 1,
-      "community_name": "Mapping #1 (column \u2192 PDF field)",
+      "community": 0,
+      "community_name": "Mapping #0 (column \u2192 PDF field)",
       "description": "THE step where a table cell becomes a PDF field value.",
       "file_type": "code",
       "norm_label": "convertto-fieldmap() \u2014 per mapping entry: $row.<column> \u2192 [string] value; missing column throws, null \u2192 ''",
@@ -186,188 +86,138 @@
     {
       "id": "spec_output",
       "label": "Spec output-file-name-template \u2014 custom output file names (Accepted 2026-12-08)",
-      "community": 1,
-      "community_name": "Mapping #1 (column \u2192 PDF field)",
+      "community": 0,
+      "community_name": "Mapping #0 (column \u2192 PDF field)",
       "description": "User story + locked answers behind ADR 0009.",
       "file_type": "decision",
       "norm_label": "spec output-file-name-template \u2014 custom output file names (accepted 2026-12-08)",
       "source_file": "docs/specs/output-file-name-template.md"
     },
     {
-      "id": "itext_setvalue",
-      "label": "iText: PdfFormField.SetValue(value) \u2014 value written into the AcroForm field of the open PdfDocument",
-      "community": 1,
-      "community_name": "Mapping #1 (column \u2192 PDF field)",
-      "description": "iText regenerates the field's appearance stream from the value.",
-      "file_type": "code",
-      "norm_label": "itext: pdfformfield.setvalue(value) \u2014 value written into the acroform field of the open pdfdocument",
-      "source_file": "functions/Set-PdfFormFields.ps1"
-    },
-    {
-      "id": "test_runtime",
-      "label": "Test-SupportedRuntime() \u2014 rejects exactly .NET 11.0.0 (pwsh 7.7.0); .NET 10 (7.6 LTS) and .NET 11.0.1+ (7.7.1+) pass (ADR 0012)",
-      "community": 2,
-      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
-      "description": "Called in FillPdf.ps1 right after dot-sourcing the library, before iText; clean exit-1 error on the broken runtime.",
-      "file_type": "code",
-      "norm_label": "test-supportedruntime() \u2014 rejects exactly .net 11.0.0 (pwsh 7.7.0); .net 10 (7.6 lts) and .net 11.0.1+ (7.7.1+) pass (adr 0012)",
-      "source_file": "functions/Test-SupportedRuntime.ps1"
-    },
-    {
-      "id": "adr_0012",
-      "label": "ADR 0012 \u2014 supported runtime: pwsh 7.6 LTS (.NET 10) and pwsh 7.7.1+ (.NET 11.0.1+); exactly .NET 11.0.0 (pwsh 7.7.0) rejected at startup (supersedes the ADR 0006 pin in part)",
-      "community": 2,
-      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
-      "description": "Evidence: 2026-12-15 experiment on pwsh 7.7.1/.NET 11.0.1 was NRE-free (dotnet/runtime #137392 shipped in 11.0.1); in-process execution of ADR 0006 unchanged.",
-      "file_type": "decision",
-      "norm_label": "adr 0012 \u2014 supported runtime: pwsh 7.6 lts (.net 10) and pwsh 7.7.1+ (.net 11.0.1+); exactly .net 11.0.0 (pwsh 7.7.0) rejected at startup (supersedes the adr 0006 pin in part)",
-      "source_file": "docs/adr/0012-support-pwsh-771-net1101-plus.md"
-    },
-    {
-      "id": "docs_plans_pwsh_771_supported_runtime_plan_pwsh771",
-      "label": "Plan pwsh-771-supported-runtime (in progress on feature/pwsh-771-supported-runtime)",
-      "community": 2,
-      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
-      "description": "Implements the pwsh-771 spec \u2192 ADR 0012.",
-      "file_type": "decision",
-      "norm_label": "plan pwsh-771-supported-runtime (in progress on feature/pwsh-771-supported-runtime)",
-      "source_file": "docs/plans/pwsh-771-supported-runtime/plan.md"
-    },
-    {
-      "id": "spec_pwsh771",
-      "label": "Spec pwsh-771-supported-runtime \u2014 relax the runtime pin after the green 2026-12-15 verification experiment (Accepted 2026-12-16)",
-      "community": 2,
-      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
-      "description": "Locked answers behind ADR 0012.",
-      "file_type": "decision",
-      "norm_label": "spec pwsh-771-supported-runtime \u2014 relax the runtime pin after the green 2026-12-15 verification experiment (accepted 2026-12-16)",
-      "source_file": "docs/specs/pwsh-771-supported-runtime.md"
-    },
-    {
-      "id": "analysis_771",
-      "label": "Experiment 2026-12-15 \u2014 pwsh 7.7.1/.NET 11.0.1 verification (GREEN): 60/60 trigger probes, 30 read-back-verified in-process fills, 9 in-process Pester passes, zero NREs across 3 fresh processes",
-      "community": 2,
-      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
-      "description": "Probe scripts under docs/analyses/ERROR_setvalue-nre/fillpdf-probe/2026-12-15-*; the empirical evidence for ADR 0012.",
-      "file_type": "decision",
-      "norm_label": "experiment 2026-12-15 \u2014 pwsh 7.7.1/.net 11.0.1 verification (green): 60/60 trigger probes, 30 read-back-verified in-process fills, 9 in-process pester passes, zero nres across 3 fresh processes",
-      "source_file": "docs/analyses/ERROR_setvalue-nre/2026-12-15-pwsh-771-net1101-verification.md"
-    },
-    {
-      "id": "adr_0004",
-      "label": "ADR 0004 \u2014 per-run child-process isolation (superseded by ADR 0006)",
-      "community": 2,
-      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
-      "description": "Temporary mitigation for the SetValue NRE; kept as the historical record.",
-      "file_type": "decision",
-      "norm_label": "adr 0004 \u2014 per-run child-process isolation (superseded by adr 0006)",
-      "source_file": "docs/adr/0004-isolate-fill-run-in-child-process.md"
-    },
-    {
-      "id": "adr_0006",
-      "label": "ADR 0006 \u2014 supported runtime pinned to pwsh 7.6 LTS (.NET 10); runs execute in-process (pin superseded in part by ADR 0012)",
-      "community": 2,
-      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
-      "description": "The .NET 11 JIT miscompilation does not occur on .NET 10; supersedes ADR 0004; in-process execution stands, the pin is relaxed by ADR 0012.",
-      "file_type": "decision",
-      "norm_label": "adr 0006 \u2014 supported runtime pinned to pwsh 7.6 lts (.net 10); runs execute in-process (pin superseded in part by adr 0012)",
-      "source_file": "docs/adr/0006-pin-supported-runtime-to-pwsh-7-6-lts.md"
-    },
-    {
-      "id": "fillpdf",
-      "label": "FillPdf.ps1 \u2014 entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); runs in-process on pwsh 7.6 LTS / 7.7.1+ (ADR 0006, ADR 0012)",
-      "community": 2,
-      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
-      "description": "Validates inputs, checks the runtime, loads functions + iText, then writes one PDF per data row.",
-      "file_type": "code",
-      "norm_label": "fillpdf.ps1 \u2014 entry point (-template -data -mapping -outputdir -encodingname -noflatten); runs in-process on pwsh 7.6 lts / 7.7.1+ (adr 0006, adr 0012)",
-      "source_file": "FillPdf.ps1"
-    },
-    {
       "id": "analysis_nre",
       "label": "Analysis ERROR_setvalue-nre \u2014 repeated SetValue NullReferenceException on .NET 11 (JIT miscompilation, not a FillPDF defect)",
-      "community": 2,
-      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
+      "community": 0,
+      "community_name": "Mapping #0 (column \u2192 PDF field)",
       "description": "With probe scripts under docs/analyses/ERROR_setvalue-nre/fillpdf-probe; led to ADR 0004/0006.",
       "file_type": "decision",
       "norm_label": "analysis error_setvalue-nre \u2014 repeated setvalue nullreferenceexception on .net 11 (jit miscompilation, not a fillpdf defect)",
       "source_file": "docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md"
     },
     {
-      "id": "adr_0007",
-      "label": "ADR 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateFormat/separator/map",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
-      "description": "Declarative only \u2014 the mapping is never evaluated (no code property, no Invoke-Expression).",
-      "file_type": "decision",
-      "norm_label": "adr 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateformat/separator/map",
-      "source_file": "docs/adr/0007-extended-mapping-schema.md"
-    },
-    {
-      "id": "docs_plans_extended_mapping_plan_extended",
-      "label": "Plan extended-mapping (completed)",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
-      "description": "Implements ADR 0007.",
-      "file_type": "decision",
-      "norm_label": "plan extended-mapping (completed)",
-      "source_file": "docs/plans/extended-mapping/plan.md"
-    },
-    {
-      "id": "test_test_mapping_mapping_json",
-      "label": "mapping.json \u2014 PDF field \u2192 data column, e.g. \"Textfeld 1\" \u2192 \"LangerText\"",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
-      "description": "JSON mapping translated by ConvertFrom-Json -AsHashtable into $fieldToColumn.",
-      "file_type": "document",
-      "norm_label": "mapping.json \u2014 pdf field \u2192 data column, e.g. \"textfeld 1\" \u2192 \"langertext\"",
-      "source_file": "test/test-mapping/mapping.json"
-    },
-    {
-      "id": "load_mapping",
-      "label": "Get-Content mapping.json | ConvertFrom-Json -AsHashtable \u2192 $fieldToColumn (PDF field \u2192 column)",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
-      "description": "Mapping keys are later validated against the template's real AcroForm fields.",
+      "id": "itext_setvalue",
+      "label": "iText: PdfFormField.SetValue(value) \u2014 value written into the AcroForm field of the open PdfDocument",
+      "community": 0,
+      "community_name": "Mapping #0 (column \u2192 PDF field)",
+      "description": "iText regenerates the field's appearance stream from the value.",
       "file_type": "code",
-      "norm_label": "get-content mapping.json | convertfrom-json -ashashtable \u2192 $fieldtocolumn (pdf field \u2192 column)",
+      "norm_label": "itext: pdfformfield.setvalue(value) \u2014 value written into the acroform field of the open pdfdocument",
+      "source_file": "functions/Set-PdfFormFields.ps1"
+    },
+    {
+      "id": "data_xlsx",
+      "label": "test_Notenzeugnis.xlsx \u2014 Excel workbook (first worksheet only)",
+      "community": 1,
+      "community_name": "Data import #1 (CSV/XLSX \u2192 rows)",
+      "description": "Alternative untrusted input format; read via ImportExcel.",
+      "file_type": "document",
+      "norm_label": "test_notenzeugnis.xlsx \u2014 excel workbook (first worksheet only)",
+      "source_file": "test/test-data/test_Notenzeugnis.xlsx"
+    },
+    {
+      "id": "row_object",
+      "label": "row object \u2014 one PSObject per data row; column name = property name",
+      "community": 1,
+      "community_name": "Data import #1 (CSV/XLSX \u2192 rows)",
+      "description": "Common contract of both readers: Import-SemicolonCsv and Read-ExcelData return one object per row.",
+      "file_type": "concept",
+      "norm_label": "row object \u2014 one psobject per data row; column name = property name",
       "source_file": "FillPdf.ps1"
     },
     {
-      "id": "template_pdf",
-      "label": "test.pdf \u2014 AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
-      "description": "PDF form template; never overwritten \u2014 filled copies go to OutputDir.",
-      "file_type": "document",
-      "norm_label": "test.pdf \u2014 acroform template (fields: textfeld 1/2, markierfeld 1/2, kombinationsfeld 1)",
-      "source_file": "test/pdf-templates/test.pdf"
-    },
-    {
-      "id": "get_fieldnames",
-      "label": "Get-PdfFieldNames() \u2014 sorted AcroForm field names of the template (read-only PdfDocument)",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
-      "description": "Used up front so unknown mapping keys fail once, not per row.",
-      "file_type": "code",
-      "norm_label": "get-pdffieldnames() \u2014 sorted acroform field names of the template (read-only pdfdocument)",
-      "source_file": "functions/Get-PdfFieldNames.ps1"
-    },
-    {
-      "id": "docs_plans_date_format_parameter_plan_dateformat",
-      "label": "Plan date-format-parameter",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
-      "description": "dateFormat modifier of the ADR 0007 mapping schema.",
+      "id": "adr_0003",
+      "label": "ADR 0003 \u2014 XLSX input via the external ImportExcel module (first worksheet, .xlsx only)",
+      "community": 1,
+      "community_name": "Data import #1 (CSV/XLSX \u2192 rows)",
+      "description": "ImportExcel stays external; never auto-installed; CSV runs work without it.",
       "file_type": "decision",
-      "norm_label": "plan date-format-parameter",
-      "source_file": "docs/plans/date-format-parameter/plan.md"
+      "norm_label": "adr 0003 \u2014 xlsx input via the external importexcel module (first worksheet, .xlsx only)",
+      "source_file": "docs/adr/0003-add-xlsx-import-with-importexcel.md"
+    },
+    {
+      "id": "dispatch",
+      "label": "format dispatch \u2014 switch on -Data extension: .csv \u2192 Import-SemicolonCsv, .xlsx \u2192 Read-ExcelData, else throw",
+      "community": 1,
+      "community_name": "Data import #1 (CSV/XLSX \u2192 rows)",
+      "description": "No content sniffing; -EncodingName applies to CSV only.",
+      "file_type": "code",
+      "norm_label": "format dispatch \u2014 switch on -data extension: .csv \u2192 import-semicoloncsv, .xlsx \u2192 read-exceldata, else throw",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "adr_0002",
+      "label": "ADR 0002 \u2014 input size cap deferred (untrusted inputs are not size-capped)",
+      "community": 1,
+      "community_name": "Data import #1 (CSV/XLSX \u2192 rows)",
+      "description": "Records the conscious deferral of a size cap on untrusted PDFs/data files.",
+      "file_type": "decision",
+      "norm_label": "adr 0002 \u2014 input size cap deferred (untrusted inputs are not size-capped)",
+      "source_file": "docs/adr/0002-input-size-cap-deferred.md"
+    },
+    {
+      "id": "import_csv",
+      "label": "Import-SemicolonCsv() \u2014 File.ReadAllLines(encoding) | ConvertFrom-Csv -Delimiter ';' \u2192 rows",
+      "community": 1,
+      "community_name": "Data import #1 (CSV/XLSX \u2192 rows)",
+      "description": "Registers CodePagesEncodingProvider for windows-1252 etc.; empty file throws.",
+      "file_type": "code",
+      "norm_label": "import-semicoloncsv() \u2014 file.readalllines(encoding) | convertfrom-csv -delimiter ';' \u2192 rows",
+      "source_file": "functions/Import-SemicolonCsv.ps1"
+    },
+    {
+      "id": "read_excel",
+      "label": "Read-ExcelData() \u2014 ImportExcel\\Import-Excel -Path \u2026 \u2192 first worksheet rows",
+      "community": 1,
+      "community_name": "Data import #1 (CSV/XLSX \u2192 rows)",
+      "description": "Requires the external ImportExcel module; throws if not installed.",
+      "file_type": "code",
+      "norm_label": "read-exceldata() \u2014 importexcel\\import-excel -path ... \u2192 first worksheet rows",
+      "source_file": "functions/Read-ExcelData.ps1"
+    },
+    {
+      "id": "test_test_data_data_csv",
+      "label": "data.csv \u2014 semicolon CSV; row 1: LangerText='\u00e4 \u00fc \u00f6 \u00e9 \u00e0 hall\u00f6\u00f6chen', MarkierungHier='/Yes', MarkierungDa='/Off', ComicText='Donald Duck', Auswahl='Eintrag2'",
+      "community": 1,
+      "community_name": "Data import #1 (CSV/XLSX \u2192 rows)",
+      "description": "Untrusted input data file; first non-empty line = column headers.",
+      "file_type": "document",
+      "norm_label": "data.csv \u2014 semicolon csv; row 1: langertext='a u o e a halloochen', markierunghier='/yes', markierungda='/off', comictext='donald duck', auswahl='eintrag2'",
+      "source_file": "test/test-data/data.csv"
+    },
+    {
+      "id": "validate_inputs",
+      "label": "input validation \u2014 Test-Path / Resolve-Path on -Template, -Data, -Mapping",
+      "community": 1,
+      "community_name": "Data import #1 (CSV/XLSX \u2192 rows)",
+      "description": "Untrusted paths resolved before use; missing files throw.",
+      "file_type": "code",
+      "norm_label": "input validation \u2014 test-path / resolve-path on -template, -data, -mapping",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "adr_0008",
+      "label": "ADR 0008 \u2014 XLSX decompression cap deferred",
+      "community": 1,
+      "community_name": "Data import #1 (CSV/XLSX \u2192 rows)",
+      "description": "Zip-bomb risk of .xlsx recorded as a conscious deferral.",
+      "file_type": "decision",
+      "norm_label": "adr 0008 \u2014 xlsx decompression cap deferred",
+      "source_file": "docs/adr/0008-xlsx-decompression-cap-deferred.md"
     },
     {
       "id": "adr_0014",
       "label": "ADR 0014 \u2014 adopt vibe-stack 1.0.0 as the AI assistant system foundation: 71 skills, 6 personas, 7 bash hooks, bash config guard (supersedes the enforcement descriptions of ADR 0010/0011 in part)",
-      "community": 4,
-      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
       "description": "Bash hook surface (.vibe/hooks/*.sh + lib.sh, jq), config guard moved to test/vibe-config.tests.sh; living docs updated 2026-12-27.",
       "file_type": "decision",
       "norm_label": "adr 0014 \u2014 adopt vibe-stack 1.0.0 as the ai assistant system foundation: 71 skills, 6 personas, 7 bash hooks, bash config guard (supersedes the enforcement descriptions of adr 0010/0011 in part)",
@@ -376,8 +226,8 @@
     {
       "id": "adr_0015",
       "label": "ADR 0015 \u2014 branching model: master = release line, dev = development, feature branches off dev (deliberate deviation from the trunk-based default)",
-      "community": 4,
-      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
       "description": "Chosen by the human during go-public planning 2027-01-01; AGENTS.md Git section updated; v1.0.0 will be tagged on master.",
       "file_type": "decision",
       "norm_label": "adr 0015 \u2014 branching model: master = release line, dev = development, feature branches off dev (deliberate deviation from the trunk-based default)",
@@ -386,28 +236,48 @@
     {
       "id": "adr_0010",
       "label": "ADR 0010 \u2014 AI knowledge layers: one curated local graph + layered markdown docs; graphify-out ephemeral; drift enforced in the Pester suite",
-      "community": 4,
-      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
       "description": "Decides the knowledge layer this graph is part of (E1\u2013E9); query commands in docs/graphs/fillpdf-pipeline/README.md.",
       "file_type": "decision",
       "norm_label": "adr 0010 \u2014 ai knowledge layers: one curated local graph + layered markdown docs; graphify-out ephemeral; drift enforced in the pester suite",
       "source_file": "docs/adr/0010-ai-knowledge-layers.md"
     },
     {
+      "id": "adr_0016",
+      "label": "ADR 0016 \u2014 keep ImportExcel external: do not vendor it into lib/ (the bundled EPPlus.dll is Polyform Noncommercial, not open source)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
+      "description": "Go-public decision 2027-01-01: vendoring ImportExcel would redistribute EPPlus under a noncommercial license and force an EPPlus license context in code; the README documents Install-Module ImportExcel as the XLSX-only prerequisite.",
+      "file_type": "decision",
+      "norm_label": "adr 0016 \u2014 keep importexcel external: do not vendor it into lib/ (the bundled epplus.dll is polyform noncommercial, not open source)",
+      "source_file": "docs/adr/0016-keep-importexcel-external.md"
+    },
+    {
       "id": "docs_plans_ai_knowledge_layers_plan_ai",
       "label": "Plan ai-knowledge-layers (this extension of the graph is phase 3 of it)",
-      "community": 4,
-      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
       "description": "Implements the ai-knowledge-layers spec (E1\u2013E9).",
       "file_type": "decision",
       "norm_label": "plan ai-knowledge-layers (this extension of the graph is phase 3 of it)",
       "source_file": "docs/plans/ai-knowledge-layers/plan.md"
     },
     {
+      "id": "docs_plans_go_public_plan_gopublic",
+      "label": "Plan go-public \u2014 v1 scope decisions incl. branching model (ADR 0015) and ImportExcel licensing (ADR 0016)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
+      "description": "Task tracker for the go-public v1 (Tasks 1-10); records ADR 0015 (Task 1) and ADR 0016 (Task 10).",
+      "file_type": "decision",
+      "norm_label": "plan go-public \u2014 v1 scope decisions incl. branching model (adr 0015) and importexcel licensing (adr 0016)",
+      "source_file": "docs/plans/go-public/plan.md"
+    },
+    {
       "id": "spec_ai",
       "label": "Spec ai-knowledge-layers-and-graphs \u2014 AI knowledge layers (Accepted 2026-12-14; recorded as ADR 0010)",
-      "community": 4,
-      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
       "description": "This graph + the layered markdown docs are the knowledge layer; Neo4j/cloud rejected.",
       "file_type": "decision",
       "norm_label": "spec ai-knowledge-layers-and-graphs \u2014 ai knowledge layers (accepted 2026-12-14; recorded as adr 0010)",
@@ -416,8 +286,8 @@
     {
       "id": "adr_0011",
       "label": "ADR 0011 \u2014 delegation workflow: child agents / TOML subagents vs. separate sessions; hook-enforced spawn + git guards",
-      "community": 4,
-      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
       "description": "Who does the work (.vibe/agents + .vibe/hooks, guarded by test/vibe-config.tests.sh); what knowledge they load is ADR 0010.",
       "file_type": "decision",
       "norm_label": "adr 0011 \u2014 delegation workflow: child agents / toml subagents vs. separate sessions; hook-enforced spawn + git guards",
@@ -426,12 +296,162 @@
     {
       "id": "spec_delegation",
       "label": "Spec delegation-workflow \u2014 subagents vs. sessions (Accepted 2026-12-14; recorded as ADR 0011)",
-      "community": 4,
-      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
       "description": "Who does the work; cross-linked with the ai-knowledge-layers spec.",
       "file_type": "decision",
       "norm_label": "spec delegation-workflow \u2014 subagents vs. sessions (accepted 2026-12-14; recorded as adr 0011)",
       "source_file": "docs/specs/delegation-workflow.md"
+    },
+    {
+      "id": "test_runtime",
+      "label": "Test-SupportedRuntime() \u2014 rejects exactly .NET 11.0.0 (pwsh 7.7.0); .NET 10 (7.6 LTS) and .NET 11.0.1+ (7.7.1+) pass (ADR 0012)",
+      "community": 3,
+      "community_name": "Setup & validation #3",
+      "description": "Called in FillPdf.ps1 right after dot-sourcing the library, before iText; clean exit-1 error on the broken runtime.",
+      "file_type": "code",
+      "norm_label": "test-supportedruntime() \u2014 rejects exactly .net 11.0.0 (pwsh 7.7.0); .net 10 (7.6 lts) and .net 11.0.1+ (7.7.1+) pass (adr 0012)",
+      "source_file": "functions/Test-SupportedRuntime.ps1"
+    },
+    {
+      "id": "adr_0012",
+      "label": "ADR 0012 \u2014 supported runtime: pwsh 7.6 LTS (.NET 10) and pwsh 7.7.1+ (.NET 11.0.1+); exactly .NET 11.0.0 (pwsh 7.7.0) rejected at startup (supersedes the ADR 0006 pin in part)",
+      "community": 3,
+      "community_name": "Setup & validation #3",
+      "description": "Evidence: 2026-12-15 experiment on pwsh 7.7.1/.NET 11.0.1 was NRE-free (dotnet/runtime #137392 shipped in 11.0.1); in-process execution of ADR 0006 unchanged.",
+      "file_type": "decision",
+      "norm_label": "adr 0012 \u2014 supported runtime: pwsh 7.6 lts (.net 10) and pwsh 7.7.1+ (.net 11.0.1+); exactly .net 11.0.0 (pwsh 7.7.0) rejected at startup (supersedes the adr 0006 pin in part)",
+      "source_file": "docs/adr/0012-support-pwsh-771-net1101-plus.md"
+    },
+    {
+      "id": "docs_plans_pwsh_771_supported_runtime_plan_pwsh771",
+      "label": "Plan pwsh-771-supported-runtime (in progress on feature/pwsh-771-supported-runtime)",
+      "community": 3,
+      "community_name": "Setup & validation #3",
+      "description": "Implements the pwsh-771 spec \u2192 ADR 0012.",
+      "file_type": "decision",
+      "norm_label": "plan pwsh-771-supported-runtime (in progress on feature/pwsh-771-supported-runtime)",
+      "source_file": "docs/plans/pwsh-771-supported-runtime/plan.md"
+    },
+    {
+      "id": "spec_pwsh771",
+      "label": "Spec pwsh-771-supported-runtime \u2014 relax the runtime pin after the green 2026-12-15 verification experiment (Accepted 2026-12-16)",
+      "community": 3,
+      "community_name": "Setup & validation #3",
+      "description": "Locked answers behind ADR 0012.",
+      "file_type": "decision",
+      "norm_label": "spec pwsh-771-supported-runtime \u2014 relax the runtime pin after the green 2026-12-15 verification experiment (accepted 2026-12-16)",
+      "source_file": "docs/specs/pwsh-771-supported-runtime.md"
+    },
+    {
+      "id": "analysis_771",
+      "label": "Experiment 2026-12-15 \u2014 pwsh 7.7.1/.NET 11.0.1 verification (GREEN): 60/60 trigger probes, 30 read-back-verified in-process fills, 9 in-process Pester passes, zero NREs across 3 fresh processes",
+      "community": 3,
+      "community_name": "Setup & validation #3",
+      "description": "Probe scripts under docs/analyses/ERROR_setvalue-nre/fillpdf-probe/2026-12-15-*; the empirical evidence for ADR 0012.",
+      "file_type": "decision",
+      "norm_label": "experiment 2026-12-15 \u2014 pwsh 7.7.1/.net 11.0.1 verification (green): 60/60 trigger probes, 30 read-back-verified in-process fills, 9 in-process pester passes, zero nres across 3 fresh processes",
+      "source_file": "docs/analyses/ERROR_setvalue-nre/2026-12-15-pwsh-771-net1101-verification.md"
+    },
+    {
+      "id": "adr_0004",
+      "label": "ADR 0004 \u2014 per-run child-process isolation (superseded by ADR 0006)",
+      "community": 3,
+      "community_name": "Setup & validation #3",
+      "description": "Temporary mitigation for the SetValue NRE; kept as the historical record.",
+      "file_type": "decision",
+      "norm_label": "adr 0004 \u2014 per-run child-process isolation (superseded by adr 0006)",
+      "source_file": "docs/adr/0004-isolate-fill-run-in-child-process.md"
+    },
+    {
+      "id": "adr_0006",
+      "label": "ADR 0006 \u2014 supported runtime pinned to pwsh 7.6 LTS (.NET 10); runs execute in-process (pin superseded in part by ADR 0012)",
+      "community": 3,
+      "community_name": "Setup & validation #3",
+      "description": "The .NET 11 JIT miscompilation does not occur on .NET 10; supersedes ADR 0004; in-process execution stands, the pin is relaxed by ADR 0012.",
+      "file_type": "decision",
+      "norm_label": "adr 0006 \u2014 supported runtime pinned to pwsh 7.6 lts (.net 10); runs execute in-process (pin superseded in part by adr 0012)",
+      "source_file": "docs/adr/0006-pin-supported-runtime-to-pwsh-7-6-lts.md"
+    },
+    {
+      "id": "fillpdf",
+      "label": "FillPdf.ps1 \u2014 entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); runs in-process on pwsh 7.6 LTS / 7.7.1+ (ADR 0006, ADR 0012)",
+      "community": 3,
+      "community_name": "Setup & validation #3",
+      "description": "Validates inputs, checks the runtime, loads functions + iText, then writes one PDF per data row.",
+      "file_type": "code",
+      "norm_label": "fillpdf.ps1 \u2014 entry point (-template -data -mapping -outputdir -encodingname -noflatten); runs in-process on pwsh 7.6 lts / 7.7.1+ (adr 0006, adr 0012)",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "adr_0007",
+      "label": "ADR 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateFormat/separator/map",
+      "community": 4,
+      "community_name": "Mapping #4 (column \u2192 PDF field)",
+      "description": "Declarative only \u2014 the mapping is never evaluated (no code property, no Invoke-Expression).",
+      "file_type": "decision",
+      "norm_label": "adr 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateformat/separator/map",
+      "source_file": "docs/adr/0007-extended-mapping-schema.md"
+    },
+    {
+      "id": "docs_plans_extended_mapping_plan_extended",
+      "label": "Plan extended-mapping (completed)",
+      "community": 4,
+      "community_name": "Mapping #4 (column \u2192 PDF field)",
+      "description": "Implements ADR 0007.",
+      "file_type": "decision",
+      "norm_label": "plan extended-mapping (completed)",
+      "source_file": "docs/plans/extended-mapping/plan.md"
+    },
+    {
+      "id": "test_test_mapping_mapping_json",
+      "label": "mapping.json \u2014 PDF field \u2192 data column, e.g. \"Textfeld 1\" \u2192 \"LangerText\"",
+      "community": 4,
+      "community_name": "Mapping #4 (column \u2192 PDF field)",
+      "description": "JSON mapping translated by ConvertFrom-Json -AsHashtable into $fieldToColumn.",
+      "file_type": "document",
+      "norm_label": "mapping.json \u2014 pdf field \u2192 data column, e.g. \"textfeld 1\" \u2192 \"langertext\"",
+      "source_file": "test/test-mapping/mapping.json"
+    },
+    {
+      "id": "load_mapping",
+      "label": "Get-Content mapping.json | ConvertFrom-Json -AsHashtable \u2192 $fieldToColumn (PDF field \u2192 column)",
+      "community": 4,
+      "community_name": "Mapping #4 (column \u2192 PDF field)",
+      "description": "Mapping keys are later validated against the template's real AcroForm fields.",
+      "file_type": "code",
+      "norm_label": "get-content mapping.json | convertfrom-json -ashashtable \u2192 $fieldtocolumn (pdf field \u2192 column)",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "template_pdf",
+      "label": "test.pdf \u2014 AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)",
+      "community": 4,
+      "community_name": "Mapping #4 (column \u2192 PDF field)",
+      "description": "PDF form template; never overwritten \u2014 filled copies go to OutputDir.",
+      "file_type": "document",
+      "norm_label": "test.pdf \u2014 acroform template (fields: textfeld 1/2, markierfeld 1/2, kombinationsfeld 1)",
+      "source_file": "test/pdf-templates/test.pdf"
+    },
+    {
+      "id": "get_fieldnames",
+      "label": "Get-PdfFieldNames() \u2014 sorted AcroForm field names of the template (read-only PdfDocument)",
+      "community": 4,
+      "community_name": "Mapping #4 (column \u2192 PDF field)",
+      "description": "Used up front so unknown mapping keys fail once, not per row.",
+      "file_type": "code",
+      "norm_label": "get-pdffieldnames() \u2014 sorted acroform field names of the template (read-only pdfdocument)",
+      "source_file": "functions/Get-PdfFieldNames.ps1"
+    },
+    {
+      "id": "docs_plans_date_format_parameter_plan_dateformat",
+      "label": "Plan date-format-parameter",
+      "community": 4,
+      "community_name": "Mapping #4 (column \u2192 PDF field)",
+      "description": "dateFormat modifier of the ADR 0007 mapping schema.",
+      "file_type": "decision",
+      "norm_label": "plan date-format-parameter",
+      "source_file": "docs/plans/date-format-parameter/plan.md"
     },
     {
       "id": "lib_itext",
@@ -958,6 +978,22 @@
       "source_file": "docs/plans/extended-mapping/plan.md"
     },
     {
+      "source": "docs_plans_go_public_plan_gopublic",
+      "target": "adr_0015",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/plans/go-public/plan.md"
+    },
+    {
+      "source": "docs_plans_go_public_plan_gopublic",
+      "target": "adr_0016",
+      "relation": "implements",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/plans/go-public/plan.md"
+    },
+    {
       "source": "docs_plans_output_file_name_template_plan_output",
       "target": "spec_output",
       "relation": "implements",
@@ -1086,6 +1122,14 @@
       "source_file": "docs/adr/0013-minimize-lib-to-runtime-needed-packages.md"
     },
     {
+      "source": "adr_0016",
+      "target": "adr_0003",
+      "relation": "refines",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/adr/0016-keep-importexcel-external.md"
+    },
+    {
       "source": "dispatch",
       "target": "import_csv",
       "relation": "routes .csv",
@@ -1175,5 +1219,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "15485578475656b89857223ee621fcbe4e90261e"
+  "built_at_commit": "bf97eb0556e097ae4bd1a573ad20a0cab30882ac"
 }

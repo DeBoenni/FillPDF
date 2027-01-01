@@ -116,6 +116,10 @@ nodes = [
       "decision", "docs/adr/0014-adopt-vibe-stack-1-0-0.md", "Bash hook surface (.vibe/hooks/*.sh + lib.sh, jq), config guard moved to test/vibe-config.tests.sh; living docs updated 2026-12-27."),
     n("adr_0015", "ADR 0015 — branching model: master = release line, dev = development, feature branches off dev (deliberate deviation from the trunk-based default)",
       "decision", "docs/adr/0015-branching-model-master-dev-feature.md", "Chosen by the human during go-public planning 2027-01-01; AGENTS.md Git section updated; v1.0.0 will be tagged on master."),
+    n("adr_0016", "ADR 0016 — keep ImportExcel external: do not vendor it into lib/ (the bundled EPPlus.dll is Polyform Noncommercial, not open source)",
+      "decision", "docs/adr/0016-keep-importexcel-external.md", "Go-public decision 2027-01-01: vendoring ImportExcel would redistribute EPPlus under a noncommercial license and force an EPPlus license context in code; the README documents Install-Module ImportExcel as the XLSX-only prerequisite."),
+    n("plan_gopublic", "Plan go-public — v1 scope decisions incl. branching model (ADR 0015) and ImportExcel licensing (ADR 0016)",
+      "decision", "docs/plans/go-public/plan.md", "Task tracker for the go-public v1 (Tasks 1-10); records ADR 0015 (Task 1) and ADR 0016 (Task 10)."),
     n("spec_pwsh771", "Spec pwsh-771-supported-runtime — relax the runtime pin after the green 2026-12-15 verification experiment (Accepted 2026-12-16)",
       "decision", "docs/specs/pwsh-771-supported-runtime.md", "Locked answers behind ADR 0012."),
     n("plan_pwsh771", "Plan pwsh-771-supported-runtime (in progress on feature/pwsh-771-supported-runtime)",
@@ -200,6 +204,9 @@ edges = [
     e("adr_0014", "adr_0010", "supersedes"),
     e("adr_0014", "adr_0011", "supersedes"),
     e("adr_0015", "adr_0011", "extends"),
+    e("adr_0016", "adr_0003", "refines"),
+    e("plan_gopublic", "adr_0015", "implements"),
+    e("plan_gopublic", "adr_0016", "implements"),
     e("spec_pwsh771", "adr_0012", "affects"),
     e("plan_pwsh771", "spec_pwsh771", "implements"),
     e("analysis_771", "adr_0012", "affects"),
@@ -253,7 +260,7 @@ for cid, members in communities.items():
         labels[cid] = f"Mapping #{cid} (column → PDF field)"
     elif any(k in mem for k in ("set_fields", "itext_setvalue", "repair_appearances", "flatten", "output_pdf", "template_pdf")):
         labels[cid] = f"PDF write via iText #{cid}"
-    elif any(k in mem for k in ("import_itext", "lib_itext", "dot_source", "get_fieldnames", "validate_inputs")):
+    elif any(k in mem for k in ("import_itext", "lib_itext", "dot_source", "get_fieldnames", "validate_inputs", "fillpdf", "test_runtime")):
         labels[cid] = f"Setup & validation #{cid}"
     elif any(m.startswith(("adr_", "spec_", "plan_", "analysis_")) for m in members):
         labels[cid] = f"Decisions & analyses #{cid} (ADR / spec / plan / analysis)"
