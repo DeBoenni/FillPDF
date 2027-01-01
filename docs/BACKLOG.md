@@ -41,7 +41,7 @@ Priority and effort are independent dimensions.
 | P0 | 0 |
 | P1 | 0 |
 | P2 | 0 |
-| P3 | 3 |
+| P3 | 2 |
 | P4 | 1 |
 
 ---
@@ -89,8 +89,6 @@ Nothing to do
 ---
 
 ## Technical
-
-- 🟣 [P3] Add the ImportExcel module to lib?
 
 - ⚫ [P4|M] GitNexus/SQLite graph spike for blast-radius queries (“what breaks if I change X?”)
   - spike GitNexus (git-natives, SQLite-backed code graph) as a candidate for reverse
@@ -140,3 +138,4 @@ documentation (ADR / spec / plan) in which the decision is recorded.
   enforced natively by Vibe) → plan `docs/plans/go-public/plan.md` (Task 8); updated on
   explicit human request — the pages stay out of the AI knowledge load order
   (AGENTS.md knowledge map)
+- decided to not vendor the PowerShell Module `ImportExcel` in `lib/` → ADR 0016
