@@ -41,7 +41,7 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 | P0 | 0 |
 | P1 | 0 |
 | P2 | 0 |
-| P3 | 3 |
+| P3 | 2 |
 | P4 | 1 |
 
 ---
@@ -89,8 +89,6 @@ Nichts zu tun
 ---
 
 ## Technisches
-
-- 🟣 [P3] ImportExcel Modul zu lib hinzufügen?
 
 - ⚫ [P4|M] GitNexus/SQLite-Graph-Spike für Blast-Radius-Abfragen („what breaks if I change X?“)
   - GitNexus (git-natives, SQLite-backed Code-Graph) als Kandidat für Reverse-Traversals spiken —
@@ -142,3 +140,4 @@ verbindliche Dokumentation (ADR / Spec / Plan), in der die Entscheidung festgeha
   `docs/plans/go-public/plan.md` (Task 8); auf ausdrückliche menschliche Anfrage
   aktualisiert — die Seiten bleiben außerhalb der KI-Wissens-Ladeordnung
   (Knowledge Map in AGENTS.md)
+- entschieden, das PowerShell-Modul `ImportExcel` nicht in `lib/` zu vendoren → ADR 0016
