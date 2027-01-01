@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: release zip (${{ github.ref_name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Minimal runtime zip: entry script, functions, vendored lib, user docs
+      # and the license. test/, docs/, out/, .vibe/ and .github/ stay out.
+      # The *.nupkg* provenance files inside lib/ (.nupkg, .nupkg.sha512,
+      # .nupkg.metadata) are excluded: the unpacked runtime assets they
+      # describe are already present, and the originals remain in the
+      # repository. All license/NOTICE files stay in.
+      - name: Build the release zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="FillPDF-${GITHUB_REF_NAME}"
+          mkdir -p "$STAGE"
+          cp FillPdf.ps1 README.md LICENSE "$STAGE/"
+          cp -r functions lib READMEs "$STAGE/"
+          find "$STAGE/lib" -name '*.nupkg*' -delete
+          zip -r "${STAGE}.zip" "$STAGE"
+          echo "STAGE=${STAGE}" >> "$GITHUB_ENV"
+          unzip -l "${STAGE}.zip" | tail -5
+
+      # gh is preinstalled on GitHub-hosted runners and authenticated with the
+      # workflow token — no third-party release action is involved.
+      - name: Create the GitHub release and attach the zip
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "${STAGE}.zip" \
+            --title "FillPDF ${GITHUB_REF_NAME}" \
+            --generate-notes
