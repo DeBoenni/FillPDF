@@ -294,7 +294,7 @@ flowchart TB
     SC["session-context hook:<br/>injects branch + git status"]
   end
   subgraph L2["Layer 2: Decisions"]
-    ADR["docs/adr/ 0001 to 0011<br/>architecture decision records"]
+    ADR["docs/adr/ 0001 to 0015<br/>architecture decision records"]
     SPEC["docs/specs/<br/>feature specs, DRAFT until<br/>human-accepted"]
     PLAN["docs/plans/, one dir per plan:<br/>plan.md is plan and<br/>task tracker in one file"]
     GRAPH["docs/graphs/fillpdf-pipeline/<br/>ONE curated graph: code nodes +<br/>decision nodes, edges:<br/>decides, implements, diagnoses, affects"]
@@ -310,9 +310,9 @@ flowchart TB
     HO["session scratchpad handoff note<br/>(session-handoff-template.md)<br/>never committed"]
   end
   subgraph VIBE[".vibe/: the AI setup"]
-    SK["skills/: 20 process skills<br/>(TDD, review, security, planning, ...)"]
-    AGT["agents/: 3 personas (.md) + 3 TOML profiles:<br/>code-reviewer and security-auditor<br/>(report-only), test-engineer"]
-    HK["hooks.toml + hooks/: 6 guard hooks<br/>(see diagram 5)"]
+    SK["skills/: 71 process skills, vibe-stack 1.0.0<br/>(TDD, review, security, planning, ...)"]
+    AGT["agents/: 6 personas (.md) + 6 TOML profiles:<br/>code-reviewer, security-auditor, comment-hunter,<br/>interrogator (report-only), test-engineer, delegate-worker"]
+    HK["hooks.toml + hooks/*.sh: 7 bash hooks<br/>(see diagram 5)"]
     REF["references/: ai-workflow, delegation-workflow,<br/>definition-of-done, security-checklist,<br/>testing-patterns"]
   end
   EPH["graphify-out/: ephemeral full-repo graph<br/>(gitignored, rebuilt per session, may use LLM)"]
@@ -340,7 +340,7 @@ flowchart TB
     SC["session-context hook:<br/>injects branch + git status"]
   end
   subgraph L2["Layer 2: Decisions"]
-    ADR["docs/adr/ 0001 to 0011<br/>architecture decision records"]
+    ADR["docs/adr/ 0001 to 0015<br/>architecture decision records"]
     SPEC["docs/specs/<br/>feature specs, DRAFT until<br/>human-accepted"]
     PLAN["docs/plans/, one dir per plan:<br/>plan.md is plan and<br/>task tracker in one file"]
     GRAPH["docs/graphs/fillpdf-pipeline/<br/>ONE curated graph: code nodes +<br/>decision nodes, edges:<br/>decides, implements, diagnoses, affects"]
@@ -356,9 +356,9 @@ flowchart TB
     HO["session scratchpad handoff note<br/>(session-handoff-template.md)<br/>never committed"]
   end
   subgraph VIBE[".vibe/: the AI setup"]
-    SK["skills/: 20 process skills<br/>(TDD, review, security, planning, ...)"]
-    AGT["agents/: 3 personas (.md) + 3 TOML profiles:<br/>code-reviewer and security-auditor<br/>(report-only), test-engineer"]
-    HK["hooks.toml + hooks/: 6 guard hooks<br/>(see diagram 5)"]
+    SK["skills/: 71 process skills, vibe-stack 1.0.0<br/>(TDD, review, security, planning, ...)"]
+    AGT["agents/: 6 personas (.md) + 6 TOML profiles:<br/>code-reviewer, security-auditor, comment-hunter,<br/>interrogator (report-only), test-engineer, delegate-worker"]
+    HK["hooks.toml + hooks/*.sh: 7 bash hooks<br/>(see diagram 5)"]
     REF["references/: ai-workflow, delegation-workflow,<br/>definition-of-done, security-checklist,<br/>testing-patterns"]
   end
   EPH["graphify-out/: ephemeral full-repo graph<br/>(gitignored, rebuilt per session, may use LLM)"]
@@ -432,8 +432,8 @@ flowchart TD
   SESS --> PL["placement: new_worktree (own branch, own files)<br/>or current_checkout (sees uncommitted changes)"]
   SESS --> LK["link: attached (part of this task, reports back)<br/>or detached (outlives this session)"]
   CHILD --> EX["explore (built-in, read-only):<br/>searches where only the answer is needed"]
-  CHILD --> PE["persona subagents by config name:<br/>code-reviewer + security-auditor (report-only,<br/>no write/edit), test-engineer (writes tests)"]
-  PE --> SC["spawn contract (validate-subagent-spawn hook):<br/>only explore/personas by name; every spawn states<br/>task + expected report (40-char floor)"]
+  CHILD --> PE["persona subagents by config name (6 personas<br/>from .vibe/agents/*.toml): code-reviewer, security-auditor,<br/>comment-hunter, interrogator (report-only),<br/>test-engineer + delegate-worker (full tool set)"]
+  PE --> SC["spawn contract: every spawn message states<br/>task + expected report (40-char floor); native Vibe<br/>rejects undefined config names, no hook re-checks"]
   CHILD --> REP["result returns as a message or report;<br/>the main session fans out and merges"]
     </div>
     </div>
@@ -448,29 +448,31 @@ flowchart TD
   SESS --> PL["placement: new_worktree (own branch, own files)<br/>or current_checkout (sees uncommitted changes)"]
   SESS --> LK["link: attached (part of this task, reports back)<br/>or detached (outlives this session)"]
   CHILD --> EX["explore (built-in, read-only):<br/>searches where only the answer is needed"]
-  CHILD --> PE["persona subagents by config name:<br/>code-reviewer + security-auditor (report-only,<br/>no write/edit), test-engineer (writes tests)"]
-  PE --> SC["spawn contract (validate-subagent-spawn hook):<br/>only explore/personas by name; every spawn states<br/>task + expected report (40-char floor)"]
+  CHILD --> PE["persona subagents by config name (6 personas<br/>from .vibe/agents/*.toml): code-reviewer, security-auditor,<br/>comment-hunter, interrogator (report-only),<br/>test-engineer + delegate-worker (full tool set)"]
+  PE --> SC["spawn contract: every spawn message states<br/>task + expected report (40-char floor); native Vibe<br/>rejects undefined config names, no hook re-checks"]
   CHILD --> REP["result returns as a message or report;<br/>the main session fans out and merges"]</pre></details>
 </section>
 
 <section class="card" id="s5">
   <p class="kicker">Diagram 5</p>
   <h2>Guard rails: hooks enforce, humans approve</h2>
-  <p class="callout">Six hooks in <code>.vibe/hooks.toml</code> run on every event in a fresh pwsh process. Hooks fail
-  open (a broken hook warns, never blocks), but tool-boundary violations are denied outright. The final gate to
+  <p class="callout">Seven bash hooks in <code>.vibe/hooks.toml</code> + <code>.vibe/hooks/*.sh</code> run in a fresh
+  bash per event (jq required; missing jq fails open with one warning). Guard hooks deny tool-boundary violations
+  outright, notice hooks only report; a broken hook warns, never blocks. The final gate to
   <code>master</code> is always a human: PR + approval per the Definition of Done.</p>
   <div class="diagram">
     <div class="diagram-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="bar-name">guard-rails.mmd</span><span class="bar-actions"><button class="zbtn" data-zoom="out" title="Zoom out">&minus;</button><button class="zbtn" data-zoom="in" title="Zoom in">+</button><button class="zbtn" data-zoom="fit" title="Fit diagram to panel width">Fit</button></span><span class="bar-hint">drag to pan, wheel to zoom</span></div>
     <div class="diagram-scroll">
     <div class="mermaid">
 flowchart TD
-  subgraph HOOKS[".vibe/hooks.toml: 6 hooks, each a fresh pwsh per event"]
+  subgraph HOOKS[".vibe/hooks.toml + hooks/*.sh: 7 bash hooks, each a fresh bash per event"]
     H1["session-context (session_start):<br/>branch + git status into every new session"]
     H2["guard-shell (pre_tool on shell): deny force push,<br/>writes into lib/, Invoke-Expression,<br/>Install-Module, rm -rf of the tree"]
-    H3["guard-git-commit-push: deny commits staging out/,<br/>nupkg files, logs, real PDFs/data;<br/>deny any push to master"]
-    H4["validate-subagent-spawn: only explore / persona<br/>config names; spawn message needs task + report"]
-    H5["pester-after-test-engineer (post_agent):<br/>run the Pester suite after each test-engineer turn"]
-    H6["review-verdict-notice (post_agent): surface<br/>REQUEST CHANGES / CRITICAL verdicts"]
+    H3["guard-shell-audit (post_tool): log-only audit of<br/>shell commands mentioning lib/ to<br/>.vibe/guard-audit.log; never denies"]
+    H4["guard-file-write (pre_tool on write/edit):<br/>deny file writes into lib/ by path identity"]
+    H5["guard-git-commit-push: deny commits staging out/,<br/>nupkg files, logs, real PDFs/data;<br/>deny any push to master"]
+    H6["run-tests-after-test-engineer (post_agent):<br/>run the Pester suite after each test-engineer<br/>turn, report pass/fail counts"]
+    H7["run-fast-checks (post_agent, main): run the graph<br/>drift check once per main-agent turn;<br/>skips silently on a clean tree"]
   end
   AG["Agent action"] --> HOOKS
   HOOKS -->|"allowed"| GO["work proceeds"]
@@ -485,13 +487,14 @@ flowchart TD
     </div>
   </div>
   <details><summary>Mermaid source</summary><pre>flowchart TD
-  subgraph HOOKS[".vibe/hooks.toml: 6 hooks, each a fresh pwsh per event"]
+  subgraph HOOKS[".vibe/hooks.toml + hooks/*.sh: 7 bash hooks, each a fresh bash per event"]
     H1["session-context (session_start):<br/>branch + git status into every new session"]
     H2["guard-shell (pre_tool on shell): deny force push,<br/>writes into lib/, Invoke-Expression,<br/>Install-Module, rm -rf of the tree"]
-    H3["guard-git-commit-push: deny commits staging out/,<br/>nupkg files, logs, real PDFs/data;<br/>deny any push to master"]
-    H4["validate-subagent-spawn: only explore / persona<br/>config names; spawn message needs task + report"]
-    H5["pester-after-test-engineer (post_agent):<br/>run the Pester suite after each test-engineer turn"]
-    H6["review-verdict-notice (post_agent): surface<br/>REQUEST CHANGES / CRITICAL verdicts"]
+    H3["guard-shell-audit (post_tool): log-only audit of<br/>shell commands mentioning lib/ to<br/>.vibe/guard-audit.log; never denies"]
+    H4["guard-file-write (pre_tool on write/edit):<br/>deny file writes into lib/ by path identity"]
+    H5["guard-git-commit-push: deny commits staging out/,<br/>nupkg files, logs, real PDFs/data;<br/>deny any push to master"]
+    H6["run-tests-after-test-engineer (post_agent):<br/>run the Pester suite after each test-engineer<br/>turn, report pass/fail counts"]
+    H7["run-fast-checks (post_agent, main): run the graph<br/>drift check once per main-agent turn;<br/>skips silently on a clean tree"]
   end
   AG["Agent action"] --> HOOKS
   HOOKS -->|"allowed"| GO["work proceeds"]
@@ -555,15 +558,15 @@ flowchart TD
       <tr><td>Context window as an index, not a dump</td><td>Docs and graph are queried for the relevant part; the agent does not read everything.</td><td>spec <code>ai-knowledge-layers-and-graphs.md</code>, <code>.vibe/references/ai-workflow.md</code></td></tr>
       <tr><td>Two graph lifetimes</td><td>Committed curated graph (<code>docs/graphs/</code>, source of truth, drift-checked) vs. ephemeral <code>graphify-out/</code> (gitignored, per session).</td><td>ADR 0010, E4</td></tr>
       <tr><td>Drift enforcement by tests</td><td><code>sources.sha256</code> + <code>test/GraphDrift.Tests.ps1</code> fail when code and graph diverge.</td><td>ADR 0010 (E3), <code>tools/Check-GraphDrift.ps1</code></td></tr>
-      <tr><td>Skills</td><td>20 process skills (TDD, review, security, planning, ...) loaded on demand by name.</td><td><code>.vibe/skills/</code></td></tr>
-      <tr><td>Personas / TOML subagents</td><td><code>code-reviewer</code>, <code>security-auditor</code> (report-only), <code>test-engineer</code>; spawned by config name, each with a "Load first" preamble.</td><td><code>.vibe/agents/</code>, ADR 0011 (E5)</td></tr>
-      <tr><td>Hooks</td><td>6 event hooks (session start, pre-tool guards, post-agent notices); fail open, but deny tool-boundary violations.</td><td><code>.vibe/hooks.toml</code>, ADR 0011</td></tr>
-      <tr><td>Spawn contract</td><td>Every spawned agent gets a message stating task + expected report; only known agents may be spawned by name.</td><td><code>.vibe/references/delegation-workflow.md</code></td></tr>
+      <tr><td>Skills</td><td>71 process skills (vibe-stack 1.0.0: TDD, review, security, planning, ...) loaded on demand by name.</td><td><code>.vibe/skills/</code>, ADR 0014</td></tr>
+      <tr><td>Personas / TOML subagents</td><td><code>code-reviewer</code>, <code>security-auditor</code>, <code>comment-hunter</code>, <code>interrogator</code> (report-only), <code>test-engineer</code>, <code>delegate-worker</code>; spawned by config name from <code>.vibe/agents/*.toml</code>.</td><td><code>.vibe/agents/</code>, ADR 0014</td></tr>
+      <tr><td>Hooks</td><td>7 bash hooks (<code>.vibe/hooks/*.sh</code> + <code>lib.sh</code>, jq required): session-start context, pre-tool guards that deny, post-tool/post-agent notices that report; fresh bash per event.</td><td><code>.vibe/hooks.toml</code>, ADR 0014</td></tr>
+      <tr><td>Spawn contract</td><td>Every spawn message states task + expected report (40-char floor); native Vibe rejects undefined config names, so no hook re-checks them.</td><td><code>.vibe/references/delegation-workflow.md</code></td></tr>
       <tr><td>Child agent vs. session</td><td>Cheap in-session children for subtasks/searches/reviews vs. separate sessions (own worktree/branch) for work that must outlive the session.</td><td>ADR 0011, <code>.vibe/references/delegation-workflow.md</code></td></tr>
       <tr><td>Human in the loop</td><td>Spec decisions locked by the human; PR + human approval is the only path to <code>master</code>; the Definition of Done is the standing bar.</td><td><code>.vibe/references/definition-of-done.md</code>, ADR 0011</td></tr>
       <tr><td>Knowledge trail</td><td>BACKLOG idea &rarr; spec (DRAFT) &rarr; plan &rarr; ADR (Accepted) &rarr; graph node; one traceable chain per feature.</td><td>E7/E8, <code>docs/BACKLOG.md</code></td></tr>
       <tr><td>Session handoff</td><td>At task boundaries a handoff note goes to the session scratchpad only &mdash; never committed (no PII, no row data).</td><td><code>.vibe/references/session-handoff-template.md</code>, ADR 0010 (E6)</td></tr>
-      <tr><td>Config guarded by tests</td><td><code>test/Vibe-Config.Tests.ps1</code> fails when paths named in AGENTS.md / personas / hooks stop existing.</td><td><code>test/Vibe-Config.Tests.ps1</code>, ADR 0010</td></tr>
+      <tr><td>Config guarded by tests</td><td><code>test/vibe-config.tests.sh</code> (bash, 49 tests) fails when paths named in AGENTS.md / personas / hooks stop existing.</td><td><code>test/vibe-config.tests.sh</code>, ADR 0014</td></tr>
     </tbody>
   </table>
 </section>
@@ -576,6 +579,7 @@ flowchart TD
     <li><code>AGENTS.md</code></li>
     <li><code>docs/adr/0010-ai-knowledge-layers.md</code></li>
     <li><code>docs/adr/0011-delegation-workflow.md</code></li>
+    <li><code>docs/adr/0014-adopt-vibe-stack-1-0-0.md</code></li>
     <li><code>docs/specs/ai-knowledge-layers-and-graphs.md</code></li>
     <li><code>docs/specs/delegation-workflow.md</code></li>
     <li><code>.vibe/references/ai-workflow.md</code></li>
