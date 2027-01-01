@@ -104,200 +104,40 @@
       "source_file": "docs/adr/0008-xlsx-decompression-cap-deferred.md"
     },
     {
-      "id": "test_runtime",
-      "label": "Test-SupportedRuntime() \u2014 rejects exactly .NET 11.0.0 (pwsh 7.7.0); .NET 10 (7.6 LTS) and .NET 11.0.1+ (7.7.1+) pass (ADR 0012)",
-      "community": 1,
-      "community_name": "Decisions & analyses #1 (ADR / spec / plan / analysis)",
-      "description": "Called in FillPdf.ps1 right after dot-sourcing the library, before iText; clean exit-1 error on the broken runtime.",
-      "file_type": "code",
-      "norm_label": "test-supportedruntime() \u2014 rejects exactly .net 11.0.0 (pwsh 7.7.0); .net 10 (7.6 lts) and .net 11.0.1+ (7.7.1+) pass (adr 0012)",
-      "source_file": "functions/Test-SupportedRuntime.ps1"
-    },
-    {
-      "id": "adr_0012",
-      "label": "ADR 0012 \u2014 supported runtime: pwsh 7.6 LTS (.NET 10) and pwsh 7.7.1+ (.NET 11.0.1+); exactly .NET 11.0.0 (pwsh 7.7.0) rejected at startup (supersedes the ADR 0006 pin in part)",
-      "community": 1,
-      "community_name": "Decisions & analyses #1 (ADR / spec / plan / analysis)",
-      "description": "Evidence: 2026-12-15 experiment on pwsh 7.7.1/.NET 11.0.1 was NRE-free (dotnet/runtime #137392 shipped in 11.0.1); in-process execution of ADR 0006 unchanged.",
-      "file_type": "decision",
-      "norm_label": "adr 0012 \u2014 supported runtime: pwsh 7.6 lts (.net 10) and pwsh 7.7.1+ (.net 11.0.1+); exactly .net 11.0.0 (pwsh 7.7.0) rejected at startup (supersedes the adr 0006 pin in part)",
-      "source_file": "docs/adr/0012-support-pwsh-771-net1101-plus.md"
-    },
-    {
-      "id": "docs_plans_pwsh_771_supported_runtime_plan_pwsh771",
-      "label": "Plan pwsh-771-supported-runtime (in progress on feature/pwsh-771-supported-runtime)",
-      "community": 1,
-      "community_name": "Decisions & analyses #1 (ADR / spec / plan / analysis)",
-      "description": "Implements the pwsh-771 spec \u2192 ADR 0012.",
-      "file_type": "decision",
-      "norm_label": "plan pwsh-771-supported-runtime (in progress on feature/pwsh-771-supported-runtime)",
-      "source_file": "docs/plans/pwsh-771-supported-runtime/plan.md"
-    },
-    {
-      "id": "spec_pwsh771",
-      "label": "Spec pwsh-771-supported-runtime \u2014 relax the runtime pin after the green 2026-12-15 verification experiment (Accepted 2026-12-16)",
-      "community": 1,
-      "community_name": "Decisions & analyses #1 (ADR / spec / plan / analysis)",
-      "description": "Locked answers behind ADR 0012.",
-      "file_type": "decision",
-      "norm_label": "spec pwsh-771-supported-runtime \u2014 relax the runtime pin after the green 2026-12-15 verification experiment (accepted 2026-12-16)",
-      "source_file": "docs/specs/pwsh-771-supported-runtime.md"
-    },
-    {
-      "id": "analysis_771",
-      "label": "Experiment 2026-12-15 \u2014 pwsh 7.7.1/.NET 11.0.1 verification (GREEN): 60/60 trigger probes, 30 read-back-verified in-process fills, 9 in-process Pester passes, zero NREs across 3 fresh processes",
-      "community": 1,
-      "community_name": "Decisions & analyses #1 (ADR / spec / plan / analysis)",
-      "description": "Probe scripts under docs/analyses/ERROR_setvalue-nre/fillpdf-probe/2026-12-15-*; the empirical evidence for ADR 0012.",
-      "file_type": "decision",
-      "norm_label": "experiment 2026-12-15 \u2014 pwsh 7.7.1/.net 11.0.1 verification (green): 60/60 trigger probes, 30 read-back-verified in-process fills, 9 in-process pester passes, zero nres across 3 fresh processes",
-      "source_file": "docs/analyses/ERROR_setvalue-nre/2026-12-15-pwsh-771-net1101-verification.md"
-    },
-    {
-      "id": "adr_0004",
-      "label": "ADR 0004 \u2014 per-run child-process isolation (superseded by ADR 0006)",
-      "community": 1,
-      "community_name": "Decisions & analyses #1 (ADR / spec / plan / analysis)",
-      "description": "Temporary mitigation for the SetValue NRE; kept as the historical record.",
-      "file_type": "decision",
-      "norm_label": "adr 0004 \u2014 per-run child-process isolation (superseded by adr 0006)",
-      "source_file": "docs/adr/0004-isolate-fill-run-in-child-process.md"
-    },
-    {
-      "id": "adr_0006",
-      "label": "ADR 0006 \u2014 supported runtime pinned to pwsh 7.6 LTS (.NET 10); runs execute in-process (pin superseded in part by ADR 0012)",
-      "community": 1,
-      "community_name": "Decisions & analyses #1 (ADR / spec / plan / analysis)",
-      "description": "The .NET 11 JIT miscompilation does not occur on .NET 10; supersedes ADR 0004; in-process execution stands, the pin is relaxed by ADR 0012.",
-      "file_type": "decision",
-      "norm_label": "adr 0006 \u2014 supported runtime pinned to pwsh 7.6 lts (.net 10); runs execute in-process (pin superseded in part by adr 0012)",
-      "source_file": "docs/adr/0006-pin-supported-runtime-to-pwsh-7-6-lts.md"
-    },
-    {
-      "id": "fillpdf",
-      "label": "FillPdf.ps1 \u2014 entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); runs in-process on pwsh 7.6 LTS / 7.7.1+ (ADR 0006, ADR 0012)",
-      "community": 1,
-      "community_name": "Decisions & analyses #1 (ADR / spec / plan / analysis)",
-      "description": "Validates inputs, checks the runtime, loads functions + iText, then writes one PDF per data row.",
-      "file_type": "code",
-      "norm_label": "fillpdf.ps1 \u2014 entry point (-template -data -mapping -outputdir -encodingname -noflatten); runs in-process on pwsh 7.6 lts / 7.7.1+ (adr 0006, adr 0012)",
-      "source_file": "FillPdf.ps1"
-    },
-    {
-      "id": "analysis_nre",
-      "label": "Analysis ERROR_setvalue-nre \u2014 repeated SetValue NullReferenceException on .NET 11 (JIT miscompilation, not a FillPDF defect)",
-      "community": 1,
-      "community_name": "Decisions & analyses #1 (ADR / spec / plan / analysis)",
-      "description": "With probe scripts under docs/analyses/ERROR_setvalue-nre/fillpdf-probe; led to ADR 0004/0006.",
-      "file_type": "decision",
-      "norm_label": "analysis error_setvalue-nre \u2014 repeated setvalue nullreferenceexception on .net 11 (jit miscompilation, not a fillpdf defect)",
-      "source_file": "docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md"
-    },
-    {
       "id": "flatten",
       "label": "form.FlattenFields() \u2014 merges field appearances into the page content (skipped with -NoFlatten)",
-      "community": 2,
-      "community_name": "PDF write via iText #2",
+      "community": 1,
+      "community_name": "Mapping #1 (column \u2192 PDF field)",
       "description": "Default: output PDF is no longer an editable form.",
       "file_type": "code",
       "norm_label": "form.flattenfields() \u2014 merges field appearances into the page content (skipped with -noflatten)",
       "source_file": "functions/Set-PdfFormFields.ps1"
     },
     {
-      "id": "docs_plans_choice_field_appearance_repair_plan_choice",
-      "label": "Plan choice-field-appearance-repair (completed)",
-      "community": 2,
-      "community_name": "PDF write via iText #2",
-      "description": "Implements ADR 0005.",
-      "file_type": "decision",
-      "norm_label": "plan choice-field-appearance-repair (completed)",
-      "source_file": "docs/plans/choice-field-appearance-repair/plan.md"
-    },
-    {
-      "id": "set_fields",
-      "label": "Set-PdfFormFields() \u2014 PdfDocument(PdfReader(template), PdfWriter(output)); GetAcroForm; validate keys; per field GetField(name); strip leading '/' for /Btn; SetValue",
-      "community": 2,
-      "community_name": "PDF write via iText #2",
-      "description": "Input PDF is never overwritten; writes only to OutputPath.",
-      "file_type": "code",
-      "norm_label": "set-pdfformfields() \u2014 pdfdocument(pdfreader(template), pdfwriter(output)); getacroform; validate keys; per field getfield(name); strip leading '/' for /btn; setvalue",
-      "source_file": "functions/Set-PdfFormFields.ps1"
-    },
-    {
-      "id": "adr_0005",
-      "label": "ADR 0005 \u2014 repair negative first-Td baselines in /Ch appearance streams after SetValue",
-      "community": 2,
-      "community_name": "PDF write via iText #2",
-      "description": "Metric-centered baseline rewrite in Update-ChoiceFieldAppearances; idempotent.",
-      "file_type": "decision",
-      "norm_label": "adr 0005 \u2014 repair negative first-td baselines in /ch appearance streams after setvalue",
-      "source_file": "docs/adr/0005-repair-choice-field-appearance-baselines.md"
-    },
-    {
-      "id": "template_pdf",
-      "label": "test.pdf \u2014 AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)",
-      "community": 2,
-      "community_name": "PDF write via iText #2",
-      "description": "PDF form template; never overwritten \u2014 filled copies go to OutputDir.",
-      "file_type": "document",
-      "norm_label": "test.pdf \u2014 acroform template (fields: textfeld 1/2, markierfeld 1/2, kombinationsfeld 1)",
-      "source_file": "test/pdf-templates/test.pdf"
-    },
-    {
-      "id": "output_pdf",
-      "label": "out/test_filled_1.pdf \u2014 one filled PDF per data row (<template>_filled_<row>.pdf)",
-      "community": 2,
-      "community_name": "PDF write via iText #2",
-      "description": "Result file written by PdfWriter; AcroForm flattened unless -NoFlatten.",
-      "file_type": "concept",
-      "norm_label": "out/test_filled_1.pdf \u2014 one filled pdf per data row (<template>_filled_<row>.pdf)",
-      "source_file": "FillPdf.ps1"
-    },
-    {
-      "id": "repair_appearances",
-      "label": "Update-ChoiceFieldAppearances() \u2014 rewrites negative first-Td baseline in /Ch /AP /N streams (metric-centered, ADR 0005)",
-      "community": 2,
-      "community_name": "PDF write via iText #2",
-      "description": "Runs after SetValue, before flattening; idempotent (guarded by y < 0).",
-      "file_type": "code",
-      "norm_label": "update-choicefieldappearances() \u2014 rewrites negative first-td baseline in /ch /ap /n streams (metric-centered, adr 0005)",
-      "source_file": "functions/Update-ChoiceFieldAppearances.ps1"
-    },
-    {
-      "id": "get_fieldnames",
-      "label": "Get-PdfFieldNames() \u2014 sorted AcroForm field names of the template (read-only PdfDocument)",
-      "community": 2,
-      "community_name": "PDF write via iText #2",
-      "description": "Used up front so unknown mapping keys fail once, not per row.",
-      "file_type": "code",
-      "norm_label": "get-pdffieldnames() \u2014 sorted acroform field names of the template (read-only pdfdocument)",
-      "source_file": "functions/Get-PdfFieldNames.ps1"
-    },
-    {
-      "id": "analysis_choice",
-      "label": "Analysis ERROR_choice-field-appearance-shift \u2014 /Ch appearance baseline shift after SetValue",
-      "community": 2,
-      "community_name": "PDF write via iText #2",
-      "description": "With probe script under docs/analyses/ERROR_choice-field-appearance-shift/fillpdf-probe; led to ADR 0005.",
-      "file_type": "decision",
-      "norm_label": "analysis error_choice-field-appearance-shift \u2014 /ch appearance baseline shift after setvalue",
-      "source_file": "docs/analyses/ERROR_choice-field-appearance-shift/2026-11-27-choice-field-appearance-shift.md"
-    },
-    {
       "id": "docs_plans_output_file_name_template_plan_output",
       "label": "Plan output-file-name-template (implemented; merge held for human approval)",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "community": 1,
+      "community_name": "Mapping #1 (column \u2192 PDF field)",
       "description": "Implements the output-file-name spec / ADR 0009.",
       "file_type": "decision",
       "norm_label": "plan output-file-name-template (implemented; merge held for human approval)",
       "source_file": "docs/plans/output-file-name-template/plan.md"
     },
     {
+      "id": "set_fields",
+      "label": "Set-PdfFormFields() \u2014 PdfDocument(PdfReader(template), PdfWriter(output)); GetAcroForm; validate keys; per field GetField(name); strip leading '/' for /Btn; SetValue",
+      "community": 1,
+      "community_name": "Mapping #1 (column \u2192 PDF field)",
+      "description": "Input PDF is never overwritten; writes only to OutputPath.",
+      "file_type": "code",
+      "norm_label": "set-pdfformfields() \u2014 pdfdocument(pdfreader(template), pdfwriter(output)); getacroform; validate keys; per field getfield(name); strip leading '/' for /btn; setvalue",
+      "source_file": "functions/Set-PdfFormFields.ps1"
+    },
+    {
       "id": "field_map",
       "label": "fieldValues \u2014 [ordered] map PDF field \u2192 value, e.g. 'Textfeld 1' \u2192 '\u00e4 \u00fc \u00f6 \u00e9 \u00e0 hall\u00f6\u00f6chen'",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "community": 1,
+      "community_name": "Mapping #1 (column \u2192 PDF field)",
       "description": "Output of ConvertTo-FieldMap; passed to Set-PdfFormFields as -Data.",
       "file_type": "concept",
       "norm_label": "fieldvalues \u2014 [ordered] map pdf field \u2192 value, e.g. 'textfeld 1' \u2192 'a u o e a halloochen'",
@@ -306,18 +146,28 @@
     {
       "id": "adr_0009",
       "label": "ADR 0009 \u2014 custom output file names via reserved mapping key _fileName + counter",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "community": 1,
+      "community_name": "Mapping #1 (column \u2192 PDF field)",
       "description": "Resolved per row, sanitized by ConvertTo-SafeOutputPath, within-run collisions are a hard error.",
       "file_type": "decision",
       "norm_label": "adr 0009 \u2014 custom output file names via reserved mapping key _filename + counter",
       "source_file": "docs/adr/0009-output-file-name-template.md"
     },
     {
+      "id": "output_pdf",
+      "label": "out/test_filled_1.pdf \u2014 one filled PDF per data row (<template>_filled_<row>.pdf)",
+      "community": 1,
+      "community_name": "Mapping #1 (column \u2192 PDF field)",
+      "description": "Result file written by PdfWriter; AcroForm flattened unless -NoFlatten.",
+      "file_type": "concept",
+      "norm_label": "out/test_filled_1.pdf \u2014 one filled pdf per data row (<template>_filled_<row>.pdf)",
+      "source_file": "FillPdf.ps1"
+    },
+    {
       "id": "loop_rows",
       "label": "foreach ($row in $rows) \u2014 one output PDF per row",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "community": 1,
+      "community_name": "Mapping #1 (column \u2192 PDF field)",
       "description": "Row index drives the output name test_filled_<n>.pdf.",
       "file_type": "code",
       "norm_label": "foreach ($row in $rows) \u2014 one output pdf per row",
@@ -326,8 +176,8 @@
     {
       "id": "convert_map",
       "label": "ConvertTo-FieldMap() \u2014 per mapping entry: $row.<column> \u2192 [string] value; missing column throws, null \u2192 ''",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "community": 1,
+      "community_name": "Mapping #1 (column \u2192 PDF field)",
       "description": "THE step where a table cell becomes a PDF field value.",
       "file_type": "code",
       "norm_label": "convertto-fieldmap() \u2014 per mapping entry: $row.<column> \u2192 [string] value; missing column throws, null \u2192 ''",
@@ -336,8 +186,8 @@
     {
       "id": "spec_output",
       "label": "Spec output-file-name-template \u2014 custom output file names (Accepted 2026-12-08)",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "community": 1,
+      "community_name": "Mapping #1 (column \u2192 PDF field)",
       "description": "User story + locked answers behind ADR 0009.",
       "file_type": "decision",
       "norm_label": "spec output-file-name-template \u2014 custom output file names (accepted 2026-12-08)",
@@ -346,12 +196,172 @@
     {
       "id": "itext_setvalue",
       "label": "iText: PdfFormField.SetValue(value) \u2014 value written into the AcroForm field of the open PdfDocument",
-      "community": 3,
-      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "community": 1,
+      "community_name": "Mapping #1 (column \u2192 PDF field)",
       "description": "iText regenerates the field's appearance stream from the value.",
       "file_type": "code",
       "norm_label": "itext: pdfformfield.setvalue(value) \u2014 value written into the acroform field of the open pdfdocument",
       "source_file": "functions/Set-PdfFormFields.ps1"
+    },
+    {
+      "id": "test_runtime",
+      "label": "Test-SupportedRuntime() \u2014 rejects exactly .NET 11.0.0 (pwsh 7.7.0); .NET 10 (7.6 LTS) and .NET 11.0.1+ (7.7.1+) pass (ADR 0012)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
+      "description": "Called in FillPdf.ps1 right after dot-sourcing the library, before iText; clean exit-1 error on the broken runtime.",
+      "file_type": "code",
+      "norm_label": "test-supportedruntime() \u2014 rejects exactly .net 11.0.0 (pwsh 7.7.0); .net 10 (7.6 lts) and .net 11.0.1+ (7.7.1+) pass (adr 0012)",
+      "source_file": "functions/Test-SupportedRuntime.ps1"
+    },
+    {
+      "id": "adr_0012",
+      "label": "ADR 0012 \u2014 supported runtime: pwsh 7.6 LTS (.NET 10) and pwsh 7.7.1+ (.NET 11.0.1+); exactly .NET 11.0.0 (pwsh 7.7.0) rejected at startup (supersedes the ADR 0006 pin in part)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
+      "description": "Evidence: 2026-12-15 experiment on pwsh 7.7.1/.NET 11.0.1 was NRE-free (dotnet/runtime #137392 shipped in 11.0.1); in-process execution of ADR 0006 unchanged.",
+      "file_type": "decision",
+      "norm_label": "adr 0012 \u2014 supported runtime: pwsh 7.6 lts (.net 10) and pwsh 7.7.1+ (.net 11.0.1+); exactly .net 11.0.0 (pwsh 7.7.0) rejected at startup (supersedes the adr 0006 pin in part)",
+      "source_file": "docs/adr/0012-support-pwsh-771-net1101-plus.md"
+    },
+    {
+      "id": "docs_plans_pwsh_771_supported_runtime_plan_pwsh771",
+      "label": "Plan pwsh-771-supported-runtime (in progress on feature/pwsh-771-supported-runtime)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
+      "description": "Implements the pwsh-771 spec \u2192 ADR 0012.",
+      "file_type": "decision",
+      "norm_label": "plan pwsh-771-supported-runtime (in progress on feature/pwsh-771-supported-runtime)",
+      "source_file": "docs/plans/pwsh-771-supported-runtime/plan.md"
+    },
+    {
+      "id": "spec_pwsh771",
+      "label": "Spec pwsh-771-supported-runtime \u2014 relax the runtime pin after the green 2026-12-15 verification experiment (Accepted 2026-12-16)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
+      "description": "Locked answers behind ADR 0012.",
+      "file_type": "decision",
+      "norm_label": "spec pwsh-771-supported-runtime \u2014 relax the runtime pin after the green 2026-12-15 verification experiment (accepted 2026-12-16)",
+      "source_file": "docs/specs/pwsh-771-supported-runtime.md"
+    },
+    {
+      "id": "analysis_771",
+      "label": "Experiment 2026-12-15 \u2014 pwsh 7.7.1/.NET 11.0.1 verification (GREEN): 60/60 trigger probes, 30 read-back-verified in-process fills, 9 in-process Pester passes, zero NREs across 3 fresh processes",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
+      "description": "Probe scripts under docs/analyses/ERROR_setvalue-nre/fillpdf-probe/2026-12-15-*; the empirical evidence for ADR 0012.",
+      "file_type": "decision",
+      "norm_label": "experiment 2026-12-15 \u2014 pwsh 7.7.1/.net 11.0.1 verification (green): 60/60 trigger probes, 30 read-back-verified in-process fills, 9 in-process pester passes, zero nres across 3 fresh processes",
+      "source_file": "docs/analyses/ERROR_setvalue-nre/2026-12-15-pwsh-771-net1101-verification.md"
+    },
+    {
+      "id": "adr_0004",
+      "label": "ADR 0004 \u2014 per-run child-process isolation (superseded by ADR 0006)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
+      "description": "Temporary mitigation for the SetValue NRE; kept as the historical record.",
+      "file_type": "decision",
+      "norm_label": "adr 0004 \u2014 per-run child-process isolation (superseded by adr 0006)",
+      "source_file": "docs/adr/0004-isolate-fill-run-in-child-process.md"
+    },
+    {
+      "id": "adr_0006",
+      "label": "ADR 0006 \u2014 supported runtime pinned to pwsh 7.6 LTS (.NET 10); runs execute in-process (pin superseded in part by ADR 0012)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
+      "description": "The .NET 11 JIT miscompilation does not occur on .NET 10; supersedes ADR 0004; in-process execution stands, the pin is relaxed by ADR 0012.",
+      "file_type": "decision",
+      "norm_label": "adr 0006 \u2014 supported runtime pinned to pwsh 7.6 lts (.net 10); runs execute in-process (pin superseded in part by adr 0012)",
+      "source_file": "docs/adr/0006-pin-supported-runtime-to-pwsh-7-6-lts.md"
+    },
+    {
+      "id": "fillpdf",
+      "label": "FillPdf.ps1 \u2014 entry point (-Template -Data -Mapping -OutputDir -EncodingName -NoFlatten); runs in-process on pwsh 7.6 LTS / 7.7.1+ (ADR 0006, ADR 0012)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
+      "description": "Validates inputs, checks the runtime, loads functions + iText, then writes one PDF per data row.",
+      "file_type": "code",
+      "norm_label": "fillpdf.ps1 \u2014 entry point (-template -data -mapping -outputdir -encodingname -noflatten); runs in-process on pwsh 7.6 lts / 7.7.1+ (adr 0006, adr 0012)",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "analysis_nre",
+      "label": "Analysis ERROR_setvalue-nre \u2014 repeated SetValue NullReferenceException on .NET 11 (JIT miscompilation, not a FillPDF defect)",
+      "community": 2,
+      "community_name": "Decisions & analyses #2 (ADR / spec / plan / analysis)",
+      "description": "With probe scripts under docs/analyses/ERROR_setvalue-nre/fillpdf-probe; led to ADR 0004/0006.",
+      "file_type": "decision",
+      "norm_label": "analysis error_setvalue-nre \u2014 repeated setvalue nullreferenceexception on .net 11 (jit miscompilation, not a fillpdf defect)",
+      "source_file": "docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md"
+    },
+    {
+      "id": "adr_0007",
+      "label": "ADR 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateFormat/separator/map",
+      "community": 3,
+      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "description": "Declarative only \u2014 the mapping is never evaluated (no code property, no Invoke-Expression).",
+      "file_type": "decision",
+      "norm_label": "adr 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateformat/separator/map",
+      "source_file": "docs/adr/0007-extended-mapping-schema.md"
+    },
+    {
+      "id": "docs_plans_extended_mapping_plan_extended",
+      "label": "Plan extended-mapping (completed)",
+      "community": 3,
+      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "description": "Implements ADR 0007.",
+      "file_type": "decision",
+      "norm_label": "plan extended-mapping (completed)",
+      "source_file": "docs/plans/extended-mapping/plan.md"
+    },
+    {
+      "id": "test_test_mapping_mapping_json",
+      "label": "mapping.json \u2014 PDF field \u2192 data column, e.g. \"Textfeld 1\" \u2192 \"LangerText\"",
+      "community": 3,
+      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "description": "JSON mapping translated by ConvertFrom-Json -AsHashtable into $fieldToColumn.",
+      "file_type": "document",
+      "norm_label": "mapping.json \u2014 pdf field \u2192 data column, e.g. \"textfeld 1\" \u2192 \"langertext\"",
+      "source_file": "test/test-mapping/mapping.json"
+    },
+    {
+      "id": "load_mapping",
+      "label": "Get-Content mapping.json | ConvertFrom-Json -AsHashtable \u2192 $fieldToColumn (PDF field \u2192 column)",
+      "community": 3,
+      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "description": "Mapping keys are later validated against the template's real AcroForm fields.",
+      "file_type": "code",
+      "norm_label": "get-content mapping.json | convertfrom-json -ashashtable \u2192 $fieldtocolumn (pdf field \u2192 column)",
+      "source_file": "FillPdf.ps1"
+    },
+    {
+      "id": "template_pdf",
+      "label": "test.pdf \u2014 AcroForm template (fields: Textfeld 1/2, Markierfeld 1/2, Kombinationsfeld 1)",
+      "community": 3,
+      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "description": "PDF form template; never overwritten \u2014 filled copies go to OutputDir.",
+      "file_type": "document",
+      "norm_label": "test.pdf \u2014 acroform template (fields: textfeld 1/2, markierfeld 1/2, kombinationsfeld 1)",
+      "source_file": "test/pdf-templates/test.pdf"
+    },
+    {
+      "id": "get_fieldnames",
+      "label": "Get-PdfFieldNames() \u2014 sorted AcroForm field names of the template (read-only PdfDocument)",
+      "community": 3,
+      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "description": "Used up front so unknown mapping keys fail once, not per row.",
+      "file_type": "code",
+      "norm_label": "get-pdffieldnames() \u2014 sorted acroform field names of the template (read-only pdfdocument)",
+      "source_file": "functions/Get-PdfFieldNames.ps1"
+    },
+    {
+      "id": "docs_plans_date_format_parameter_plan_dateformat",
+      "label": "Plan date-format-parameter",
+      "community": 3,
+      "community_name": "Mapping #3 (column \u2192 PDF field)",
+      "description": "dateFormat modifier of the ADR 0007 mapping schema.",
+      "file_type": "decision",
+      "norm_label": "plan date-format-parameter",
+      "source_file": "docs/plans/date-format-parameter/plan.md"
     },
     {
       "id": "adr_0014",
@@ -362,6 +372,16 @@
       "file_type": "decision",
       "norm_label": "adr 0014 \u2014 adopt vibe-stack 1.0.0 as the ai assistant system foundation: 71 skills, 6 personas, 7 bash hooks, bash config guard (supersedes the enforcement descriptions of adr 0010/0011 in part)",
       "source_file": "docs/adr/0014-adopt-vibe-stack-1-0-0.md"
+    },
+    {
+      "id": "adr_0015",
+      "label": "ADR 0015 \u2014 branching model: master = release line, dev = development, feature branches off dev (deliberate deviation from the trunk-based default)",
+      "community": 4,
+      "community_name": "Decisions & analyses #4 (ADR / spec / plan / analysis)",
+      "description": "Chosen by the human during go-public planning 2027-01-01; AGENTS.md Git section updated; v1.0.0 will be tagged on master.",
+      "file_type": "decision",
+      "norm_label": "adr 0015 \u2014 branching model: master = release line, dev = development, feature branches off dev (deliberate deviation from the trunk-based default)",
+      "source_file": "docs/adr/0015-branching-model-master-dev-feature.md"
     },
     {
       "id": "adr_0010",
@@ -464,54 +484,44 @@
       "source_file": "docs/adr/0001-lib-nuget-vendoring-and-import.md"
     },
     {
-      "id": "adr_0007",
-      "label": "ADR 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateFormat/separator/map",
+      "id": "docs_plans_choice_field_appearance_repair_plan_choice",
+      "label": "Plan choice-field-appearance-repair (completed)",
       "community": 6,
-      "community_name": "Mapping #6 (column \u2192 PDF field)",
-      "description": "Declarative only \u2014 the mapping is never evaluated (no code property, no Invoke-Expression).",
+      "community_name": "PDF write via iText #6",
+      "description": "Implements ADR 0005.",
       "file_type": "decision",
-      "norm_label": "adr 0007 \u2014 extended mapping schema: column/variable/env/value/concat/counter + dateformat/separator/map",
-      "source_file": "docs/adr/0007-extended-mapping-schema.md"
+      "norm_label": "plan choice-field-appearance-repair (completed)",
+      "source_file": "docs/plans/choice-field-appearance-repair/plan.md"
     },
     {
-      "id": "docs_plans_extended_mapping_plan_extended",
-      "label": "Plan extended-mapping (completed)",
+      "id": "adr_0005",
+      "label": "ADR 0005 \u2014 repair negative first-Td baselines in /Ch appearance streams after SetValue",
       "community": 6,
-      "community_name": "Mapping #6 (column \u2192 PDF field)",
-      "description": "Implements ADR 0007.",
+      "community_name": "PDF write via iText #6",
+      "description": "Metric-centered baseline rewrite in Update-ChoiceFieldAppearances; idempotent.",
       "file_type": "decision",
-      "norm_label": "plan extended-mapping (completed)",
-      "source_file": "docs/plans/extended-mapping/plan.md"
+      "norm_label": "adr 0005 \u2014 repair negative first-td baselines in /ch appearance streams after setvalue",
+      "source_file": "docs/adr/0005-repair-choice-field-appearance-baselines.md"
     },
     {
-      "id": "test_test_mapping_mapping_json",
-      "label": "mapping.json \u2014 PDF field \u2192 data column, e.g. \"Textfeld 1\" \u2192 \"LangerText\"",
+      "id": "repair_appearances",
+      "label": "Update-ChoiceFieldAppearances() \u2014 rewrites negative first-Td baseline in /Ch /AP /N streams (metric-centered, ADR 0005)",
       "community": 6,
-      "community_name": "Mapping #6 (column \u2192 PDF field)",
-      "description": "JSON mapping translated by ConvertFrom-Json -AsHashtable into $fieldToColumn.",
-      "file_type": "document",
-      "norm_label": "mapping.json \u2014 pdf field \u2192 data column, e.g. \"textfeld 1\" \u2192 \"langertext\"",
-      "source_file": "test/test-mapping/mapping.json"
-    },
-    {
-      "id": "load_mapping",
-      "label": "Get-Content mapping.json | ConvertFrom-Json -AsHashtable \u2192 $fieldToColumn (PDF field \u2192 column)",
-      "community": 6,
-      "community_name": "Mapping #6 (column \u2192 PDF field)",
-      "description": "Mapping keys are later validated against the template's real AcroForm fields.",
+      "community_name": "PDF write via iText #6",
+      "description": "Runs after SetValue, before flattening; idempotent (guarded by y < 0).",
       "file_type": "code",
-      "norm_label": "get-content mapping.json | convertfrom-json -ashashtable \u2192 $fieldtocolumn (pdf field \u2192 column)",
-      "source_file": "FillPdf.ps1"
+      "norm_label": "update-choicefieldappearances() \u2014 rewrites negative first-td baseline in /ch /ap /n streams (metric-centered, adr 0005)",
+      "source_file": "functions/Update-ChoiceFieldAppearances.ps1"
     },
     {
-      "id": "docs_plans_date_format_parameter_plan_dateformat",
-      "label": "Plan date-format-parameter",
+      "id": "analysis_choice",
+      "label": "Analysis ERROR_choice-field-appearance-shift \u2014 /Ch appearance baseline shift after SetValue",
       "community": 6,
-      "community_name": "Mapping #6 (column \u2192 PDF field)",
-      "description": "dateFormat modifier of the ADR 0007 mapping schema.",
+      "community_name": "PDF write via iText #6",
+      "description": "With probe script under docs/analyses/ERROR_choice-field-appearance-shift/fillpdf-probe; led to ADR 0005.",
       "file_type": "decision",
-      "norm_label": "plan date-format-parameter",
-      "source_file": "docs/plans/date-format-parameter/plan.md"
+      "norm_label": "analysis error_choice-field-appearance-shift \u2014 /ch appearance baseline shift after setvalue",
+      "source_file": "docs/analyses/ERROR_choice-field-appearance-shift/2026-11-27-choice-field-appearance-shift.md"
     }
   ],
   "links": [
@@ -900,6 +910,14 @@
       "source_file": "docs/analyses/ERROR_setvalue-nre/2026-11-27-setvalue-nre.md"
     },
     {
+      "source": "adr_0015",
+      "target": "adr_0011",
+      "relation": "extends",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "docs/adr/0015-branching-model-master-dev-feature.md"
+    },
+    {
       "source": "flatten",
       "target": "output_pdf",
       "relation": "flattened page content written to",
@@ -1157,5 +1175,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "8795fccb2d1fb3216a297a4897cdf740cb479807"
+  "built_at_commit": "15485578475656b89857223ee621fcbe4e90261e"
 }
