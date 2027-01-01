@@ -84,18 +84,15 @@ Code-Änderung:
    ```
 
    schreibt `graph.html`, `graph.json`, `GRAPH_REPORT.md`,
-   `.graphify_labels.json` neu in dieses Verzeichnis. Zweimal laufen lassen —
-   `graph.json` muss byte-identisch sein. (Die `graphify`-CLI legt zusätzlich ein
-   `cache/`-Verzeichnis daneben ab — gitignored.)
-3. `sources.sha256` aktualisieren (alle `functions/*.ps1`, `FillPdf.ps1`,
-   `docs/adr/*.md` plus die Fixtures, aus denen Knoten abgeleitet sind):
-
-   ```
-   sha256sum FillPdf.ps1 functions/*.ps1 docs/adr/*.md \
-     test/test-mapping/mapping.json test/test-data/data.csv \
-     test/test-data/test_Notenzeugnis.xlsx test/pdf-templates/test.pdf \
-     > docs/graphs/fillpdf-pipeline/sources.sha256
-   ```
+   `.graphify_labels.json` und `sources.sha256` neu in dieses Verzeichnis.
+   Zweimal laufen lassen — `graph.json` muss byte-identisch sein. (Die
+   `graphify`-CLI legt zusätzlich ein `cache/`-Verzeichnis daneben ab — gitignored.)
+3. `sources.sha256` schreibt das Build-Skript seit dem CI-Fix selbst — mit
+   zeilenenden-normalisierten Hashes (CRLF/CR werden vor dem Hashen zu LF
+   vereinheitlicht), damit der Drift-Check auf jedem Checkout passt, egal wie
+   `core.autocrlf` oder der Editor die Zeilenenden setzen. Erfasst werden alle
+   `functions/*.ps1`, `FillPdf.ps1`, `docs/adr/*.md` plus die Fixtures, aus denen
+   Knoten abgeleitet sind. Kein separates `sha256sum` mehr nötig.
 
    Drift wird in der Pester-Suite geprüft (`test/GraphDrift.Tests.ps1`: Hashes müssen
    zum Working Tree passen, jede Node-`source_file` muss existieren); manueller

@@ -91,8 +91,9 @@ docs/graphs/
                              # graph.html, GRAPH_REPORT.md, sources.sha256 drift file)
 docs/analyses/
   ERROR_*/                   # error/incident analyses with probe scripts — read first when debugging
-docs/ai-workflow/            # human-only visualization pages (HTML) — agents do not read, load or
-                             # modify them; see the exclusion note in the Knowledge map
+docs/ai-workflow/            # visualization pages (HTML) for onboarding humans — not AI work
+                             # knowledge; AI may edit them only on explicit human request
+                             # (see the Knowledge map note)
 docs/BACKLOG.md              # feature ideas and enhancements under consideration
 tools/
   Check-GraphDrift.ps1       # manual pre-commit drift check for the curated graph (sources.sha256)
@@ -127,9 +128,10 @@ gitignored ephemeral dir) — enforced by `test/vibe-config.tests.sh`.
   by config name.
 - `graphify-out/` — ephemeral full-repo graph for ad-hoc whole-repo questions (via the
   `graphify`/`understand-*` skills); gitignored, rebuilt per session, never committed.
-- Not AI knowledge: `docs/ai-workflow/` — human-only visualization pages (HTML) for onboarding
-  humans to the AI workflow. Agents do not read, load or update these files; they are not part of
-  the per-task load order in `.vibe/references/ai-workflow.md`.
+- Not AI knowledge: `docs/ai-workflow/` — visualization pages (HTML) for onboarding humans to
+  the AI workflow. Agents do not load them as task knowledge (they are not part of the per-task
+  load order in `.vibe/references/ai-workflow.md`); they may be read and updated only on
+  explicit human request.
 
 ## Conventions
 

@@ -1,0 +1,49 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: release zip (${{ github.ref_name }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # Minimal runtime zip: entry script, functions, vendored lib, user docs
+      # and the license. test/, docs/, out/, .vibe/ and .github/ stay out.
+      # Inside lib/ only runtime-needed assets ship (human decision
+      # 2027-01-01): the *.nupkg* provenance files (.nupkg, .nupkg.sha512,
+      # .nupkg.metadata), the .xml IntelliSense docs (never loaded at
+      # runtime — Import-iText loads DLLs only) and the .p7s/.nuspec package
+      # metadata are excluded; the originals all remain in the repository.
+      # All license/NOTICE files stay in.
+      - name: Build the release zip
+        shell: bash
+        run: |
+          set -euo pipefail
+          STAGE="FillPDF-${GITHUB_REF_NAME}"
+          mkdir -p "$STAGE"
+          cp FillPdf.ps1 README.md LICENSE CHANGELOG.md "$STAGE/"
+          cp -r functions lib READMEs "$STAGE/"
+          find "$STAGE/lib" \( -name '*.nupkg*' -o -name '*.xml' -o -name '*.p7s' -o -name '*.nuspec' \) -delete
+          zip -r "${STAGE}.zip" "$STAGE"
+          echo "STAGE=${STAGE}" >> "$GITHUB_ENV"
+          unzip -l "${STAGE}.zip" | tail -5
+
+      # gh is preinstalled on GitHub-hosted runners and authenticated with the
+      # workflow token — no third-party release action is involved.
+      - name: Create the GitHub release and attach the zip
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" "${STAGE}.zip" \
+            --title "FillPDF ${GITHUB_REF_NAME}" \
+            --generate-notes
