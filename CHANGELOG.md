@@ -4,9 +4,7 @@ All notable changes to this project are documented in this file. The format is b
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-<!-- When v1.0.0 is tagged on master, rename [Unreleased] to [1.0.0] and add the release date. -->
-
-## [Unreleased]
+## [1.0.0] - 2027-01-01
 
 ### Added
 
