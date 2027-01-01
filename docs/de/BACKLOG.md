@@ -41,7 +41,7 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 | P0 | 0 |
 | P1 | 0 |
 | P2 | 0 |
-| P3 | 4 |
+| P3 | 3 |
 | P4 | 1 |
 
 ---
@@ -84,13 +84,7 @@ Nichts zu tun
 
 ## Dokumentation
 
-- 🟣 [P3|S] Die Visualisierungsseiten in `docs/ai-workflow/` für vibe-stack 1.0.0 neu erstellen
-  - Die nur für Menschen bestimmten Onboarding-Seiten zeigen noch das AI-Setup vor 1.0.0: Hooks
-    `validate-subagent-spawn`, `pester-after-test-engineer`, `review-verdict-notice` und die
-    gelöschte `test/Vibe-Config.Tests.ps1` (aktuell: 7 Bash-Hooks in `.vibe/hooks/*.sh`,
-    `test/vibe-config.tests.sh`, 6 Personas — siehe ADR 0014).
-  - Reine Menschenaufgabe: Agenten dürfen diese Dateien nicht lesen, laden oder bearbeiten
-    (Knowledge Map in AGENTS.md).
+Nichts zu tun
 
 ---
 
@@ -142,3 +136,9 @@ verbindliche Dokumentation (ADR / Spec / Plan), in der die Entscheidung festgeha
 - Formatneutrale Fehlermeldung für fehlendes `-Data` (nennt CSV und XLSX gleichberechtigt
   statt nur die semikolongetrennte CSV-Datei), im Smoke-Test abgesichert → Plan
   `docs/plans/go-public/plan.md` (Task 8), `test/test_FillPDF.ps1`
+- Visualisierungsseiten in `docs/ai-workflow/` auf vibe-stack 1.0.0 aktualisiert (7
+  Bash-Hooks, 6 Personas, 71 Skills, `test/vibe-config.tests.sh` mit 49 Tests;
+  Spawn-Vertrag wird jetzt nativ von Vibe durchgesetzt) → Plan
+  `docs/plans/go-public/plan.md` (Task 8); auf ausdrückliche menschliche Anfrage
+  aktualisiert — die Seiten bleiben außerhalb der KI-Wissens-Ladeordnung
+  (Knowledge Map in AGENTS.md)

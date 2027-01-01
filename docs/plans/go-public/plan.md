@@ -63,12 +63,12 @@ file exist yet.
     plain text (gnu.org/licenses/agpl-3.0.txt, fetched 2027-01-01; all 18 sections
     + END OF TERMS AND CONDITIONS verified against the vendored markdown copy),
     CRLF per repo convention.
-- [ ] **Task 8: v1 scope decisions** — resolve the P2 missing-`-Data` error message
+- [x] **Task 8: v1 scope decisions** — resolve the P2 missing-`-Data` error message
   (format-neutral, smoke-tested), decide the held ADR 0009 merge
   (`docs/plans/output-file-name-template/plan.md`), refresh the human-only
   `docs/ai-workflow/` pages for vibe-stack 1.0.0, add the missing
   `.vibe/references/ai-workflow.md` (spec `ai-knowledge-layers-and-graphs.md`, E4).
-  - Partially done 2027-01-01:
+  - Done 2027-01-01:
     - P2 missing-`-Data` message: resolved — the message was already format-neutral
       since `574a79d` (names CSV and XLSX equally); the missing smoke-test check
       was added (exit 1, stderr names `missing -Data`, no regression to the old
@@ -80,9 +80,13 @@ file exist yet.
     - `.vibe/references/ai-workflow.md`: already exists and implements spec E4
       (six-step load order + `graphify-out/` policy); the stale spec status row
       was updated to "Done 2027-01-01".
-    - `docs/ai-workflow/` pages refresh: NOT done — human-only per the AGENTS.md
-      knowledge map (agents must not read, load or modify these files); remains
-      with the human (BACKLOG P3).
+    - `docs/ai-workflow/` pages refresh: done on explicit human request — the human
+      clarified the pages are AI-editable on request but stay out of the AI
+      knowledge load order; the AGENTS.md knowledge-map wording was corrected
+      accordingly. All three variants (Mermaid, native HTML, i18n EN/DE) updated
+      to vibe-stack 1.0.0: 7 bash hooks, 6 personas, 71 skills,
+      `test/vibe-config.tests.sh` (49 tests), spawn contract enforced natively;
+      BACKLOG P3 moved to Completed (EN + DE).
 - [ ] **Task 9: CHANGELOG + first tag** — add `CHANGELOG.md` (Keep a Changelog style),
   tag `v1.0.0` on `master` after merging `dev`; the tag triggers Task 5.
   - CHANGELOG done 2027-01-01, commit `77e2179` (Keep a Changelog; the v1 scope is

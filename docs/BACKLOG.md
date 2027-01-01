@@ -41,7 +41,7 @@ Priority and effort are independent dimensions.
 | P0 | 0 |
 | P1 | 0 |
 | P2 | 0 |
-| P3 | 4 |
+| P3 | 3 |
 | P4 | 1 |
 
 ---
@@ -84,12 +84,7 @@ Nothing to do
 
 ## Documentation
 
-- 🟣 [P3|S] Recreate the `docs/ai-workflow/` visualization pages for vibe-stack 1.0.0
-  - The human-only onboarding pages still depict the pre-1.0.0 AI setup: hooks
-    `validate-subagent-spawn`, `pester-after-test-engineer`, `review-verdict-notice` and the
-    deleted `test/Vibe-Config.Tests.ps1` (current: 7 bash hooks in `.vibe/hooks/*.sh`,
-    `test/vibe-config.tests.sh`, 6 personas — see ADR 0014).
-  - Human-only task: agents must not read, load or edit these files (AGENTS.md knowledge map).
+Nothing to do
 
 ---
 
@@ -140,3 +135,8 @@ documentation (ADR / spec / plan) in which the decision is recorded.
 - Format-neutral error message for missing `-Data` (names CSV and XLSX equally instead of
   only the semicolon-delimited CSV file), asserted in the smoke test → plan
   `docs/plans/go-public/plan.md` (Task 8), `test/test_FillPDF.ps1`
+- `docs/ai-workflow/` visualization pages refreshed to vibe-stack 1.0.0 (7 bash hooks,
+  6 personas, 71 skills, `test/vibe-config.tests.sh` with 49 tests; spawn contract now
+  enforced natively by Vibe) → plan `docs/plans/go-public/plan.md` (Task 8); updated on
+  explicit human request — the pages stay out of the AI knowledge load order
+  (AGENTS.md knowledge map)
