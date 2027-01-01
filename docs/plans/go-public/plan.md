@@ -19,9 +19,12 @@ file exist yet.
   updated; committed on `dev` as `724849b`. Curated graph intentionally unchanged
   (process decision, not a pipeline node; drift check stays green).
 - [x] **Task 2: Create `dev`** from `master` as the development branch.
-- [ ] **Task 3: Branch rulesets protecting the default branch** — human-owned (GitHub
+- [x] **Task 3: Branch rulesets protecting the default branch** — human-owned (GitHub
   side, not repo content): PR required, status checks (CI from Task 4) green, no
   force pushes on `master`.
+  - Done 2027-01-01 (human, GitHub side): rulesets in place for `master` and `dev`.
+    Caveat recorded by the human: GitHub rulesets only enforce on public
+    repositories — they activate with the visibility flip to public.
 - [x] **Task 4: CI test workflow** — `.github/workflows/test.yml`: on push/PR to
   `dev` and `master`, run the smoke harness
   `pwsh -File test/test_FillPDF.ps1` and the unit suite in a fresh process
@@ -96,12 +99,19 @@ file exist yet.
       to vibe-stack 1.0.0: 7 bash hooks, 6 personas, 71 skills,
       `test/vibe-config.tests.sh` (49 tests), spawn contract enforced natively;
       BACKLOG P3 moved to Completed (EN + DE).
-- [ ] **Task 9: CHANGELOG + first tag** — add `CHANGELOG.md` (Keep a Changelog style),
+- [x] **Task 9: CHANGELOG + first tag** — add `CHANGELOG.md` (Keep a Changelog style),
   tag `v1.0.0` on `master` after merging `dev`; the tag triggers Task 5.
-  - CHANGELOG done 2027-01-01, commit `77e2179` (Keep a Changelog; the v1 scope is
-    curated under `[Unreleased]` with a note to rename the section to `[1.0.0]`
-    at tag time). Tagging `v1.0.0` on `master` after merging `dev` is the human
-    gate (a push to `master` is hook-denied).
+  - Done 2027-01-01: CHANGELOG renamed to `[1.0.0] - 2027-01-01` (commit `123d1f6`),
+    `dev` merged into `master` via PR #7 (merge commit `87d307c`), annotated tag
+    `v1.0.0` created at `87d307c` and pushed; the Release workflow published
+    [FillPDF v1.0.0](https://github.com/DeBoenni/FillPDF/releases/tag/v1.0.0)
+    (2027-01-01T16:50:30Z, github-actions[bot]). Earlier dry run: tag `v0.0.0-test`
+    produced a release whose zip was extracted and verified running standalone
+    (default CSV run exit 0; `-NoFlatten` custom `_fileName` run writes
+    `Mustermann_Max-001.pdf`/`Musterfrau_Erika-002.pdf`; field values read back via
+    the zip's own lib). Scratch tag deleted; `actions/checkout` bumped to v5
+    (Node 24) in both workflows after the dry run's deprecation annotation
+    (commit `dcfb471`).
 - [x] **Task 10: Keep ImportExcel external (ADR 0016)** — decision from go-public
   planning 2027-01-01: do not vendor ImportExcel/EPPlus into `lib/`; the bundled
   EPPlus.dll is Polyform Noncommercial 1.0.0 (commercial use requires a paid EPPlus
@@ -121,9 +131,15 @@ file exist yet.
 - `pwsh -File test/test_FillPDF.ps1` and the pinned Pester suite green on the branch.
 - GitHub Actions: test workflow green on the `feature/go-public` PR into `dev`;
   release workflow produces the zip on a test tag before the real `v1.0.0`.
+  - Done 2027-01-01: test workflow green on PR #6 (both runners, after the
+    platform-stable fix `e3ab2a0`); re-triggered on the `dev` pushes `123d1f6`
+    and `dcfb471`. Release workflow proven on the `v0.0.0-test` dry run and on
+    the real `v1.0.0` tag (release published 2027-01-01T16:50:30Z). The dry-run
+    zip was extracted and verified running standalone (see Task 9).
 
-Results 2027-01-01 on `feature/go-public` (pwsh 7.7.1, local): vibe-config suite
-49 passed / 0 failed; graph drift OK (32 hashed sources match); smoke harness
-"All checks passed." (incl. the new missing-`-Data` checks); Pester 5.7.1 fresh
-process 154 passed / 0 failed / 0 skipped. The two GitHub Actions lines stay open
-until the branch is pushed and a PR into `dev` / a test tag exists (human-side).
+Results 2027-01-01 (pwsh 7.7.1, local): vibe-config suite 49 passed / 0 failed;
+graph drift OK (33 hashed sources match); smoke harness "All checks passed."
+(incl. the new missing-`-Data` checks); Pester 5.7.1 fresh process 154 passed /
+0 failed / 0 skipped. Release zip content verified end-to-end: 56 lib files
+(22 dll, 31 license/NOTICE, 3 md), zero `*.nupkg*`/`*.xml`/`*.p7s`/`*.nuspec`,
+~6.5 MB uncompressed.
