@@ -49,6 +49,15 @@ file exist yet.
     all license/NOTICE files stay in. Staging verified locally: 124 zip entries,
     ~3.4 MB. Producing the zip on a test tag before the real `v1.0.0` is
     human-side (requires pushing a tag).
+  - Refined 2027-01-01 per human decision ("minimal + CHANGELOG"): `CHANGELOG.md`
+    joins the staged top-level files, and the zip exclusion inside `lib/` grows to
+    `*.nupkg*` + `*.xml` (IntelliSense docs, 7.5M — never loaded at runtime,
+    Import-iText loads DLLs only) + `*.p7s`/`*.nuspec` (232K package metadata).
+    Repo content untouched. New zip content: 5 top-level files + `functions/`
+    (12) + `lib/` 56 files / 6.3M (22 DLLs, all license/NOTICE files, 3 md) —
+    ~6.5M uncompressed total (was 14.2M), est. ~1.6M zipped. Verified: YAML
+    re-validated with js-yaml; the find expression tested on a scratch directory
+    (deletes exactly the intended patterns incl. nested, keeps .dll/.txt).
 - [x] **Task 6: Compose the repo description** — GitHub "About" short description +
   topics for the repository page.
   - Drafted 2027-01-01 (applying it in the GitHub About settings is human-side):

@@ -18,19 +18,21 @@ jobs:
 
       # Minimal runtime zip: entry script, functions, vendored lib, user docs
       # and the license. test/, docs/, out/, .vibe/ and .github/ stay out.
-      # The *.nupkg* provenance files inside lib/ (.nupkg, .nupkg.sha512,
-      # .nupkg.metadata) are excluded: the unpacked runtime assets they
-      # describe are already present, and the originals remain in the
-      # repository. All license/NOTICE files stay in.
+      # Inside lib/ only runtime-needed assets ship (human decision
+      # 2027-01-01): the *.nupkg* provenance files (.nupkg, .nupkg.sha512,
+      # .nupkg.metadata), the .xml IntelliSense docs (never loaded at
+      # runtime — Import-iText loads DLLs only) and the .p7s/.nuspec package
+      # metadata are excluded; the originals all remain in the repository.
+      # All license/NOTICE files stay in.
       - name: Build the release zip
         shell: bash
         run: |
           set -euo pipefail
           STAGE="FillPDF-${GITHUB_REF_NAME}"
           mkdir -p "$STAGE"
-          cp FillPdf.ps1 README.md LICENSE "$STAGE/"
+          cp FillPdf.ps1 README.md LICENSE CHANGELOG.md "$STAGE/"
           cp -r functions lib READMEs "$STAGE/"
-          find "$STAGE/lib" -name '*.nupkg*' -delete
+          find "$STAGE/lib" \( -name '*.nupkg*' -o -name '*.xml' -o -name '*.p7s' -o -name '*.nuspec' \) -delete
           zip -r "${STAGE}.zip" "$STAGE"
           echo "STAGE=${STAGE}" >> "$GITHUB_ENV"
           unzip -l "${STAGE}.zip" | tail -5
