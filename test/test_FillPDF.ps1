@@ -16,7 +16,7 @@ $ErrorActionPreference = 'Stop'
 # test\test-data\data.csv und test\test-mapping\mapping.json in einem untergeordneten
 # pwsh-Prozess und prüft das Ergebnis - Exitcode,
 # geschriebene PDFs und die zurückgelesenen Feldwerte. Geprüft werden ein geglätteter Lauf
-# (Standard) und ein editierbarer Lauf (-NoFlatten, Werte lesbar) sowie zwei Fehlerpfade.
+# (Standard) und ein editierbarer Lauf (-NoFlatten, Werte lesbar) sowie drei Fehlerpfade.
 # Ausgaben landen in einem frischen Ordner im Temp-Verzeichnis, sofern kein -RunDirectory
 # angegeben ist; dieser Ordner wird nur entfernt, wenn alle Prüfungen bestanden wurden.
 
@@ -200,7 +200,7 @@ Show-Result $dateRun
 Assert-That ($dateRun.ExitCode -eq 0) 'dateFormat in _fileName on XLSX data exits with 0'
 Assert-That (Test-Path -LiteralPath (Join-Path $dateDir '2026-11-27.pdf') -PathType Leaf) "writes '2026-11-27.pdf' (XLSX date formatted with dateFormat)"
 
-# Fälle 3 und 4: Fehlerpfade - beide enden mit Exitcode 1 und einer Meldung auf stderr.
+# Fehlerpfade - jeder endet mit Exitcode 1 und einer Meldung auf stderr.
 Write-Host 'FillPdf.ps1 error paths:'
 $errorDir = Join-Path $runRoot 'errors'
 
@@ -217,6 +217,16 @@ $unknownField = Invoke-FillPdf -OutDir $errorDir -MappingFile $badMapping
 Show-Result $unknownField
 Assert-That ($unknownField.ExitCode -eq 1) 'a mapping naming an unknown PDF field exits with 1'
 Assert-That ((@($unknownField.Text) -join "`n") -match 'not present in the PDF') 'the unknown field is named on stderr'
+
+# Fehlendes -Data: Abbruch bei der Eingabevalidierung. Die Meldung muss formatneutral
+# sein (CSV und XLSX gleichberechtigt nennen) - Regression gegen die alte Nur-CSV-
+# Formulierung "semicolon-delimited CSV file".
+$missingDataText = @(& $pwshExe @('-NoProfile', '-File', $fillPdfPath, '-Template', $PdfPath, '-Mapping', $MappingPath, '-OutputDir', $errorDir) 2>&1 | ForEach-Object { [string]$_ })
+$missingDataExit = $LASTEXITCODE
+foreach ($line in $missingDataText) { Write-Host "      $line" }
+Assert-That ($missingDataExit -eq 1) 'a missing -Data exits with 1'
+Assert-That (($missingDataText -join "`n") -match 'missing -Data') 'the missing -Data is named on stderr'
+Assert-That (($missingDataText -join "`n") -notmatch 'semicolon-delimited') 'the missing -Data message is format-neutral (no CSV-only wording)'
 
 # -------------------------------------------------------------------------------------------------------------------- #
 # Ergebnisse mit iText zurücklesen (echte Assemblies aus lib\, keine Mocks)

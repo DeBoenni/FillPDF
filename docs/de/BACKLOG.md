@@ -40,7 +40,7 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 | ----- | --------------: |
 | P0 | 0 |
 | P1 | 0 |
-| P2 | 1 |
+| P2 | 0 |
 | P3 | 4 |
 | P4 | 1 |
 
@@ -72,9 +72,7 @@ Nichts zu tun
 
 ## CLI & Bedienbarkeit
 
-- 🟢 [P2|S] Fehlermeldung für fehlendes `-Data` formatneutral formulieren
-  - `FillPdf.ps1` nennt bei fehlendem `-Data` weiterhin die semikolongetrennte CSV-Datei, obwohl auch XLSX unterstützt wird.
-  - Meldung an beide Formate anpassen und im Smoke-Test (`test/test_FillPDF.ps1`) mitprüfen.
+Nichts zu tun
 
 ---
 
@@ -141,3 +139,6 @@ verbindliche Dokumentation (ADR / Spec / Plan), in der die Entscheidung festgeha
   Bash-Konfig-Guard `test/vibe-config.tests.sh`, Inventar in `.vibe/manifest.json`) → ADR 0014;
   lebende Doku (AGENTS.md, dieser Backlog, Delegations-Spec, kuratierter Graph) am 2026-12-27
   aktualisiert
+- Formatneutrale Fehlermeldung für fehlendes `-Data` (nennt CSV und XLSX gleichberechtigt
+  statt nur die semikolongetrennte CSV-Datei), im Smoke-Test abgesichert → Plan
+  `docs/plans/go-public/plan.md` (Task 8), `test/test_FillPDF.ps1`

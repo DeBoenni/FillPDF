@@ -40,7 +40,7 @@ Priority and effort are independent dimensions.
 | ----- | -----------: |
 | P0 | 0 |
 | P1 | 0 |
-| P2 | 1 |
+| P2 | 0 |
 | P3 | 4 |
 | P4 | 1 |
 
@@ -72,10 +72,7 @@ Nothing to do
 
 ## CLI & usability
 
-- 🟢 [P2|S] Formulate the error message for missing `-Data` in a format-neutral way
-  - `FillPdf.ps1` still names the semicolon-delimited CSV file when `-Data` is missing,
-    although XLSX is supported too.
-  - Adapt the message to both formats and check it in the smoke test (`test/test_FillPDF.ps1`).
+Nothing to do
 
 ---
 
@@ -140,3 +137,6 @@ documentation (ADR / spec / plan) in which the decision is recorded.
 - AI assistant system refreshed to vibe-stack 1.0.0 (71 skills, 6 personas, 7 bash hooks,
   bash config guard `test/vibe-config.tests.sh`, `.vibe/manifest.json` inventory) → ADR 0014;
   living docs (AGENTS.md, this backlog, delegation spec, curated graph) updated 2026-12-27
+- Format-neutral error message for missing `-Data` (names CSV and XLSX equally instead of
+  only the semicolon-delimited CSV file), asserted in the smoke test → plan
+  `docs/plans/go-public/plan.md` (Task 8), `test/test_FillPDF.ps1`
