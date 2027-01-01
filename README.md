@@ -62,6 +62,42 @@ Not included:
 
   Pure CSV runs work without this module.
 
+## Installation from the release zip (minimal setup)
+
+If you do not want to clone the repository, download the zip attached to the
+[latest GitHub release](https://github.com/DeBoenni/FillPDF/releases/latest) and
+extract it anywhere, for example:
+
+```powershell
+Expand-Archive -Path .\FillPDF-v1.0.0.zip -DestinationPath C:\Tools
+cd C:\Tools\FillPDF-v1.0.0
+```
+
+The extracted folder is self-contained — `FillPdf.ps1`, `functions/` and `lib/`
+must stay together, because the script loads the vendored iText assemblies from
+`lib/` relative to itself. There is no build step and no network access at
+runtime. CSV runs need nothing beyond PowerShell 7.6 LTS / 7.7.1+; XLSX runs
+additionally need the `ImportExcel` module (see [Requirements](#requirements)).
+
+```powershell
+pwsh -File FillPdf.ps1 -Template template.pdf -Data data.csv `
+    -Mapping mapping.json -OutputDir out
+```
+
+- `template.pdf` — your AcroForm PDF template
+- `data.csv` — semicolon-delimited data; the first non-empty row holds the column
+  names (or `data.xlsx`, first worksheet only)
+- `mapping.json` — JSON object mapping PDF field name → data column, e.g.
+  `{ "Textfeld 1": "Name" }`; it is validated against the template before the
+  first file is written
+- one filled PDF per data row is written to `-OutputDir` (default: `out\` next to
+  the script), named `<template>_filled_<row>.pdf` unless the mapping uses the
+  reserved `_fileName` key
+
+See [Usage](#usage) for all parameters and [docs/mapping.md](docs/mapping.md) for
+the extended mapping syntax. The zip ships under AGPL v3 — see the included
+`LICENSE`.
+
 ## Quick start
 
 ```powershell
