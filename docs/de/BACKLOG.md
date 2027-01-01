@@ -40,8 +40,8 @@ Priorität und Aufwand sind voneinander unabhängige Dimensionen.
 | ----- | --------------: |
 | P0 | 0 |
 | P1 | 0 |
-| P2 | 1 |
-| P3 | 4 |
+| P2 | 0 |
+| P3 | 2 |
 | P4 | 1 |
 
 ---
@@ -72,9 +72,7 @@ Nichts zu tun
 
 ## CLI & Bedienbarkeit
 
-- 🟢 [P2|S] Fehlermeldung für fehlendes `-Data` formatneutral formulieren
-  - `FillPdf.ps1` nennt bei fehlendem `-Data` weiterhin die semikolongetrennte CSV-Datei, obwohl auch XLSX unterstützt wird.
-  - Meldung an beide Formate anpassen und im Smoke-Test (`test/test_FillPDF.ps1`) mitprüfen.
+Nichts zu tun
 
 ---
 
@@ -86,19 +84,11 @@ Nichts zu tun
 
 ## Dokumentation
 
-- 🟣 [P3|S] Die Visualisierungsseiten in `docs/ai-workflow/` für vibe-stack 1.0.0 neu erstellen
-  - Die nur für Menschen bestimmten Onboarding-Seiten zeigen noch das AI-Setup vor 1.0.0: Hooks
-    `validate-subagent-spawn`, `pester-after-test-engineer`, `review-verdict-notice` und die
-    gelöschte `test/Vibe-Config.Tests.ps1` (aktuell: 7 Bash-Hooks in `.vibe/hooks/*.sh`,
-    `test/vibe-config.tests.sh`, 6 Personas — siehe ADR 0014).
-  - Reine Menschenaufgabe: Agenten dürfen diese Dateien nicht lesen, laden oder bearbeiten
-    (Knowledge Map in AGENTS.md).
+Nichts zu tun
 
 ---
 
 ## Technisches
-
-- 🟣 [P3] ImportExcel Modul zu lib hinzufügen?
 
 - ⚫ [P4|M] GitNexus/SQLite-Graph-Spike für Blast-Radius-Abfragen („what breaks if I change X?“)
   - GitNexus (git-natives, SQLite-backed Code-Graph) als Kandidat für Reverse-Traversals spiken —
@@ -127,8 +117,8 @@ verbindliche Dokumentation (ADR / Spec / Plan), in der die Entscheidung festgeha
   ADR 0007, Plan `docs/plans/extended-mapping/plan.md` (abgeschlossen)
 - Benutzerdefinierte Ausgabedateinamen über reservierten `_fileName`-Schlüssel + `counter` →
   ADR 0009, Spec `docs/specs/output-file-name-template.md`, Plan
-  `docs/plans/output-file-name-template/plan.md` (implementiert; Merge hält bis zur Freigabe
-  durch einen Menschen an)
+  `docs/plans/output-file-name-template/plan.md` (implementiert; am 2026-12-14 nach
+  menschlicher Freigabe per PR #3 in `master` gemergt)
 - Delegation-Workflow (wann Child-Agent/Subagent, wann eigene Session; Hook-Enforcement) →
   ADR 0011, Spec `docs/specs/delegation-workflow.md`, Referenz `.vibe/references/delegation-workflow.md`;
   Agenten (`.vibe/agents/*.toml`) und Hooks (`.vibe/hooks.toml`) sind durch
@@ -141,3 +131,13 @@ verbindliche Dokumentation (ADR / Spec / Plan), in der die Entscheidung festgeha
   Bash-Konfig-Guard `test/vibe-config.tests.sh`, Inventar in `.vibe/manifest.json`) → ADR 0014;
   lebende Doku (AGENTS.md, dieser Backlog, Delegations-Spec, kuratierter Graph) am 2026-12-27
   aktualisiert
+- Formatneutrale Fehlermeldung für fehlendes `-Data` (nennt CSV und XLSX gleichberechtigt
+  statt nur die semikolongetrennte CSV-Datei), im Smoke-Test abgesichert → Plan
+  `docs/plans/go-public/plan.md` (Task 8), `test/test_FillPDF.ps1`
+- Visualisierungsseiten in `docs/ai-workflow/` auf vibe-stack 1.0.0 aktualisiert (7
+  Bash-Hooks, 6 Personas, 71 Skills, `test/vibe-config.tests.sh` mit 49 Tests;
+  Spawn-Vertrag wird jetzt nativ von Vibe durchgesetzt) → Plan
+  `docs/plans/go-public/plan.md` (Task 8); auf ausdrückliche menschliche Anfrage
+  aktualisiert — die Seiten bleiben außerhalb der KI-Wissens-Ladeordnung
+  (Knowledge Map in AGENTS.md)
+- entschieden, das PowerShell-Modul `ImportExcel` nicht in `lib/` zu vendoren → ADR 0016

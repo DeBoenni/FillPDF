@@ -225,9 +225,11 @@ untrusted; before every write it is processed by `ConvertTo-SafeOutputPath`:
 
 1. Sanitizing to **a single path segment** directly under `-OutputDir` (no
    subdirectories): leading/trailing spaces and dots are stripped; when splitting on `/`
-   and `\`, a `..` segment becomes `_`; every character from
-   `[System.IO.Path]::GetInvalidFileNameChars()` (on Windows incl. `: \ / * ? " < > \|`)
-   is replaced with `_`.
+   and `\`, a `..` segment becomes `_`; every character from the fixed Windows set of
+   invalid file name characters (control characters 0-31 plus `: \ / * ? " < > \|`)
+   is replaced with `_` — a fixed, platform-independent set (not
+   `[System.IO.Path]::GetInvalidFileNameChars()`, which on Linux only lists `\0` and `/`),
+   so a name sanitized on any OS is equally safe on Windows.
 2. Reserved Windows device names (`CON`, `PRN`, `AUX`, `NUL`, `COM1-9`, `LPT1-9` — also
    with an extension, e.g. `CON.pdf`) get a `_` appended.
 3. Empty result → error.

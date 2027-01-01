@@ -42,8 +42,10 @@ Accepted — 2026-12-08 (spec approved with answers recorded at the bottom of
 - **`functions/ConvertTo-SafeOutputPath.ps1`** (`ConvertTo-SafeOutputPath -OutputRoot
   <resolved> -Name <resolved name>`) applies, in order: trim leading/trailing
   whitespace and dots; split on `/` and `\` (`..` segments → `_`) and replace every
-  `[System.IO.Path]::GetInvalidFileNameChars()` char (on Windows incl. `:` `\` `/`) with
-  `_`; append `_` to Windows reserved device names (`CON`, `PRN`, `AUX`, `NUL`,
+  char of the fixed Windows invalid-name set (control chars 0-31 plus `:` `\` `/` `*`
+  `?` `"` `<` `>` `|`) with `_` — deliberately not
+  `[System.IO.Path]::GetInvalidFileNameChars()`, which is platform-dependent (on
+  Linux only `\0` and `/`) and let `:` survive sanitization off Windows (CI fix); append `_` to Windows reserved device names (`CON`, `PRN`, `AUX`, `NUL`,
   `COM1-9`, `LPT1-9`, also with extension); empty remainder → throw; name part over
   200 chars → throw (no truncation); strip a trailing `.pdf` (case-insensitive) and
   append `.pdf` exactly once; join under `-OutputRoot`, make absolute, and verify via

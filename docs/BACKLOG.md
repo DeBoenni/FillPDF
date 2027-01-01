@@ -40,8 +40,8 @@ Priority and effort are independent dimensions.
 | ----- | -----------: |
 | P0 | 0 |
 | P1 | 0 |
-| P2 | 1 |
-| P3 | 4 |
+| P2 | 0 |
+| P3 | 2 |
 | P4 | 1 |
 
 ---
@@ -72,10 +72,7 @@ Nothing to do
 
 ## CLI & usability
 
-- 🟢 [P2|S] Formulate the error message for missing `-Data` in a format-neutral way
-  - `FillPdf.ps1` still names the semicolon-delimited CSV file when `-Data` is missing,
-    although XLSX is supported too.
-  - Adapt the message to both formats and check it in the smoke test (`test/test_FillPDF.ps1`).
+Nothing to do
 
 ---
 
@@ -87,18 +84,11 @@ Nothing to do
 
 ## Documentation
 
-- 🟣 [P3|S] Recreate the `docs/ai-workflow/` visualization pages for vibe-stack 1.0.0
-  - The human-only onboarding pages still depict the pre-1.0.0 AI setup: hooks
-    `validate-subagent-spawn`, `pester-after-test-engineer`, `review-verdict-notice` and the
-    deleted `test/Vibe-Config.Tests.ps1` (current: 7 bash hooks in `.vibe/hooks/*.sh`,
-    `test/vibe-config.tests.sh`, 6 personas — see ADR 0014).
-  - Human-only task: agents must not read, load or edit these files (AGENTS.md knowledge map).
+Nothing to do
 
 ---
 
 ## Technical
-
-- 🟣 [P3] Add the ImportExcel module to lib?
 
 - ⚫ [P4|M] GitNexus/SQLite graph spike for blast-radius queries (“what breaks if I change X?”)
   - spike GitNexus (git-natives, SQLite-backed code graph) as a candidate for reverse
@@ -127,8 +117,8 @@ documentation (ADR / spec / plan) in which the decision is recorded.
   ADR 0007, plan `docs/plans/extended-mapping/plan.md` (completed)
 - Custom output file names via the reserved `_fileName` key + `counter` →
   ADR 0009, spec `docs/specs/output-file-name-template.md`, plan
-  `docs/plans/output-file-name-template/plan.md` (implemented; merge held until released
-  by a human)
+  `docs/plans/output-file-name-template/plan.md` (implemented; merged to `master` via
+  PR #3 on 2026-12-14 after human approval)
 - Delegation workflow (when child agent/subagent, when own session; hook enforcement) →
   ADR 0011, spec `docs/specs/delegation-workflow.md`, reference `.vibe/references/delegation-workflow.md`;
   agents (`.vibe/agents/*.toml`) and hooks (`.vibe/hooks.toml`) are covered by
@@ -140,3 +130,12 @@ documentation (ADR / spec / plan) in which the decision is recorded.
 - AI assistant system refreshed to vibe-stack 1.0.0 (71 skills, 6 personas, 7 bash hooks,
   bash config guard `test/vibe-config.tests.sh`, `.vibe/manifest.json` inventory) → ADR 0014;
   living docs (AGENTS.md, this backlog, delegation spec, curated graph) updated 2026-12-27
+- Format-neutral error message for missing `-Data` (names CSV and XLSX equally instead of
+  only the semicolon-delimited CSV file), asserted in the smoke test → plan
+  `docs/plans/go-public/plan.md` (Task 8), `test/test_FillPDF.ps1`
+- `docs/ai-workflow/` visualization pages refreshed to vibe-stack 1.0.0 (7 bash hooks,
+  6 personas, 71 skills, `test/vibe-config.tests.sh` with 49 tests; spawn contract now
+  enforced natively by Vibe) → plan `docs/plans/go-public/plan.md` (Task 8); updated on
+  explicit human request — the pages stay out of the AI knowledge load order
+  (AGENTS.md knowledge map)
+- decided to not vendor the PowerShell Module `ImportExcel` in `lib/` → ADR 0016

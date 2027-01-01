@@ -360,7 +360,7 @@
         <div class="band l2">
           <div class="band-title">Layer 2: Decisions &mdash; why it is built this way</div>
           <div class="chips">
-            <div class="chip"><span class="t">docs/adr/ 0001 to 0011</span><span class="s">architecture decision records</span></div>
+            <div class="chip"><span class="t">docs/adr/ 0001 to 0015</span><span class="s">architecture decision records</span></div>
             <div class="chip"><span class="t">docs/specs/</span><span class="s">feature specs, DRAFT until human-accepted</span></div>
             <div class="chip"><span class="t">docs/plans/, one dir per plan</span><span class="s">plan.md is plan and task tracker in one file</span></div>
             <div class="chip"><span class="t">docs/graphs/fillpdf-pipeline/</span><span class="s">ONE curated graph: code nodes + decision nodes; edges: decides, implements, diagnoses, affects</span></div>
@@ -393,9 +393,9 @@
         <div class="band vib">
           <div class="band-title">.vibe/: the AI setup (feeds layer 1)</div>
           <div class="chips">
-            <div class="chip"><span class="t">skills/</span><span class="s">20 process skills (TDD, review, security, planning, ...)</span></div>
-            <div class="chip"><span class="t">agents/</span><span class="s">3 personas (.md) + 3 TOML profiles: code-reviewer and security-auditor (report-only), test-engineer</span></div>
-            <div class="chip"><span class="t">hooks.toml + hooks/</span><span class="s">6 guard hooks (diagram 5)</span></div>
+            <div class="chip"><span class="t">skills/</span><span class="s">71 process skills, vibe-stack 1.0.0 (TDD, review, security, planning, ...)</span></div>
+            <div class="chip"><span class="t">agents/</span><span class="s">6 personas (.md) + 6 TOML profiles: code-reviewer, security-auditor, comment-hunter, interrogator (report-only), test-engineer, delegate-worker</span></div>
+            <div class="chip"><span class="t">hooks.toml + hooks/*.sh</span><span class="s">7 bash hooks (diagram 5)</span></div>
             <div class="chip"><span class="t">references/</span><span class="s">ai-workflow, delegation-workflow, definition-of-done, security-checklist, testing-patterns</span></div>
           </div>
         </div>
@@ -466,9 +466,9 @@
             <div class="arr-v"><span class="stem"></span></div>
             <div class="node"><span class="t">explore</span><span class="s">built-in, read-only: searches where only the answer is needed</span></div>
             <div class="arr-v"><span class="stem"></span></div>
-            <div class="node"><span class="t">persona subagents by config name</span><span class="s">code-reviewer + security-auditor (report-only, no write/edit), test-engineer (writes tests)</span></div>
+            <div class="node"><span class="t">persona subagents by config name</span><span class="s">6 personas from .vibe/agents/*.toml: code-reviewer, security-auditor, comment-hunter, interrogator (report-only), test-engineer + delegate-worker (full tool set)</span></div>
             <div class="arr-v"><span class="stem"></span></div>
-            <div class="node"><span class="t">spawn contract</span><span class="s">validate-subagent-spawn hook: only explore/personas by name; every spawn states task + expected report (40-char floor)</span></div>
+            <div class="node"><span class="t">spawn contract</span><span class="s">every spawn message states task + expected report (40-char floor); native Vibe rejects undefined config names, so no hook re-checks them (delegation-workflow.md)</span></div>
             <div class="arr-v"><span class="stem"></span></div>
             <div class="node"><span class="t">result returns as a message or report</span><span class="s">the main session fans out and merges</span></div>
           </div>
@@ -487,8 +487,9 @@
 <section class="card" id="s5">
   <p class="kicker">Diagram 5</p>
   <h2>Guard rails: hooks enforce, humans approve</h2>
-  <p class="callout">Six hooks in <code>.vibe/hooks.toml</code> run on every event in a fresh pwsh process. Hooks fail
-  open (a broken hook warns, never blocks), but tool-boundary violations are denied outright. The final gate to
+  <p class="callout">Seven bash hooks in <code>.vibe/hooks.toml</code> + <code>.vibe/hooks/*.sh</code> run in a fresh
+  bash per event (jq required; missing jq fails open with one warning). Guard hooks deny tool-boundary violations
+  outright, notice hooks only report; a broken hook warns, never blocks. The final gate to
   <code>master</code> is always a human: PR + approval per the Definition of Done.</p>
   <div class="diagram">
     <div class="diagram-bar"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="bar-name">guard-rails</span><span class="bar-actions"><button class="zbtn" data-zoom="out" title="Zoom out">&minus;</button><button class="zbtn" data-zoom="in" title="Zoom in">+</button><button class="zbtn" data-zoom="fit" title="Fit diagram to panel width">Fit</button></span><span class="bar-hint">drag to pan, wheel to zoom</span></div>
@@ -498,14 +499,15 @@
         <div class="arr-v"><span class="stem"></span></div>
       </div>
       <div class="band vib" style="max-width: 860px; margin: 0 auto;">
-        <div class="band-title">.vibe/hooks.toml: 6 hooks, each a fresh pwsh per event</div>
+        <div class="band-title">.vibe/hooks.toml + hooks/*.sh: 7 bash hooks, each a fresh bash per event</div>
         <div class="hook-grid">
           <div class="chip"><span class="t">session-context (session_start)</span><span class="s">branch + git status into every new session</span></div>
           <div class="chip"><span class="t">guard-shell (pre_tool on shell)</span><span class="s">deny force push, writes into lib/, Invoke-Expression, Install-Module, rm -rf of the tree</span></div>
+          <div class="chip"><span class="t">guard-shell-audit (post_tool)</span><span class="s">log-only audit of shell commands mentioning lib/ to .vibe/guard-audit.log; never denies</span></div>
+          <div class="chip"><span class="t">guard-file-write (pre_tool on write/edit)</span><span class="s">deny file writes into lib/ by path identity</span></div>
           <div class="chip"><span class="t">guard-git-commit-push</span><span class="s">deny commits staging out/, nupkg files, logs, real PDFs/data; deny any push to master</span></div>
-          <div class="chip"><span class="t">validate-subagent-spawn</span><span class="s">only explore / persona config names; spawn message needs task + report</span></div>
-          <div class="chip"><span class="t">pester-after-test-engineer (post_agent)</span><span class="s">run the Pester suite after each test-engineer turn</span></div>
-          <div class="chip"><span class="t">review-verdict-notice (post_agent)</span><span class="s">surface REQUEST CHANGES / CRITICAL verdicts</span></div>
+          <div class="chip"><span class="t">run-tests-after-test-engineer (post_agent)</span><span class="s">run the Pester suite after each test-engineer turn, report pass/fail counts</span></div>
+          <div class="chip"><span class="t">run-fast-checks (post_agent, main)</span><span class="s">run the graph drift check once per main-agent turn; skips silently on a clean tree</span></div>
         </div>
       </div>
       <div class="outcome-row" style="max-width: 860px; margin-left: auto; margin-right: auto;">
@@ -576,15 +578,15 @@
       <tr><td>Context window as an index, not a dump</td><td>Docs and graph are queried for the relevant part; the agent does not read everything.</td><td>spec <code>ai-knowledge-layers-and-graphs.md</code>, <code>.vibe/references/ai-workflow.md</code></td></tr>
       <tr><td>Two graph lifetimes</td><td>Committed curated graph (<code>docs/graphs/</code>, source of truth, drift-checked) vs. ephemeral <code>graphify-out/</code> (gitignored, per session).</td><td>ADR 0010, E4</td></tr>
       <tr><td>Drift enforcement by tests</td><td><code>sources.sha256</code> + <code>test/GraphDrift.Tests.ps1</code> fail when code and graph diverge.</td><td>ADR 0010 (E3), <code>tools/Check-GraphDrift.ps1</code></td></tr>
-      <tr><td>Skills</td><td>20 process skills (TDD, review, security, planning, ...) loaded on demand by name.</td><td><code>.vibe/skills/</code></td></tr>
-      <tr><td>Personas / TOML subagents</td><td><code>code-reviewer</code>, <code>security-auditor</code> (report-only), <code>test-engineer</code>; spawned by config name, each with a "Load first" preamble.</td><td><code>.vibe/agents/</code>, ADR 0011 (E5)</td></tr>
-      <tr><td>Hooks</td><td>6 event hooks (session start, pre-tool guards, post-agent notices); fail open, but deny tool-boundary violations.</td><td><code>.vibe/hooks.toml</code>, ADR 0011</td></tr>
-      <tr><td>Spawn contract</td><td>Every spawned agent gets a message stating task + expected report; only known agents may be spawned by name.</td><td><code>.vibe/references/delegation-workflow.md</code></td></tr>
+      <tr><td>Skills</td><td>71 process skills (vibe-stack 1.0.0: TDD, review, security, planning, ...) loaded on demand by name.</td><td><code>.vibe/skills/</code>, ADR 0014</td></tr>
+      <tr><td>Personas / TOML subagents</td><td><code>code-reviewer</code>, <code>security-auditor</code>, <code>comment-hunter</code>, <code>interrogator</code> (report-only), <code>test-engineer</code>, <code>delegate-worker</code>; spawned by config name from <code>.vibe/agents/*.toml</code>.</td><td><code>.vibe/agents/</code>, ADR 0014</td></tr>
+      <tr><td>Hooks</td><td>7 bash hooks (<code>.vibe/hooks/*.sh</code> + <code>lib.sh</code>, jq required): session-start context, pre-tool guards that deny, post-tool/post-agent notices that report; fresh bash per event.</td><td><code>.vibe/hooks.toml</code>, ADR 0014</td></tr>
+      <tr><td>Spawn contract</td><td>Every spawn message states task + expected report (40-char floor); native Vibe rejects undefined config names, so no hook re-checks them.</td><td><code>.vibe/references/delegation-workflow.md</code></td></tr>
       <tr><td>Child agent vs. session</td><td>Cheap in-session children for subtasks/searches/reviews vs. separate sessions (own worktree/branch) for work that must outlive the session.</td><td>ADR 0011, <code>.vibe/references/delegation-workflow.md</code></td></tr>
       <tr><td>Human in the loop</td><td>Spec decisions locked by the human; PR + human approval is the only path to <code>master</code>; the Definition of Done is the standing bar.</td><td><code>.vibe/references/definition-of-done.md</code>, ADR 0011</td></tr>
       <tr><td>Knowledge trail</td><td>BACKLOG idea &rarr; spec (DRAFT) &rarr; plan &rarr; ADR (Accepted) &rarr; graph node; one traceable chain per feature.</td><td>E7/E8, <code>docs/BACKLOG.md</code></td></tr>
       <tr><td>Session handoff</td><td>At task boundaries a handoff note goes to the session scratchpad only &mdash; never committed (no PII, no row data).</td><td><code>.vibe/references/session-handoff-template.md</code>, ADR 0010 (E6)</td></tr>
-      <tr><td>Config guarded by tests</td><td><code>test/Vibe-Config.Tests.ps1</code> fails when paths named in AGENTS.md / personas / hooks stop existing.</td><td><code>test/Vibe-Config.Tests.ps1</code>, ADR 0010</td></tr>
+      <tr><td>Config guarded by tests</td><td><code>test/vibe-config.tests.sh</code> (bash, 49 tests) fails when paths named in AGENTS.md / personas / hooks stop existing.</td><td><code>test/vibe-config.tests.sh</code>, ADR 0014</td></tr>
     </tbody>
   </table>
 </section>
@@ -597,6 +599,7 @@
     <li><code>AGENTS.md</code></li>
     <li><code>docs/adr/0010-ai-knowledge-layers.md</code></li>
     <li><code>docs/adr/0011-delegation-workflow.md</code></li>
+    <li><code>docs/adr/0014-adopt-vibe-stack-1-0-0.md</code></li>
     <li><code>docs/specs/ai-knowledge-layers-and-graphs.md</code></li>
     <li><code>docs/specs/delegation-workflow.md</code></li>
     <li><code>.vibe/references/ai-workflow.md</code></li>

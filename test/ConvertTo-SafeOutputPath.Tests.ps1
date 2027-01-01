@@ -32,6 +32,17 @@ Describe 'ConvertTo-SafeOutputPath' {
         [System.IO.Path]::GetDirectoryName($result) | Should -Be $script:root
     }
 
+    It 'replaces the full Windows invalid character set on every platform' {
+        # Regression guard for the Ubuntu CI failure: [System.IO.Path]::GetInvalidFileNameChars()
+        # is platform-dependent (on Linux only "\0" and "/"), so the function must use a fixed
+        # Windows-strict set — otherwise ':' and friends survive sanitization off Windows.
+        $result = ConvertTo-SafeOutputPath -OutputRoot $script:root -Name 'a:b*c?d"e<f>g|h'
+        [System.IO.Path]::GetFileName($result) | Should -Be 'a_b_c_d_e_f_g_h.pdf'
+
+        $result = ConvertTo-SafeOutputPath -OutputRoot $script:root -Name "a`tb"
+        [System.IO.Path]::GetFileName($result) | Should -Be 'a_b.pdf'
+    }
+
     It 'keeps a name that would traverse with .. as a single segment under the root' {
 
         $result = ConvertTo-SafeOutputPath -OutputRoot $script:root -Name '..\..\evil'

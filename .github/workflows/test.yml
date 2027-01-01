@@ -1,0 +1,64 @@
+name: Test
+
+on:
+  push:
+    branches: [dev, master]
+  pull_request:
+    branches: [dev, master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows is the primary platform (path handling); Linux proves the
+        # tool is not Windows-only. Both images preinstall pwsh 7.6 LTS,
+        # which ADR 0012 supports; the guard step below fails loudly if a
+        # runner image ever ships an unsupported runtime.
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Verify supported runtime (ADR 0012)
+        shell: pwsh
+        run: |
+          $v = $PSVersionTable.PSVersion
+          Write-Host "pwsh $v on $($PSVersionTable.OS) (.NET $([System.Runtime.InteropServices.RuntimeInformation]::FrameworkDescription))"
+          if ($v -lt [version]'7.6.0') {
+            throw "unsupported runtime: pwsh $v — PowerShell 7.6 LTS (.NET 10) or pwsh 7.7.1+ (.NET 11.0.1+) is required (ADR 0012)"
+          }
+          if ($v.Major -eq 7 -and $v.Minor -eq 7 -and $v.Build -eq 0) {
+            throw "unsupported runtime: pwsh 7.7.0 (.NET 11.0.0) breaks iText SetValue through a JIT miscompilation (ADR 0012)"
+          }
+
+      # Test-only dependencies, pinned to the versions this repo verifies with.
+      # This install happens in CI only — FillPdf.ps1 itself never installs or
+      # updates modules (ADR 0003); XLSX runs need ImportExcel at runtime.
+      - name: Install pinned test modules
+        shell: pwsh
+        run: |
+          Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force
+          Install-Module ImportExcel -RequiredVersion 7.8.10 -Scope CurrentUser -Force
+
+      - name: Smoke harness (fresh pwsh process)
+        shell: pwsh
+        run: |
+          & pwsh -NoProfile -File ./test/test_FillPDF.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Unit tests (Pester 5.7.1, fresh process)
+        shell: pwsh
+        run: |
+          & pwsh -NoProfile -Command "Import-Module Pester -RequiredVersion 5.7.1; Invoke-Pester -Path ./test -EnableExit"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

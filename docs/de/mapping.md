@@ -230,9 +230,12 @@ behandelt:
 
 1. Sanitizing auf **ein einziges Pfadsegment** direkt unter `-OutputDir` (keine
    Unterverzeichnisse): führende/nachfolgende Leerzeichen und Punkte werden abgeschnitten;
-   beim Zerlegen an `/` und `\` wird ein Segment `..` zu `_`; jedes Zeichen aus
-   `[System.IO.Path]::GetInvalidFileNameChars()` (auf Windows inkl. `: \ / * ? " < > \|`)
-   wird zu `_` ersetzt.
+   beim Zerlegen an `/` und `\` wird ein Segment `..` zu `_`; jedes Zeichen aus der
+   festen Windows-Menge ungueltiger Dateinamen-Zeichen (Steuerzeichen 0-31 sowie
+   `: \ / * ? " < > \|`) wird zu `_` ersetzt — bewusst plattformunabhaengig (nicht
+   `[System.IO.Path]::GetInvalidFileNameChars()`, das unter Linux nur `\0` und `/`
+   enthaelt), damit ein auf einem beliebigen OS bereinigter Name auch unter
+   Windows sicher ist.
 2. Reservierte Windows-Gerätenamen (`CON`, `PRN`, `AUX`, `NUL`, `COM1-9`, `LPT1-9` — auch
    mit Endung, z. B. `CON.pdf`) erhalten ein angehängtes `_`.
 3. Leeres Ergebnis → Fehler.
