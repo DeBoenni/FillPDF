@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2027 DeBoenni
+
 param(
     [string]$Version = '7.6.11',
     [string]$Rid = 'win-x64'

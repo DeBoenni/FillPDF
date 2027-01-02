@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2027 DeBoenni
+
 #Requires -Version 7.6
 
 # Tests for functions/Test-SupportedRuntime.ps1 (ADR 0012): the supported-runtime check
