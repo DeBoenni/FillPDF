@@ -1,4 +1,7 @@
 #!/usr/bin/env pwsh
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2027 DeBoenni
+
 #Requires -Version 7.0
 
 param(

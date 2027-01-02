@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2027 DeBoenni
+
 #Requires -Version 7.0
 
 # Task 2 of docs/plans/output-file-name-template/plan.md: RED tests for the new

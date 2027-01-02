@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2027 DeBoenni
+
 #Requires -Version 7.0
 
 # Ported from feature/date-format-parameter @ 7665628 (docs/plans/extended-mapping/plan.md,
